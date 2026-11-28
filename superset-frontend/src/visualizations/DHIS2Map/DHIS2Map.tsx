@@ -4045,12 +4045,10 @@ function DHIS2Map({
         </div>
       `;
 
-      console.log('[DHIS2Map] bindTooltip for:', feature.properties?.name, {
-        value,
-        metricDisplayName,
-      });
       layer.bindTooltip(tooltipContent, {
-        sticky: true,
+        // Keep the tooltip anchored to the area instead of repositioning it
+        // for every pointer movement. This reduces work on dense maps.
+        sticky: false,
         permanent: false,
         direction: 'auto',
         className: 'dhis2-map-tooltip-container',
@@ -4060,10 +4058,6 @@ function DHIS2Map({
 
       // Add hover handlers for better interactivity
       handlers.mouseover = () => {
-        console.log('[DHIS2Map] mouseover:', feature.properties?.name, {
-          value,
-          tooltipRow,
-        });
         const originalStyle = getFeatureStyle(feature);
         vectorLayer.setStyle({
           ...originalStyle,
@@ -4075,6 +4069,7 @@ function DHIS2Map({
       };
 
       handlers.mouseout = () => {
+        layer.closeTooltip();
         // Reset to original style
         const originalStyle = getFeatureStyle(feature);
         vectorLayer.setStyle(originalStyle);

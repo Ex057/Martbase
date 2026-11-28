@@ -118,6 +118,18 @@ export default function transformProps(
   const { width, height, formData, queriesData } = chartProps;
   const fd = formData as SummaryChartFormData;
   const data = queriesData?.[0]?.data || [];
+  const trendPeriodColumn =
+    fd.trendPeriodColumn ||
+    (fd as any).trend_period_column ||
+    'period';
+  const trendRows: Record<string, any>[] = queriesData?.[1]?.data || [];
+  const sparklineRows = trendRows.length
+    ? [...trendRows].sort((left, right) =>
+        String(left[trendPeriodColumn] ?? '').localeCompare(
+          String(right[trendPeriodColumn] ?? ''),
+        ),
+      )
+    : data;
 
   /* Per-variable config map */
   const varConfig: VariableConfigMap = fd.variableConfig || {};
@@ -257,7 +269,9 @@ export default function transformProps(
 
   /* ── Build flat items (no groupby or legacy fallback) ── */
   const lastRow = data[data.length - 1] || {};
-  const items: SummaryItem[] = hasGroupby ? [] : buildItems(lastRow, 'summary');
+  const items: SummaryItem[] = hasGroupby
+    ? []
+    : buildItems(lastRow, 'summary', sparklineRows);
 
   /* ── Build grouped items when groupby is active ──────── */
   let groups: SummaryGroup[] | undefined;

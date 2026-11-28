@@ -19,7 +19,6 @@
 
 import { FC, memo, useMemo } from 'react';
 import { DataMaskStateWithId, styled, t } from '@superset-ui/core';
-import { Loading } from '@superset-ui/core/components';
 import { RootState } from 'src/dashboard/types';
 import { useChartLayoutItems } from 'src/dashboard/util/useChartLayoutItems';
 import { useChartIds } from 'src/dashboard/util/charts/useChartIds';
@@ -108,7 +107,11 @@ const HorizontalFilterBar: FC<HorizontalBarProps> = ({
     <HorizontalBar {...getFilterBarTestId()}>
       <HorizontalBarContent>
         {!isInitialized ? (
-          <Loading position="inline-centered" size="s" muted />
+          <div
+            aria-busy="true"
+            aria-label={t('Loading filters')}
+            style={{ minHeight: 40, flex: '1 1 auto' }}
+          />
         ) : (
           <>
             <FilterBarSettings />

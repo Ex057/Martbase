@@ -533,6 +533,44 @@ const config: ControlPanelConfig = {
             },
           },
         ],
+        [
+          {
+            name: 'trend_period_column',
+            config: {
+              ...sharedControls.groupby,
+              label: t('Trend Period Column'),
+              description: t(
+                'Period or date dimension used to build the sparkline or mini-bar history.',
+              ),
+              default: 'period',
+              multi: false,
+              renderTrigger: true,
+              visibility: ({ controls }: any) =>
+                controls?.show_micro_viz?.value === true &&
+                ['sparkline', 'mini-bar'].includes(
+                  controls?.micro_visual_type?.value,
+                ),
+            },
+          },
+          {
+            name: 'trend_window',
+            config: {
+              type: 'TextControl',
+              label: t('Trend Period Count'),
+              description: t(
+                'Number of periods to include in the sparkline or mini bar. Values are ordered oldest to newest. The period column determines whether these are months, quarters, or years. Missing periods may result in fewer plotted values.',
+              ),
+              isInt: true,
+              default: 6,
+              renderTrigger: true,
+              visibility: ({ controls }: any) =>
+                controls?.show_micro_viz?.value === true &&
+                ['sparkline', 'mini-bar'].includes(
+                  controls?.micro_visual_type?.value,
+                ),
+            },
+          },
+        ],
       ],
     },
 

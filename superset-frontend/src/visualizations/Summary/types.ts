@@ -111,6 +111,8 @@ export interface SummaryChartFormData extends QueryFormData {
   /* Micro visualizations */
   microVisualType?: MicroVisualType;
   progressMax?: number;
+  trendPeriodColumn?: string;
+  trendWindow?: number;
 
   /* Global formatting defaults */
   globalNumberFormat?: string;

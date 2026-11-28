@@ -90,6 +90,46 @@ def _cache_key(prefix: str, dataset_id: int, sync_ts: Any, **params: Any) -> str
     return f"dhis2_sv_{prefix}_{dataset_id}_{sync_ts}_{digest}"
 
 
+def _variable_mapping_signature(variable: Any) -> str:
+    """Return a stable signature for a saved or submitted variable mapping."""
+    if isinstance(variable, dict):
+        values = variable
+        extra_params = values.get("extra_params")
+    else:
+        values = {
+            key: getattr(variable, key, None)
+            for key in (
+                "instance_id",
+                "variable_id",
+                "variable_type",
+                "variable_name",
+                "alias",
+            )
+        }
+        get_extra_params = getattr(variable, "get_extra_params", None)
+        extra_params = (
+            get_extra_params()
+            if callable(get_extra_params)
+            else getattr(variable, "extra_params", None)
+        )
+
+    if isinstance(extra_params, str):
+        try:
+            extra_params = json.loads(extra_params)
+        except json.JSONDecodeError:
+            pass
+
+    signature = {
+        "instance_id": str(values.get("instance_id") or "").strip(),
+        "variable_id": str(values.get("variable_id") or "").strip(),
+        "variable_type": str(values.get("variable_type") or "").strip().casefold(),
+        "variable_name": values.get("variable_name"),
+        "alias": values.get("alias"),
+        "extra_params": extra_params,
+    }
+    return json.dumps(signature, sort_keys=True, default=str)
+
+
 def _fetch_distinct_periods(
     engine: Any,
     dataset: Any,
@@ -477,6 +517,42 @@ class DHIS2StagedDatasetApi(BaseApi):
             return self.response_404()
         return self.response(200, result=payload)
 
+    @expose("/<int:pk>/metadata", methods=["GET"])
+    @protect()
+    @safe
+    @permission_name("read")
+    def get_dataset_metadata(self, pk: int) -> Response:
+        """Return a staged dataset definition without querying staged data."""
+        dataset = svc.get_staged_dataset(pk)
+        if dataset is None:
+            return self.response_404()
+
+        variables = svc.get_dataset_variables(pk)
+        return self.response(
+            200,
+            result={
+                "id": dataset.id,
+                "name": dataset.name,
+                "description": dataset.description,
+                "dataset_config": dataset.get_dataset_config(),
+                "variables": [
+                    {
+                        "id": variable.id,
+                        "instance_id": variable.instance_id,
+                        "instance_name": (
+                            variable.instance.name if variable.instance else None
+                        ),
+                        "variable_id": variable.variable_id,
+                        "variable_type": variable.variable_type,
+                        "variable_name": variable.variable_name,
+                        "alias": variable.alias,
+                        "extra_params": variable.get_extra_params(),
+                    }
+                    for variable in variables
+                ],
+            },
+        )
+
     # ------------------------------------------------------------------
     # Create
     # ------------------------------------------------------------------
@@ -685,9 +761,15 @@ class DHIS2StagedDatasetApi(BaseApi):
             return self.response_500(message="Failed to update staged dataset")
 
         variable_errors: list[str] = []
+        variable_mappings_changed = False
         if variables_data is not None:
             # Replace all variable mappings.
             existing = svc.get_dataset_variables(pk)
+            variable_mappings_changed = sorted(
+                _variable_mapping_signature(variable) for variable in existing
+            ) != sorted(
+                _variable_mapping_signature(variable) for variable in variables_data
+            )
             for var in existing:
                 try:
                     svc.remove_variable(var.id)
@@ -721,6 +803,11 @@ class DHIS2StagedDatasetApi(BaseApi):
                 dataset.id,
                 job_type="scheduled",
                 prefer_immediate=True,
+                # Period coverage is tracked per dataset/source instance. If
+                # the selected variables change, those existing periods may
+                # not contain data for a newly added variable, so refresh the
+                # full configured range. Metadata-only edits stay incremental.
+                incremental=not variable_mappings_changed,
             )
         except Exception:  # pylint: disable=broad-except
             logger.exception(

@@ -52,6 +52,10 @@ import { FilterPluginStyle, StatusMessage } from '../common';
 import { PluginFilterSelectProps, SelectValue } from './types';
 
 const RELATIVE_PERIOD_PREFIX = '__relative_period__:';
+
+const hasSelectedValue = (value: unknown) =>
+  value != null && (!Array.isArray(value) || value.length > 0);
+
 const MONTH_LABELS = [
   'Jan',
   'Feb',
@@ -668,12 +672,6 @@ const StyledSpace = styled(Space)<{
   }
 `;
 
-const PeriodPickerTrigger = styled(Button)`
-  margin-top: ${({ theme }) => theme.sizeUnit * 2}px;
-  width: 100%;
-  justify-content: flex-start;
-`;
-
 const PeriodPickerLayout = styled.div`
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(220px, 0.9fr);
@@ -1218,9 +1216,10 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
   );
 
   const handleOpenPeriodPicker = useCallback(() => {
+    setFilterActive(false);
     setDraftPeriodValues(currentPeriodValues);
     setIsPeriodPickerOpen(true);
-  }, [currentPeriodValues]);
+  }, [currentPeriodValues, setFilterActive]);
 
   const handleRemoveDraftPeriodValue = useCallback((periodValue: string) => {
     setDraftPeriodValues(currentValues =>
@@ -1547,7 +1546,12 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
             }
             showSearch={showSearch}
             mode={multiSelect ? 'multiple' : 'single'}
-            placeholder={placeholderText}
+            placeholder={isPeriodColumn ? '' : placeholderText}
+            helperText={
+              isPeriodColumn || hasSelectedValue(filterState.value)
+                ? undefined
+                : t('Select a value to start filtering.')
+            }
             onClear={() => onSearch('')}
             onSearch={onSearch}
             onBlur={handleBlur}
@@ -1557,7 +1561,7 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
             // @ts-ignore
             onChange={handleChange}
             ref={inputRef}
-            loading={isRefreshing}
+            aria-busy={isRefreshing}
             oneLine={filterBarOrientation === FilterBarOrientation.Horizontal}
             // In the vertical bar, collapse selected chips to fit a single line
             // with a "+N" overflow tag instead of wrapping onto multiple rows
@@ -1571,18 +1575,18 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
             invertSelection={inverseSelection && excludeFilterValues}
             options={options}
             sortComparator={sortComparator}
-            onOpenChange={setFilterActive}
+            open={isPeriodColumn ? false : undefined}
+            onOpenChange={isDropdownOpen => {
+              setFilterActive(isPeriodColumn ? false : isDropdownOpen);
+              if (isPeriodColumn && isDropdownOpen) {
+                handleOpenPeriodPicker();
+              }
+            }}
             className="select-container"
           />
         </StyledSpace>
         {isPeriodColumn && (
           <>
-            <PeriodPickerTrigger
-              buttonStyle="secondary"
-              onClick={handleOpenPeriodPicker}
-            >
-              {t('Open period picker')}
-            </PeriodPickerTrigger>
             <Modal
               show={isPeriodPickerOpen}
               onHide={() => setIsPeriodPickerOpen(false)}

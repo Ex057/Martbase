@@ -5,9 +5,11 @@ import {
   Alert,
   Button,
   Card,
+  Descriptions,
   Dropdown,
   Empty,
   Input,
+  Modal,
   Popconfirm,
   Select,
   Space,
@@ -133,6 +135,25 @@ type ParsedServingColumn = {
   extra: Record<string, unknown>;
 };
 
+interface SelectedDatasetVariableMetadata {
+  id: number;
+  instance_id: number;
+  instance_name?: string | null;
+  variable_id: string;
+  variable_type: string;
+  variable_name?: string | null;
+  alias?: string | null;
+  extra_params?: Record<string, unknown>;
+}
+
+interface SelectedDatasetMetadata {
+  id: number;
+  name: string;
+  description?: string | null;
+  dataset_config?: Record<string, unknown>;
+  variables: SelectedDatasetVariableMetadata[];
+}
+
 type StructuredFilter = Omit<DHIS2LocalDataFilter, 'id'>;
 
 const parseColumnExtra = (rawExtra?: string): Record<string, unknown> => {
@@ -211,6 +232,14 @@ export default function DHIS2LocalData() {
     useState<DHIS2LocalFilterOptionsResult>(EMPTY_LOCAL_FILTER_OPTIONS);
   const [loadingLocalFilterOptions, setLoadingLocalFilterOptions] =
     useState(false);
+  const [selectedMetadataOpen, setSelectedMetadataOpen] = useState(false);
+  const [selectedMetadataLoading, setSelectedMetadataLoading] = useState(false);
+  const [selectedMetadataExporting, setSelectedMetadataExporting] = useState(false);
+  const [selectedMetadataError, setSelectedMetadataError] = useState<string | null>(
+    null,
+  );
+  const [selectedDatasetMetadata, setSelectedDatasetMetadata] =
+    useState<SelectedDatasetMetadata | null>(null);
   const [orgUnitSelections, setOrgUnitSelections] = useState<
     Record<string, string | undefined>
   >({});
@@ -415,6 +444,77 @@ export default function DHIS2LocalData() {
     () => datasets.find(dataset => dataset.id === activeDatasetId) || null,
     [datasets, activeDatasetId],
   );
+
+  const openSelectedDatasetMetadata = async () => {
+    if (!activeDataset) return;
+    setSelectedMetadataOpen(true);
+    setSelectedMetadataLoading(true);
+    setSelectedMetadataError(null);
+    setSelectedDatasetMetadata(null);
+    try {
+      const response = await SupersetClient.get({
+        endpoint: `/api/v1/dhis2/staged-datasets/${activeDataset.id}/metadata`,
+      });
+      if (!isMountedRef.current) return;
+      setSelectedDatasetMetadata(
+        response.json?.result as SelectedDatasetMetadata,
+      );
+    } catch (error) {
+      if (!isMountedRef.current) return;
+      setSelectedMetadataError(
+        getErrorMessage(error, t('Failed to load selected dataset metadata')),
+      );
+    } finally {
+      if (isMountedRef.current) setSelectedMetadataLoading(false);
+    }
+  };
+
+  const metadataConfig = selectedDatasetMetadata?.dataset_config || {};
+  const configuredPeriods = Array.isArray(metadataConfig.periods)
+    ? metadataConfig.periods.filter(
+        (period): period is string => typeof period === 'string' && period.length > 0,
+      )
+    : typeof metadataConfig.periods === 'string' && metadataConfig.periods
+      ? [metadataConfig.periods]
+      : [];
+  const periodDescription = configuredPeriods.length
+    ? configuredPeriods.join(', ')
+    : metadataConfig.default_period_range_type === 'fixed_range'
+      ? `${String(metadataConfig.default_period_start || t('Start not set'))} – ${String(
+          metadataConfig.default_period_end || t('End not set'),
+        )}`
+      : String(metadataConfig.default_relative_period || 'LAST_12_MONTHS');
+  const selectedOrgUnitDetails = Array.isArray(metadataConfig.org_unit_details)
+    ? metadataConfig.org_unit_details.filter(
+        (unit): unit is Record<string, unknown> =>
+          typeof unit === 'object' && unit !== null,
+      )
+    : [];
+  const configuredOrgUnits = Array.isArray(metadataConfig.org_units)
+    ? metadataConfig.org_units.filter(
+        (unit): unit is string => typeof unit === 'string' && unit.length > 0,
+      )
+    : [];
+  const repositoryDimensions =
+    metadataConfig.repository_enabled_dimensions &&
+    typeof metadataConfig.repository_enabled_dimensions === 'object'
+      ? (metadataConfig.repository_enabled_dimensions as Record<string, unknown>)
+      : {};
+  const repositoryDimensionSummary = (
+    [
+      ['levels', t('Level')],
+      ['groups', t('Group')],
+      ['group_sets', t('Group set')],
+    ] as const
+  )
+    .flatMap(([key, label]) =>
+      Array.isArray(repositoryDimensions[key])
+        ? (repositoryDimensions[key] as unknown[]).map(
+            value => `${label} ${String(value)}`,
+          )
+        : [],
+    )
+    .join(', ');
 
   // Depends on the columns alone, so a sync poll that only moves row counts
   // doesn't invalidate every filter memo built on top of this.
@@ -1099,6 +1199,45 @@ export default function DHIS2LocalData() {
     exportableQueryRows,
   ]);
 
+  const downloadSelectedVariablesXlsx = useCallback(async () => {
+    if (!selectedDatasetMetadata) return;
+    setSelectedMetadataExporting(true);
+    try {
+      const worksheetRows = selectedDatasetMetadata.variables.map(variable => ({
+        [t('UID')]: variable.variable_id,
+        [t('Variable type')]: variable.variable_type,
+        [t('Name')]: variable.variable_name || '',
+        [t('Alias')]: variable.alias || '',
+        [t('Source connection')]: variable.instance_name || '',
+        [t('Source connection ID')]: variable.instance_id,
+        [t('Extra information')]: JSON.stringify(variable.extra_params || {}),
+      }));
+      const worksheet = XLSXUtils.json_to_sheet(worksheetRows);
+      const workbook = XLSXUtils.book_new();
+      XLSXUtils.book_append_sheet(workbook, worksheet, 'Selected Variables');
+      const buffer = writeXlsx(workbook, {
+        bookType: 'xlsx',
+        type: 'array',
+      }) as ArrayBuffer;
+      downloadQueryResultsBlob(
+        new Blob([buffer], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        }),
+        `${sanitizeFilename(selectedDatasetMetadata.name)}_variables.xlsx`,
+      );
+    } catch (error) {
+      addDangerToast(
+        getErrorMessage(error, t('Failed to prepare selected variables export')),
+      );
+    } finally {
+      setSelectedMetadataExporting(false);
+    }
+  }, [
+    addDangerToast,
+    downloadQueryResultsBlob,
+    selectedDatasetMetadata,
+  ]);
+
   const printQueryResults = useCallback(async () => {
     if (!exportableQueryColumns.length || !exportableQueryRows.length) {
       addDangerToast(t('Run a query before printing results.'));
@@ -1428,6 +1567,12 @@ export default function DHIS2LocalData() {
                 >
                   {t('View metadata')}
                 </Button>
+                <Button
+                  data-test="dhis2-view-selected-dataset-metadata"
+                  onClick={() => void openSelectedDatasetMetadata()}
+                >
+                  {t('View selected dataset metadata')}
+                </Button>
                 <Button disabled={!queryHref} href={queryHref} target="_blank">
                   {t('Open in SQL Lab')}
                 </Button>
@@ -1441,6 +1586,158 @@ export default function DHIS2LocalData() {
             />
           )}
         </Card>
+
+        <Modal
+          open={selectedMetadataOpen}
+          title={t('Selected dataset metadata')}
+          onCancel={() => setSelectedMetadataOpen(false)}
+          footer={
+            <Button onClick={() => setSelectedMetadataOpen(false)}>
+              {t('Close')}
+            </Button>
+          }
+          width={900}
+          destroyOnClose
+        >
+          {selectedMetadataLoading ? (
+            <Text type="secondary">{t('Loading dataset definition...')}</Text>
+          ) : selectedMetadataError ? (
+            <Alert showIcon type="error" message={selectedMetadataError} />
+          ) : selectedDatasetMetadata ? (
+            <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+              <Descriptions bordered column={1} size="small">
+                <Descriptions.Item label={t('Dataset')}>
+                  {selectedDatasetMetadata.name} (ID: {selectedDatasetMetadata.id})
+                </Descriptions.Item>
+                <Descriptions.Item label={t('Period configuration')}>
+                  {periodDescription}
+                  {metadataConfig.periods_auto_detect === true
+                    ? ` • ${t('automatic selection')}`
+                    : ''}
+                </Descriptions.Item>
+                <Descriptions.Item label={t('Organisation-unit source')}>
+                  {String(metadataConfig.org_unit_source_mode || t('Not configured'))}
+                  {metadataConfig.primary_org_unit_instance_id != null
+                    ? ` • ${t('Primary connection ID')}: ${String(
+                        metadataConfig.primary_org_unit_instance_id,
+                      )}`
+                    : ''}
+                </Descriptions.Item>
+                <Descriptions.Item label={t('Organisation-unit scope')}>
+                  {String(metadataConfig.org_unit_scope || t('Not configured'))}
+                </Descriptions.Item>
+                <Descriptions.Item label={t('Organisation-unit selection')}>
+                  {metadataConfig.org_units_auto_detect === true
+                    ? t('Automatic selection')
+                    : t('Configured selection')}
+                </Descriptions.Item>
+                <Descriptions.Item label={t('Repository dimensions')}>
+                  {repositoryDimensionSummary ||
+                    t('No repository dimensions selected')}
+                </Descriptions.Item>
+              </Descriptions>
+
+              <div>
+                <Text strong>{t('Selected organisation units')}</Text>
+                <div style={{ marginTop: 8 }}>
+                  {selectedOrgUnitDetails.length > 0 ? (
+                    <Space wrap>
+                      {selectedOrgUnitDetails.map((unit, index) => {
+                        const uid = String(
+                          unit.sourceOrgUnitId || unit.selectionKey || unit.id || '',
+                        );
+                        const name = String(unit.displayName || unit.name || uid);
+                        return (
+                          <Tag key={`${uid}-${index}`}>
+                            {name} ({uid})
+                          </Tag>
+                        );
+                      })}
+                    </Space>
+                  ) : configuredOrgUnits.length > 0 ? (
+                    <Space wrap>
+                      {configuredOrgUnits.map(uid => <Tag key={uid}>{uid}</Tag>)}
+                    </Space>
+                  ) : (
+                    <Text type="secondary">{t('No explicit org-unit IDs saved')}</Text>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                  }}
+                >
+                  <Text strong>
+                    {t('Selected variables')} ({selectedDatasetMetadata.variables.length})
+                  </Text>
+                  <Button
+                    data-test="dhis2-download-selected-variables-xlsx"
+                    disabled={selectedDatasetMetadata.variables.length === 0}
+                    loading={selectedMetadataExporting}
+                    onClick={() => void downloadSelectedVariablesXlsx()}
+                  >
+                    {t('Download Excel')}
+                  </Button>
+                </div>
+                <Table<SelectedDatasetVariableMetadata>
+                  columns={[
+                    {
+                      title: t('UID'),
+                      dataIndex: 'variable_id',
+                      key: 'variable_id',
+                      render: (uid: string) => <Text copyable>{uid}</Text>,
+                    },
+                    {
+                      title: t('Variable type'),
+                      dataIndex: 'variable_type',
+                      key: 'variable_type',
+                    },
+                    {
+                      title: t('Name'),
+                      dataIndex: 'variable_name',
+                      key: 'variable_name',
+                    },
+                    {
+                      title: t('Alias'),
+                      dataIndex: 'alias',
+                      key: 'alias',
+                    },
+                    {
+                      title: t('Source connection'),
+                      dataIndex: 'instance_name',
+                      key: 'instance_name',
+                    },
+                    {
+                      title: t('Source connection ID'),
+                      dataIndex: 'instance_id',
+                      key: 'instance_id',
+                    },
+                    {
+                      title: t('Extra information'),
+                      dataIndex: 'extra_params',
+                      key: 'extra_params',
+                      render: (value: Record<string, unknown> | undefined) =>
+                        value && Object.keys(value).length > 0
+                          ? JSON.stringify(value)
+                          : '—',
+                    },
+                  ]}
+                  dataSource={selectedDatasetMetadata.variables}
+                  pagination={{ pageSize: 10, hideOnSinglePage: true }}
+                  rowKey={variable => `${variable.instance_id}-${variable.variable_id}`}
+                  scroll={{ x: 1000, y: 320 }}
+                  size="small"
+                />
+              </div>
+            </Space>
+          ) : null}
+        </Modal>
 
         <Card
           data-test="dhis2-staging-preview-card"

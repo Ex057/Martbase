@@ -34,7 +34,7 @@ import cx from 'classnames';
 import { styled, t, useTheme, DataMaskStateWithId } from '@superset-ui/core';
 import { FilterBarOrientation, RootState } from 'src/dashboard/types';
 import { Icons } from '@superset-ui/core/components/Icons';
-import { EmptyState, Loading } from '@superset-ui/core/components';
+import { EmptyState } from '@superset-ui/core/components';
 import { useChartLayoutItems } from 'src/dashboard/util/useChartLayoutItems';
 import { useChartIds } from 'src/dashboard/util/charts/useChartIds';
 import { selectChartCustomizationItems } from '../ChartCustomization/selectors';
@@ -286,7 +286,7 @@ const VerticalFilterBar: FC<VerticalBarProps> = ({
           <Header toggleFiltersBar={toggleFiltersBar} />
           {!isInitialized ? (
             <div css={{ height }}>
-              <Loading size="s" muted />
+              <div aria-busy="true" aria-label={t('Loading filters')} />
             </div>
           ) : (
             <div css={tabPaneStyle} onScroll={onScroll}>
