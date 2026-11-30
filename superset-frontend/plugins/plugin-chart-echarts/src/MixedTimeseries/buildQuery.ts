@@ -36,7 +36,12 @@ import {
   timeCompareOperator,
   resampleOperator,
 } from '@superset-ui/chart-controls';
-import { dhis2ColumnFilterClauses } from 'src/explore/components/controls/DHIS2ColumnFilterControl/shared';
+import {
+  dhis2ColumnFilterClauses,
+  dhis2MonthlyPeriodsClause,
+  dhis2RegionSeriesClause,
+  dhis2RegionSeriesGroupby,
+} from '../../../../src/explore/components/controls/DHIS2ColumnFilterControl/shared';
 import {
   retainFormDataSuffix,
   removeFormDataSuffix,
@@ -52,9 +57,14 @@ export default function buildQuery(formData: QueryFormData) {
 
   // Get DHIS2 filters from the main formData (not the split versions)
   const dhis2Filters = dhis2ColumnFilterClauses(formData);
+  const monthlyPeriodsFilters = dhis2MonthlyPeriodsClause(formData);
 
-  const queryContexts = [formData1, formData2].map(fd =>
-    buildQueryContext(fd, baseQueryObject => {
+  const queryContexts = [formData1, formData2].map(fd => {
+    const effectiveFormData: QueryFormData = {
+      ...fd,
+      groupby: dhis2RegionSeriesGroupby(fd, fd.groupby),
+    };
+    return buildQueryContext(effectiveFormData, baseQueryObject => {
       const existingFilters = Array.isArray(baseQueryObject.filters)
         ? baseQueryObject.filters
         : [];
@@ -65,35 +75,42 @@ export default function buildQuery(formData: QueryFormData) {
           ...(isXAxisSet(formData)
             ? ensureIsArray(getXAxisColumn(formData))
             : []),
-          ...ensureIsArray(fd.groupby),
+          ...ensureIsArray(effectiveFormData.groupby),
         ],
-        series_columns: fd.groupby,
-        filters: [...existingFilters, ...dhis2Filters],
+        series_columns: effectiveFormData.groupby,
+        filters: [
+          ...existingFilters,
+          ...dhis2Filters,
+          ...dhis2RegionSeriesClause(effectiveFormData),
+          ...monthlyPeriodsFilters,
+        ],
         ...(isXAxisSet(formData) ? {} : { is_timeseries: true }),
       };
 
       const pivotOperatorInRuntime: PostProcessingPivot = isTimeComparison(
-        fd,
+        effectiveFormData,
         queryObject,
       )
-        ? timeComparePivotOperator(fd, queryObject)
-        : pivotOperator(fd, queryObject);
+        ? timeComparePivotOperator(effectiveFormData, queryObject)
+        : pivotOperator(effectiveFormData, queryObject);
 
       const tmpQueryObject = {
         ...queryObject,
-        time_offsets: isTimeComparison(fd, queryObject) ? fd.time_compare : [],
+        time_offsets: isTimeComparison(effectiveFormData, queryObject)
+          ? effectiveFormData.time_compare
+          : [],
         post_processing: [
           pivotOperatorInRuntime,
-          rollingWindowOperator(fd, queryObject),
-          timeCompareOperator(fd, queryObject),
-          resampleOperator(fd, queryObject),
-          renameOperator(fd, queryObject),
-          flattenOperator(fd, queryObject),
+          rollingWindowOperator(effectiveFormData, queryObject),
+          timeCompareOperator(effectiveFormData, queryObject),
+          resampleOperator(effectiveFormData, queryObject),
+          renameOperator(effectiveFormData, queryObject),
+          flattenOperator(effectiveFormData, queryObject),
         ],
       } as QueryObject;
       return [normalizeOrderBy(tmpQueryObject)];
-    }),
-  );
+    });
+  });
 
   return {
     ...queryContexts[0],

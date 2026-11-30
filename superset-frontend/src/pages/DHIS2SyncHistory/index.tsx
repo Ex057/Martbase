@@ -192,13 +192,21 @@ export default function DHIS2SyncHistory() {
       job: DHIS2AnyJob,
       action: 'cancel' | 'restart' | 'pause' | 'resume',
       method: 'POST' | 'DELETE' = 'POST',
+      payload?: Record<string, unknown>,
     ) => {
       const key = `${job.job_category}-${job.id}-${action}`;
       setActionLoading(prev => ({ ...prev, [key]: true }));
       try {
         const endpoint = `/api/v1/dhis2/jobs/${job.job_category}/${job.id}/${action}`;
-        await SupersetClient.post({ endpoint });
-        addSuccessToast(t('Job %s: %s succeeded', String(job.id), action));
+        await SupersetClient.post({
+          endpoint,
+          ...(payload ? { jsonPayload: payload } : {}),
+        });
+        addSuccessToast(
+          action === 'restart' && payload?.incremental === false
+            ? t('Full sync queued for dataset from job #%s', String(job.id))
+            : t('Job %s: %s succeeded', String(job.id), action),
+        );
         await loadJobs(true);
       } catch (error) {
         addDangerToast(getErrorMessage(error, t('Action "%s" failed', action)));
@@ -456,7 +464,13 @@ export default function DHIS2SyncHistory() {
                   title: t('Job type'),
                   dataIndex: 'job_type',
                   key: 'job_type',
-                  width: 90,
+                  width: 110,
+                  render: (value: string) =>
+                    value === 'manual_full'
+                      ? t('Full sync')
+                      : value === 'manual'
+                        ? t('Manual')
+                        : value,
                 },
                 {
                   title: t('Status'),
@@ -655,6 +669,41 @@ export default function DHIS2SyncHistory() {
                             >
                               {t('Restart')}
                             </Button>
+                          </Tooltip>
+                        )}
+                        {isTerminal && isSyncJob(job) && (
+                          <Tooltip
+                            title={t(
+                              'Re-fetch and replace staged rows for all configured periods. This can take longer than an incremental restart.',
+                            )}
+                          >
+                            <Popconfirm
+                              title={t('Run a full sync for this dataset?')}
+                              description={t(
+                                'The dataset’s configured period range will be fetched again. Successfully refreshed instances will replace their existing staged rows, including corrected values.',
+                              )}
+                              onConfirm={() =>
+                                void callJobAction(job, 'restart', 'POST', {
+                                  incremental: false,
+                                })
+                              }
+                              okText={t('Run full sync')}
+                              cancelText={t('Cancel')}
+                              okButtonProps={{ danger: true }}
+                            >
+                              <Button
+                                disabled={restartBlocked}
+                                icon={<SyncOutlined />}
+                                loading={
+                                  !!actionLoading[
+                                    `${job.job_category}-${job.id}-restart`
+                                  ]
+                                }
+                                size="small"
+                              >
+                                {t('Full sync')}
+                              </Button>
+                            </Popconfirm>
                           </Tooltip>
                         )}
                         {isTerminal && (

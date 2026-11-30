@@ -344,7 +344,11 @@ class DHIS2JobsApi(BaseApi):
     @safe
     @permission_name("read")
     def restart_job(self, job_type: str, job_id: int) -> Response:
-        """Create and dispatch a new job based on the parameters of an existing one."""
+        """Create and dispatch a new job based on an existing job.
+
+        Sync jobs accept ``{"incremental": false}`` to request a full refresh.
+        Omitting the field preserves the historical incremental restart behavior.
+        """
         job = self._get_job(job_type, job_id)
         if job is None:
             return self.response_404()
@@ -353,10 +357,21 @@ class DHIS2JobsApi(BaseApi):
             if job_type == "sync" and isinstance(job, DHIS2SyncJob):
                 from superset.dhis2.sync_service import schedule_staged_dataset_sync
 
+                body = request.get_json(silent=True) or {}
+                if not isinstance(body, dict):
+                    return self.response_400(
+                        message="Request body must be an object"
+                    )
+                incremental = body.get("incremental", True)
+                if not isinstance(incremental, bool):
+                    return self.response_400(
+                        message="incremental must be a boolean"
+                    )
+
                 result = schedule_staged_dataset_sync(
                     job.staged_dataset_id,
-                    job_type="manual",
-                    incremental=True,
+                    job_type="manual" if incremental else "manual_full",
+                    incremental=incremental,
                 )
                 return self.response(202, result=result)
 

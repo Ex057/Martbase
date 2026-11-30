@@ -82,6 +82,7 @@ import {
   extractAnnotationLabels,
   getAnnotationData,
 } from '../utils/annotation';
+import { dhis2RegionSeriesGroupby } from '../../../../src/explore/components/controls/DHIS2ColumnFilterControl/shared';
 import {
   extractForecastSeriesContext,
   extractForecastSeriesContexts,
@@ -212,7 +213,10 @@ export default function transformProps(
     stackDimension,
   }: EchartsTimeseriesFormData = { ...DEFAULT_FORM_DATA, ...formData };
   const refs: Refs = {};
-  const groupBy = ensureIsArray(groupby);
+  const groupBy = dhis2RegionSeriesGroupby(
+    chartProps.rawFormData,
+    ensureIsArray(groupby),
+  );
   const labelMap: { [key: string]: string[] } = Object.entries(
     label_map,
   ).reduce((acc, entry) => {
@@ -665,14 +669,17 @@ export default function transformProps(
   //   undefined     — legacy: both may apply, breakpoints win per-data-point
   //
   // formData keys are camelCased by ChartProps.convertKeysToCamelCase.
-  const colorMode: string | undefined = (formData as any).colorMode;
+  const {
+    colorMode,
+    metricColors: metricColorsMap,
+    colorBreakpoints: breakpointsRaw,
+    defaultBreakpointColor,
+  } = formData as any;
 
   // Apply per-metric colours (priority 2).
   // MetricColorControl also writes to CategoricalColorNamespace in explore,
   // but on dashboards the control is never mounted so we apply directly here.
   if (colorMode !== 'breakpoints' && colorMode !== 'default') {
-    const metricColorsMap: Record<string, string> | undefined =
-      (formData as any).metricColors;
     if (metricColorsMap && typeof metricColorsMap === 'object') {
       applyMetricColors(series as any[], metricColorsMap);
     }
@@ -682,9 +689,7 @@ export default function transformProps(
   // Setting itemStyle.color on individual data items overrides any series-level
   // itemStyle.color, ensuring breakpoint colours always take precedence.
   if (colorMode !== 'metric' && colorMode !== 'default') {
-    const breakpointsRaw: any[] | undefined = (formData as any).colorBreakpoints;
     if (Array.isArray(breakpointsRaw) && breakpointsRaw.length > 0) {
-      const defaultBreakpointColor = (formData as any).defaultBreakpointColor;
       applyColorBreakpoints(
         series as any[],
         breakpointsRaw,
@@ -697,7 +702,11 @@ export default function transformProps(
   // On-chart title / subtitle — the user's own wording rendered above the plot.
   // Shared across all ECharts charts via getChartTitleOption.
   const { title: chartTitleOption, topOffset: chartTitleTopOffset } =
-    getChartTitleOption(formData, theme, (chartProps.datasource as any)?.columns);
+    getChartTitleOption(
+      formData,
+      theme,
+      (chartProps.datasource as any)?.columns,
+    );
 
   const echartOptions: EChartsCoreOption = {
     useUTC: true,

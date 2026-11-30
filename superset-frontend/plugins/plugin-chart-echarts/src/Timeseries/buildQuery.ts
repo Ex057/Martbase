@@ -39,11 +39,17 @@ import {
   timeComparePivotOperator,
   timeCompareOperator,
 } from '@superset-ui/chart-controls';
-import { dhis2ColumnFilterClauses } from 'src/explore/components/controls/DHIS2ColumnFilterControl/shared';
+import {
+  dhis2ColumnFilterClauses,
+  dhis2MonthlyPeriodsClause,
+  dhis2RegionSeriesClause,
+  dhis2RegionSeriesGroupby,
+} from '../../../../src/explore/components/controls/DHIS2ColumnFilterControl/shared';
 
 export default function buildQuery(formData: QueryFormData) {
-  const { groupby } = formData;
-  return buildQueryContext(formData, baseQueryObject => {
+  const groupby = dhis2RegionSeriesGroupby(formData, formData.groupby);
+  const effectiveFormData: QueryFormData = { ...formData, groupby };
+  return buildQueryContext(effectiveFormData, baseQueryObject => {
     /* the `pivotOperatorInRuntime` determines how to pivot the dataframe returned from the raw query.
        1. If it's a time compared query, there will return a pivoted dataframe that append time compared metrics. for instance:
 
@@ -65,22 +71,24 @@ export default function buildQuery(formData: QueryFormData) {
 
      */
     // only add series limit metric if it's explicitly needed e.g. for sorting
-    const extra_metrics = extractExtraMetrics(formData);
+    const extra_metrics = extractExtraMetrics(effectiveFormData);
 
     const pivotOperatorInRuntime: PostProcessingPivot = isTimeComparison(
-      formData,
+      effectiveFormData,
       baseQueryObject,
     )
-      ? timeComparePivotOperator(formData, baseQueryObject)
-      : pivotOperator(formData, baseQueryObject);
+      ? timeComparePivotOperator(effectiveFormData, baseQueryObject)
+      : pivotOperator(effectiveFormData, baseQueryObject);
 
     const columns = [
-      ...(isXAxisSet(formData) ? ensureIsArray(getXAxisColumn(formData)) : []),
+      ...(isXAxisSet(effectiveFormData)
+        ? ensureIsArray(getXAxisColumn(effectiveFormData))
+        : []),
       ...ensureIsArray(groupby),
     ];
 
-    const time_offsets = isTimeComparison(formData, baseQueryObject)
-      ? formData.time_compare
+    const time_offsets = isTimeComparison(effectiveFormData, baseQueryObject)
+      ? effectiveFormData.time_compare
       : [];
 
     // Merge DHIS2 column filters with existing filters (for relative period support)
@@ -88,6 +96,8 @@ export default function buildQuery(formData: QueryFormData) {
       ? baseQueryObject.filters
       : [];
     const dhis2Filters = dhis2ColumnFilterClauses(formData);
+    const monthlyPeriodsFilters = dhis2MonthlyPeriodsClause(formData);
+    const regionSeriesFilters = dhis2RegionSeriesClause(formData);
 
     return [
       {
@@ -99,22 +109,31 @@ export default function buildQuery(formData: QueryFormData) {
         // todo: move `normalizeOrderBy to extractQueryFields`
         orderby: normalizeOrderBy(baseQueryObject).orderby,
         time_offsets,
-        filters: [...existingFilters, ...dhis2Filters],
+        filters: [
+          ...existingFilters,
+          ...dhis2Filters,
+          ...regionSeriesFilters,
+          ...monthlyPeriodsFilters,
+        ],
         /* Note that:
           1. The resample, rolling, cum, timeCompare operators should be after pivot.
           2. the flatOperator makes multiIndex Dataframe into flat Dataframe
         */
         post_processing: [
           pivotOperatorInRuntime,
-          rollingWindowOperator(formData, baseQueryObject),
-          timeCompareOperator(formData, baseQueryObject),
-          resampleOperator(formData, baseQueryObject),
-          renameOperator(formData, baseQueryObject),
-          contributionOperator(formData, baseQueryObject, time_offsets),
-          sortOperator(formData, baseQueryObject),
-          flattenOperator(formData, baseQueryObject),
+          rollingWindowOperator(effectiveFormData, baseQueryObject),
+          timeCompareOperator(effectiveFormData, baseQueryObject),
+          resampleOperator(effectiveFormData, baseQueryObject),
+          renameOperator(effectiveFormData, baseQueryObject),
+          contributionOperator(
+            effectiveFormData,
+            baseQueryObject,
+            time_offsets,
+          ),
+          sortOperator(effectiveFormData, baseQueryObject),
+          flattenOperator(effectiveFormData, baseQueryObject),
           // todo: move prophet before flatten
-          prophetOperator(formData, baseQueryObject),
+          prophetOperator(effectiveFormData, baseQueryObject),
         ],
       },
     ];

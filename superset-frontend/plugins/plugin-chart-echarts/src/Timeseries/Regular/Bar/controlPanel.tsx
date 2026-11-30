@@ -30,6 +30,10 @@ import {
   sharedControls,
 } from '@superset-ui/chart-controls';
 import {
+  dhis2DataFiltersSection,
+  dhis2RegionSeriesSection,
+} from '../../../../../../src/explore/components/controls/DHIS2ColumnFilterControl/shared';
+import {
   chartTitleSection,
   legendSection,
   minorTicks,
@@ -42,7 +46,6 @@ import {
   xAxisLabelInterval,
   forceMaxInterval,
 } from '../../../controls';
-import { dhis2DataFiltersSection } from 'src/explore/components/controls/DHIS2ColumnFilterControl/shared';
 
 import { OrientationType } from '../../types';
 import {
@@ -288,6 +291,7 @@ const config: ControlPanelConfig = {
     sections.forecastIntervalControls,
     chartTitleSection,
     dhis2DataFiltersSection,
+    dhis2RegionSeriesSection,
     {
       label: t('Chart Orientation'),
       expanded: true,

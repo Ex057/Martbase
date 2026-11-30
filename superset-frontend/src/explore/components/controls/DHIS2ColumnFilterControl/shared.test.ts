@@ -16,7 +16,14 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import { dhis2ColumnFilterClauses } from './shared';
+/* eslint-disable no-restricted-globals */
+import {
+  dhis2ColumnFilterClauses,
+  dhis2MonthlyPeriodsClause,
+  dhis2RegionSeriesClause,
+  dhis2RegionSeriesConfig,
+  dhis2RegionSeriesGroupby,
+} from './shared';
 
 describe('dhis2ColumnFilterClauses', () => {
   test('returns [] when the control is unset', () => {
@@ -32,6 +39,40 @@ describe('dhis2ColumnFilterClauses', () => {
         ],
       }),
     ).toEqual([{ col: 'period', op: 'IN', val: ['2024Q1', '2024Q2'] }]);
+  });
+
+  test('monthly-only region comparison drops overlapping annual period codes', () => {
+    expect(
+      dhis2ColumnFilterClauses({
+        dhis2_column_filters: [
+          { column: 'period', values: ['2026', '202605', '202606'] },
+        ],
+        dhis2_region_series: {
+          column: 'district',
+          values: ['Kailahun'],
+          monthlyPeriodsOnly: true,
+        },
+      }),
+    ).toEqual([{ col: 'period', op: 'IN', val: ['202605', '202606'] }]);
+  });
+
+  test('monthly-only selection with annual-only periods returns no matches', () => {
+    expect(
+      dhis2ColumnFilterClauses({
+        dhis2_column_filters: [{ column: 'period', values: ['2026'] }],
+        dhis2_region_series: {
+          column: 'district',
+          values: ['Kailahun'],
+          monthlyPeriodsOnly: true,
+        },
+      }),
+    ).toEqual([
+      {
+        col: 'period',
+        op: 'IN',
+        val: ['__DHIS2_NO_MONTHLY_PERIOD__'],
+      },
+    ]);
   });
 
   test('reads the camelCased key ChartProps produces', () => {
@@ -69,5 +110,85 @@ describe('dhis2ColumnFilterClauses', () => {
         ],
       }),
     ).toEqual([{ col: 'region', op: 'IN', val: ['Kampala'] }]);
+  });
+});
+
+describe('DHIS2 region series', () => {
+  test('builds an annual-period exclusion when monthly-only mode is enabled', () => {
+    expect(
+      dhis2MonthlyPeriodsClause({
+        dhis2_region_series: {
+          column: 'district',
+          values: ['Kailahun'],
+          monthlyPeriodsOnly: true,
+          periodColumn: 'period',
+          annualPeriodValues: ['2025', '2026', '202605'],
+        },
+      }),
+    ).toEqual([{ col: 'period', op: 'NOT IN', val: ['2025', '2026'] }]);
+  });
+
+  test('adds the selected region level to groupby without changing defaults', () => {
+    expect(dhis2RegionSeriesGroupby({}, ['existing_dimension'])).toEqual([
+      'existing_dimension',
+    ]);
+    expect(
+      dhis2RegionSeriesGroupby(
+        {
+          dhis2_region_series: {
+            column: 'district',
+            values: ['Koinadugu', 'Kono'],
+          },
+        },
+        ['existing_dimension'],
+      ),
+    ).toEqual(['existing_dimension', 'district']);
+  });
+
+  test('avoids duplicate groupby columns and handles saved camelCase form data', () => {
+    expect(
+      dhis2RegionSeriesGroupby(
+        {
+          dhis2RegionSeries: { column: 'district', values: ['Kono'] },
+        },
+        ['district'],
+      ),
+    ).toEqual(['district']);
+  });
+
+  test('filters to the selected regions and ignores empty selections', () => {
+    const formData = {
+      dhis2_region_series: {
+        column: 'district',
+        values: ['Koinadugu', 'Kono'],
+      },
+    };
+    expect(dhis2RegionSeriesConfig(formData)).toEqual(
+      formData.dhis2_region_series,
+    );
+    expect(dhis2RegionSeriesClause(formData)).toEqual([
+      {
+        col: 'district',
+        op: 'IN',
+        val: ['Koinadugu', 'Kono'],
+      },
+    ]);
+    expect(
+      dhis2RegionSeriesClause({
+        dhis2_region_series: { column: 'district', values: [] },
+      }),
+    ).toEqual([]);
+  });
+
+  test('does not apply region series when multiple metrics are selected', () => {
+    const formData = {
+      metrics: ['metric_a', 'metric_b'],
+      dhis2_region_series: {
+        column: 'district',
+        values: ['Koinadugu', 'Kono'],
+      },
+    };
+    expect(dhis2RegionSeriesGroupby(formData, [])).toEqual([]);
+    expect(dhis2RegionSeriesClause(formData)).toEqual([]);
   });
 });

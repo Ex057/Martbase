@@ -45,7 +45,10 @@ import {
   xAxisLabelInterval,
   forceMaxInterval,
 } from '../controls';
-import { dhis2DataFiltersSection } from 'src/explore/components/controls/DHIS2ColumnFilterControl/shared';
+import {
+  dhis2DataFiltersSection,
+  dhis2RegionSeriesSection,
+} from '../../../../src/explore/components/controls/DHIS2ColumnFilterControl/shared';
 
 const {
   area,
@@ -342,6 +345,7 @@ const config: ControlPanelConfig = {
     },
     chartTitleSection,
     dhis2DataFiltersSection,
+    dhis2RegionSeriesSection,
     createQuerySection(t('Query A'), ''),
     createAdvancedAnalyticsSection(t('Advanced analytics Query A'), ''),
     createQuerySection(t('Query B'), '_b'),

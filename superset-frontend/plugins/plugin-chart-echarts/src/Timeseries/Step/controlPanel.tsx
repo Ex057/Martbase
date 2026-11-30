@@ -42,7 +42,10 @@ import {
   forceMaxInterval,
   chartTitleSection,
 } from '../../controls';
-import { dhis2DataFiltersSection } from 'src/explore/components/controls/DHIS2ColumnFilterControl/shared';
+import {
+  dhis2DataFiltersSection,
+  dhis2RegionSeriesSection,
+} from '../../../../../src/explore/components/controls/DHIS2ColumnFilterControl/shared';
 
 const {
   area,
@@ -61,6 +64,7 @@ const config: ControlPanelConfig = {
     sections.advancedAnalyticsControls,
     chartTitleSection,
     dhis2DataFiltersSection,
+    dhis2RegionSeriesSection,
     sections.annotationsAndLayersControls,
     sections.forecastIntervalControls,
     sections.titleControls,

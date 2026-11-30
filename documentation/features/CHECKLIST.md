@@ -462,6 +462,29 @@ Research agent completed with detailed findings. All sub-tasks updated above.
 **Last Updated:** 2026-07-07
 **Next Review:** After DHIS2 research agent completes
 
+---
+
+### 16. Fetch All Configured Periods for Newly Added Variables on Dataset Edit
+**Status:** In Progress
+**Priority:** HIGH
+
+**Problem:** A variable added to an existing dataset can appear only for the latest period because the prior incremental sync tracked period coverage at dataset/source-instance level. An ordinary incremental retry may therefore not backfill older configured periods for that variable.
+
+**Goal:** Adding a variable should trigger a sync across the dataset's full configured period range. Sync History should also let an operator explicitly run a full sync for an existing dataset, so variables already added in production can be backfilled without editing the variable mappings again.
+
+**Plan:**
+- [x] Keep variable-mapping changes on dataset edit on a full sync path; the existing edit flow already schedules `incremental=False` when variable mappings change, and the sync service resolves the configured period range.
+- [x] Add a **Full sync** action for dataset sync jobs in the Sync History table. Send the existing restart request with an explicit full-refresh mode; keep the current restart action incremental.
+- [x] Extend the restart API to accept and pass through the requested sync mode (`incremental=true|false`). Preserve incremental behavior when the parameter is omitted for API compatibility.
+- [x] Make the action clear in the UI that a full sync re-fetches and replaces local staged rows for each successfully processed source instance across the configured range; it does not skip periods merely because rows already exist.
+- [x] Ensure corrected values from DHIS2 overwrite locally staged values after a successful full sync, without duplicate rows. Preserve prior staged data for an instance if its refresh fails before replacement completes.
+- [x] Surface the new job in Sync History and report its full mode so operators can distinguish backfills from routine refreshes.
+- [ ] Validate with a dataset whose variable currently has only its latest period: run Full sync, then confirm all configured periods are available for that variable and existing variables remain present.
+
+**Expected behavior:** Full sync is a re-fetch and replacement, not a skip-existing optimization. Existing local rows are replaced by the fetched result for each successfully refreshed instance, so source corrections are picked up. A full sync can only backfill periods included in the dataset's configured range and available from DHIS2.
+
+**Relevant code:** `superset/dhis2/staged_dataset_api.py`, `superset/dhis2/jobs_api.py`, `superset/dhis2/sync_service.py`, and the DHIS2 Sync History frontend.
+
 
 Quick Win: Fix period display on public pages (30 min)
 High Impact: Implement role-based home pages (2-3 hours)

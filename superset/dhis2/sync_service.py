@@ -2346,7 +2346,14 @@ class DHIS2SyncService:
                         inst_vars,
                         effective_config,
                         job_id=job_id,
-                        on_chunk_rows=_on_chunk_rows,
+                        # Full refreshes must not delete the previous instance
+                        # rows until the complete fetch succeeds. The extractor
+                        # returns the fetched rows, so stage them as one replace
+                        # after success rather than replacing on the first
+                        # streamed chunk.
+                        on_chunk_rows=(
+                            _on_chunk_rows if incremental_plan.use_incremental else None
+                        ),
                     )
                 _rows_extracted += len(rows)
                 self._update_job_progress(

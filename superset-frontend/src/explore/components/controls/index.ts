@@ -61,6 +61,7 @@ import ColorBreakpointsControl from './ColorBreakpointsControl';
 import MetricColorControl from './MetricColorControl';
 import MatrixifyDimensionControl from './MatrixifyDimensionControl';
 import DHIS2ColumnFilterControl from './DHIS2ColumnFilterControl';
+import DHIS2RegionSeriesControl from './DHIS2ColumnFilterControl/DHIS2RegionSeriesControl';
 import SummaryImageAssetsControl from './SummaryImageAssetsControl';
 
 const extensionsRegistry = getExtensionsRegistry();
@@ -112,6 +113,7 @@ const controlMap = {
   TimeRangeControl,
   MatrixifyDimensionControl,
   DHIS2ColumnFilterControl,
+  DHIS2RegionSeriesControl,
   SummaryImageAssetsControl,
   ...sharedControlComponents,
 };

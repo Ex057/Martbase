@@ -109,6 +109,7 @@ import {
 } from '../utils/formatters';
 import { getMetricDisplayName } from '../utils/metricDisplayName';
 import { getChartTitleOption } from '../utils/chartTitle';
+import { dhis2RegionSeriesGroupby } from '../../../../src/explore/components/controls/DHIS2ColumnFilterControl/shared';
 
 const getFormatter = (
   customFormatters: Record<string, ValueFormatter>,
@@ -211,8 +212,8 @@ export default function transformProps(
     xAxisBounds,
     xAxisLabelRotation,
     xAxisLabelInterval,
-    groupby,
-    groupbyB,
+    groupby: originalGroupby,
+    groupbyB: originalGroupbyB,
     xAxis: xAxisOrig,
     xAxisForceCategorical,
     xAxisTitle,
@@ -232,6 +233,18 @@ export default function transformProps(
     metrics = [],
     metricsB = [],
   }: EchartsMixedTimeseriesFormData = { ...DEFAULT_FORM_DATA, ...formData };
+
+  const groupby = dhis2RegionSeriesGroupby(
+    chartProps.rawFormData as QueryFormData,
+    originalGroupby,
+  );
+  const groupbyB = dhis2RegionSeriesGroupby(
+    {
+      ...(chartProps.rawFormData as QueryFormData),
+      metrics: metricsB,
+    },
+    originalGroupbyB,
+  );
 
   const refs: Refs = {};
   const colorScale = CategoricalColorNamespace.getScale(colorScheme as string);
@@ -611,22 +624,28 @@ export default function transformProps(
 
   // ── Colour mode application ─────────────────────────────────────────────────
   // Same logic as Timeseries transformProps — see colorApplyUtils for details.
-  const colorMode: string | undefined = (formData as any).colorMode;
+  const {
+    colorMode,
+    metricColors: metricColorsMap,
+    colorBreakpoints: breakpointsRaw,
+    defaultBreakpointColor,
+  } = formData as any;
 
   if (colorMode !== 'breakpoints' && colorMode !== 'default') {
-    const metricColorsMap: Record<string, string> | undefined =
-      (formData as any).metricColors;
     if (metricColorsMap && typeof metricColorsMap === 'object') {
       applyMetricColors(series, metricColorsMap);
     }
   }
 
   if (colorMode !== 'metric' && colorMode !== 'default') {
-    const breakpointsRaw: any[] | undefined = (formData as any).colorBreakpoints;
     if (Array.isArray(breakpointsRaw) && breakpointsRaw.length > 0) {
-      const defaultBreakpointColor = (formData as any).defaultBreakpointColor;
       // MixedTimeseries does not support horizontal orientation
-      applyColorBreakpoints(series, breakpointsRaw, defaultBreakpointColor, false);
+      applyColorBreakpoints(
+        series,
+        breakpointsRaw,
+        defaultBreakpointColor,
+        false,
+      );
     }
   }
 
@@ -693,7 +712,11 @@ export default function transformProps(
   const alignTicks = yAxisIndex !== yAxisIndexB;
 
   const { title: chartTitleOption, topOffset: chartTitleTopOffset } =
-    getChartTitleOption(formData, theme, (chartProps.datasource as any)?.columns);
+    getChartTitleOption(
+      formData,
+      theme,
+      (chartProps.datasource as any)?.columns,
+    );
   const echartOptions: EChartsCoreOption = {
     ...(chartTitleOption && { title: chartTitleOption }),
     useUTC: true,
