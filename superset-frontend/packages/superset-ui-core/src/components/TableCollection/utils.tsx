@@ -89,14 +89,18 @@ export function mapColumns<T extends object>(
   columnsForWrapText?: string[],
 ) {
   return columns.map(column => {
-    const { isSorted, isSortedDesc } = getSortingInfo(headerGroups, column.id);
+    // React Table normally exposes string IDs, but IDs can be numeric when
+    // supplied by external column definitions. Normalize before string
+    // operations and when handing the value to Ant Design's dataIndex.
+    const columnId = String(column.id ?? '');
+    const { isSorted, isSortedDesc } = getSortingInfo(headerGroups, columnId);
     return {
       title: column.Header,
-      dataIndex: column.id?.includes('.') ? column.id.split('.') : column.id,
+      dataIndex: columnId.includes('.') ? columnId.split('.') : columnId,
       hidden: column.hidden,
-      key: column.id,
+      key: columnId,
       width: column.size ? COLUMN_SIZE_MAP[column.size] : undefined,
-      ellipsis: !columnsForWrapText?.includes(column.id),
+      ellipsis: !columnsForWrapText?.includes(columnId),
       defaultSortOrder: (isSorted
         ? isSortedDesc
           ? 'descend'

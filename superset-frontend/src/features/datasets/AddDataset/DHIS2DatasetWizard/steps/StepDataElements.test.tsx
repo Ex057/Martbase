@@ -265,6 +265,46 @@ test('loads federated variables across configured connections and preserves sour
   });
 });
 
+test('searches the complete Selected Variables list by alias and exposes later selections', async () => {
+  mockDefaultDataElementFilterCatalog();
+  fetchMock.get(metadataEndpoint, {
+    status: 'success',
+    result: [],
+    instance_results: [],
+  });
+  const variableMappings = Array.from({ length: 7 }, (_, index) => ({
+    variableId: `de${index + 1}`,
+    variableName: `Variable ${index + 1}`,
+    variableType: 'dataElement',
+    instanceId: 101,
+    instanceName: 'National eHMIS DHIS2',
+    ...(index === 6 ? { alias: 'ANC 3 Coverage' } : {}),
+  }));
+
+  render(
+    <WizardStepDataElements
+      databaseId={9}
+      errors={{}}
+      instances={instances}
+      updateState={jest.fn()}
+      wizardState={{ ...baseWizardState, variableMappings }}
+    />,
+    { useRedux: true },
+  );
+
+  expect(await screen.findByText(/7 variables selected/i)).toBeVisible();
+  expect(screen.getByLabelText('Alias for Variable 7')).toBeVisible();
+
+  await userEvent.type(
+    screen.getByRole('searchbox', { name: /search selected variables/i }),
+    'coverage',
+  );
+
+  expect(await screen.findByText(/Showing 1 of 7 selected variables/i)).toBeVisible();
+  expect(screen.getByLabelText('Alias for Variable 7')).toBeVisible();
+  expect(screen.queryByLabelText('Alias for Variable 1')).not.toBeInTheDocument();
+});
+
 test('resolves variable lineage labels from the configured DHIS2 instance list', async () => {
   const updateState = jest.fn();
   mockDefaultDataElementFilterCatalog();

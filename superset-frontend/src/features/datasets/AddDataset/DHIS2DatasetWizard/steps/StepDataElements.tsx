@@ -186,6 +186,8 @@ const SelectionList = styled.div`
   flex-direction: column;
   gap: 12px;
   margin-top: 16px;
+  max-height: 560px;
+  overflow-y: auto;
 `;
 
 const SelectionCard = styled.div`
@@ -794,6 +796,7 @@ export default function WizardStepDataElements({
     [],
   );
   const [variables, setVariables] = useState<FederatedVariableItem[]>([]);
+  const [selectedSearchText, setSelectedSearchText] = useState('');
   const [dxType, setDxType] = useState<string>('dataElements');
   const [filters, setFilters] = useState<MetadataFilters>(DEFAULT_FILTERS);
   const [filterCatalog, setFilterCatalog] =
@@ -944,6 +947,39 @@ export default function WizardStepDataElements({
       mappings: value.mappings,
     }));
   }, [resolveInstanceName, selectedMappings]);
+
+  const filteredSelectedMappingsByInstance = useMemo(() => {
+    const search = selectedSearchText.trim().toLocaleLowerCase();
+    if (!search) {
+      return selectedMappingsByInstance;
+    }
+
+    return selectedMappingsByInstance
+      .map(group => ({
+        ...group,
+        mappings: group.mappings.filter(mapping =>
+          [
+            mapping.variableName,
+            mapping.variableId,
+            mapping.variableType,
+            mapping.alias,
+            group.instanceName,
+          ]
+            .filter(Boolean)
+            .some(
+              value =>
+                typeof value === 'string' &&
+                value.toLocaleLowerCase().includes(search),
+            ),
+        ),
+      }))
+      .filter(group => group.mappings.length > 0);
+  }, [selectedMappingsByInstance, selectedSearchText]);
+
+  const filteredSelectedCount = filteredSelectedMappingsByInstance.reduce(
+    (count, group) => count + group.mappings.length,
+    0,
+  );
 
   const isSelected = (item: FederatedVariableItem) =>
     selectedMappings.some(
@@ -2056,6 +2092,29 @@ export default function WizardStepDataElements({
         </Text>
 
         {selectedMappings.length > 0 ? (
+          <Input.Search
+            allowClear
+            aria-label={t('Search selected variables')}
+            onChange={event => setSelectedSearchText(event.target.value)}
+            placeholder={t(
+              'Search selected variables by name, alias, UID, or connection',
+            )}
+            style={{ marginTop: 12 }}
+            value={selectedSearchText}
+          />
+        ) : null}
+
+        {selectedSearchText.trim() ? (
+          <Text type="secondary" style={{ display: 'block', marginTop: 8 }}>
+            {t(
+              'Showing %s of %s selected variables.',
+              filteredSelectedCount,
+              selectedMappings.length,
+            )}
+          </Text>
+        ) : null}
+
+        {selectedMappings.length > 0 ? (
           <Button
             block
             danger
@@ -2072,9 +2131,15 @@ export default function WizardStepDataElements({
             image={Empty.PRESENTED_IMAGE_SIMPLE}
             style={{ marginTop: 24 }}
           />
+        ) : filteredSelectedMappingsByInstance.length === 0 ? (
+          <Empty
+            description={t('No selected variables match this search.')}
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+            style={{ marginTop: 24 }}
+          />
         ) : (
           <SelectionList>
-            {selectedMappingsByInstance.map(group => (
+            {filteredSelectedMappingsByInstance.map(group => (
               <SelectionCard key={group.instanceId}>
                 <Space
                   align="start"
@@ -2091,7 +2156,7 @@ export default function WizardStepDataElements({
                       <Tag color="blue">{group.mappings.length}</Tag>
                     </Space>
                   </div>
-                  {group.mappings.slice(0, 6).map(mapping => (
+                  {group.mappings.map(mapping => (
                     <div
                       key={`${mapping.instanceId}-${mapping.variableId}`}
                       style={{ width: '100%' }}
@@ -2164,18 +2229,15 @@ export default function WizardStepDataElements({
                       </div>
                     </div>
                   ))}
-                  {group.mappings.length > 6 ? (
-                    <Text type="secondary">
-                      {t('+%s more selected for this connection', group.mappings.length - 6)}
-                    </Text>
+                  {!selectedSearchText.trim() ? (
+                    <Button
+                      block
+                      size="small"
+                      onClick={() => clearInstanceSelections(group.instanceId)}
+                    >
+                      {t('Clear %s', group.instanceName)}
+                    </Button>
                   ) : null}
-                  <Button
-                    block
-                    size="small"
-                    onClick={() => clearInstanceSelections(group.instanceId)}
-                  >
-                    {t('Clear %s', group.instanceName)}
-                  </Button>
                 </Space>
               </SelectionCard>
             ))}

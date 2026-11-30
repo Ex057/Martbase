@@ -20,6 +20,7 @@ import { render, screen, fireEvent } from '@superset-ui/core/spec';
 import { renderHook } from '@testing-library/react-hooks';
 import { TableInstance, useTable } from 'react-table';
 import TableCollection from '.';
+import { mapColumns } from './utils';
 
 let defaultProps: any;
 
@@ -81,6 +82,16 @@ test('Headers should be visible', () => {
 
   expect(screen.getByText('Column 1')).toBeVisible();
   expect(screen.getByText('Column 2')).toBeVisible();
+});
+
+test('mapColumns safely handles numeric column IDs', () => {
+  const mapped = mapColumns(
+    [{ id: 12, Header: 'Numeric ID' } as any],
+    [],
+  );
+
+  expect(mapped[0].dataIndex).toBe('12');
+  expect(mapped[0].key).toBe('12');
 });
 
 test('Body should be visible', () => {

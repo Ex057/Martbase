@@ -138,6 +138,19 @@ interface OrgUnitMetadata {
 const paramsToKey = (params: FetchParams): string =>
   `${params.databaseId}:${params.dataElements.join(',')}:${params.periods.join(',')}:${params.orgUnits.join(',')}:${params.endpoint}:${params.limit}:${params.includeChildren}:${params.dataLevelScope}`;
 
+export function getVariableDisplayName(
+  variableId: string,
+  mappings: DHIS2WizardState['variableMappings'],
+  fallbackName: string,
+): string {
+  return (
+    mappings
+      .find(mapping => mapping.variableId === variableId)
+      ?.alias?.trim() ||
+    fallbackName
+  );
+}
+
 export default function WizardStepDataPreview({
   wizardState,
   updateState,
@@ -411,7 +424,11 @@ export default function WizardStepDataPreview({
         const columnsPayload = {
           data_elements: fetchParams.dataElements.map(id => ({
             id,
-            displayName: deMap[id] || id,
+            displayName: getVariableDisplayName(
+              id,
+              wizardState.variableMappings,
+              deMap[id] || id,
+            ),
           })),
           periods: fetchParams.periods.map(id => ({
             id,
@@ -531,7 +548,11 @@ export default function WizardStepDataPreview({
               title === deId ||
               title.includes(deId)
             ) {
-              displayName = deMap[deId];
+              displayName = getVariableDisplayName(
+                deId,
+                wizardState.variableMappings,
+                deMap[deId],
+              );
               break;
             }
           }
