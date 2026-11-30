@@ -280,7 +280,183 @@ const CALENDAR_TOKEN_WINDOWS: Record<
   THIS_YEAR: e => [yearStartOf(e), yearStartOf(e) + 11],
   LAST_YEAR: e => [yearStartOf(e) - 12, yearStartOf(e) - 1],
   LAST_5_YEARS: e => [yearStartOf(e) - 60, yearStartOf(e) - 1],
+  LAST_10_YEARS: e => [yearStartOf(e) - 120, yearStartOf(e) - 1],
+  MONTHS_THIS_YEAR: e => [yearStartOf(e), e],
+  MONTHS_LAST_YEAR: e => [yearStartOf(e) - 12, yearStartOf(e) - 1],
+  QUARTERS_THIS_YEAR: e => [yearStartOf(e), e],
+  QUARTERS_LAST_YEAR: e => [yearStartOf(e) - 12, yearStartOf(e) - 1],
 };
+
+const formatMonthCode = (year: number, month: number): string =>
+  `${year}${String(month).padStart(2, '0')}`;
+
+const shiftCalendarMonth = (date: Date, delta: number): [number, number] => {
+  const shifted = new Date(date.getFullYear(), date.getMonth() + delta, 1);
+  return [shifted.getFullYear(), shifted.getMonth() + 1];
+};
+
+const isoWeekCode = (date: Date): string => {
+  const isoDate = new Date(
+    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()),
+  );
+  isoDate.setUTCDate(isoDate.getUTCDate() + 4 - (isoDate.getUTCDay() || 7));
+  const isoYear = isoDate.getUTCFullYear();
+  const yearStart = new Date(Date.UTC(isoYear, 0, 1));
+  const week = Math.ceil(
+    ((isoDate.getTime() - yearStart.getTime()) / 86400000 + 1) / 7,
+  );
+  return `${isoYear}W${week}`;
+};
+
+function expandExactRelativeToken(token: string, today: Date): string[] {
+  const year = today.getFullYear();
+  const month = today.getMonth() + 1;
+  const isoWeek = Number(isoWeekCode(today).split('W')[1]);
+  const dateCode = (date: Date) =>
+    `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
+  const days = token.match(/^LAST_(\d+)_DAYS$/);
+  if (token === 'TODAY') return [dateCode(today)];
+  if (token === 'YESTERDAY') {
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    return [dateCode(yesterday)];
+  }
+  if (days) {
+    const count = Number(days[1]);
+    return Array.from({ length: count }, (_, index) => {
+      const date = new Date(today);
+      date.setDate(today.getDate() - count + index);
+      return dateCode(date);
+    });
+  }
+
+  if (token === 'THIS_WEEK' || token === 'LAST_WEEK') {
+    const date = new Date(today);
+    if (token === 'LAST_WEEK') date.setDate(date.getDate() - 7);
+    return [isoWeekCode(date)];
+  }
+  const weeks = token.match(/^LAST_(\d+)_WEEKS$/);
+  if (weeks) {
+    const count = Number(weeks[1]);
+    return Array.from({ length: count }, (_, index) => {
+      const date = new Date(today);
+      date.setDate(today.getDate() - 7 * (count - index));
+      return isoWeekCode(date);
+    });
+  }
+  if (token === 'WEEKS_THIS_YEAR' || token === 'WEEKS_LAST_YEAR') {
+    const targetYear = token.endsWith('LAST_YEAR') ? year - 1 : year;
+    const count = token.endsWith('LAST_YEAR') ? 52 : isoWeek;
+    return Array.from(
+      { length: count },
+      (_, index) => `${targetYear}W${index + 1}`,
+    );
+  }
+
+  if (token === 'THIS_BIWEEK' || token === 'LAST_BIWEEK') {
+    const date = new Date(today);
+    if (token === 'LAST_BIWEEK') date.setDate(date.getDate() - 14);
+    const [isoYear, week] = isoWeekCode(date).split('W');
+    return [`${isoYear}BiW${Math.max(1, Math.ceil(Number(week) / 2))}`];
+  }
+  const biweeks = token.match(/^LAST_(\d+)_BIWEEKS$/);
+  if (biweeks) {
+    const count = Number(biweeks[1]);
+    return Array.from({ length: count }, (_, index) => {
+      const date = new Date(today);
+      date.setDate(today.getDate() - 14 * (count - index));
+      const [isoYear, week] = isoWeekCode(date).split('W');
+      return `${isoYear}BiW${Math.max(1, Math.ceil(Number(week) / 2))}`;
+    });
+  }
+  if (token === 'BIWEEKS_THIS_YEAR' || token === 'BIWEEKS_LAST_YEAR') {
+    const targetYear = token.endsWith('LAST_YEAR') ? year - 1 : year;
+    const count = token.endsWith('LAST_YEAR') ? 26 : Math.ceil(isoWeek / 2);
+    return Array.from(
+      { length: count },
+      (_, index) => `${targetYear}BiW${index + 1}`,
+    );
+  }
+
+  if (token === 'THIS_BIMONTH' || token === 'LAST_BIMONTH') {
+    const [targetYear, targetMonth] = shiftCalendarMonth(
+      today,
+      token === 'LAST_BIMONTH' ? -2 : 0,
+    );
+    const startMonth = targetMonth % 2 === 0 ? targetMonth - 1 : targetMonth;
+    return [`${formatMonthCode(targetYear, startMonth)}B`];
+  }
+  if (token === 'LAST_6_BIMONTHS') {
+    return Array.from({ length: 6 }, (_, index) => {
+      const [targetYear, targetMonth] = shiftCalendarMonth(
+        today,
+        -2 * (6 - index),
+      );
+      const startMonth = targetMonth % 2 === 0 ? targetMonth - 1 : targetMonth;
+      return `${formatMonthCode(targetYear, startMonth)}B`;
+    });
+  }
+
+  if (token === 'THIS_SIX_MONTH' || token === 'LAST_SIX_MONTH') {
+    let targetYear = year;
+    let targetMonth = month;
+    if (token === 'LAST_SIX_MONTH') {
+      targetMonth = month <= 6 ? 7 : 1;
+      if (month <= 6) targetYear -= 1;
+    }
+    return [`${targetYear}S${targetMonth <= 6 ? 1 : 2}`];
+  }
+  if (token === 'LAST_2_SIXMONTHS') {
+    const lastHalf = month <= 6 ? 2 : 1;
+    const lastYear = month <= 6 ? year - 1 : year;
+    const priorHalf = lastHalf === 1 ? 2 : 1;
+    const priorYear = priorHalf === 2 ? lastYear - 1 : lastYear;
+    return [`${priorYear}S${priorHalf}`, `${lastYear}S${lastHalf}`];
+  }
+  if (token === 'SIXMONTHS_THIS_YEAR' || token === 'SIXMONTHS_LAST_YEAR') {
+    const targetYear = token.endsWith('LAST_YEAR') ? year - 1 : year;
+    const count = token.endsWith('LAST_YEAR') ? 2 : month <= 6 ? 1 : 2;
+    return Array.from(
+      { length: count },
+      (_, index) => `${targetYear}S${index + 1}`,
+    );
+  }
+
+  if (token === 'BIMONTHS_THIS_YEAR' || token === 'BIMONTHS_LAST_YEAR') {
+    const targetYear = token.endsWith('LAST_YEAR') ? year - 1 : year;
+    const count = token.endsWith('LAST_YEAR') ? 6 : Math.ceil(month / 2);
+    return Array.from(
+      { length: count },
+      (_, index) => `${formatMonthCode(targetYear, index * 2 + 1)}B`,
+    );
+  }
+
+  const financialYears = token.match(/^LAST_(\d+)_FINANCIAL_YEARS$/);
+  if (
+    token === 'THIS_FINANCIAL_YEAR' ||
+    token === 'LAST_FINANCIAL_YEAR' ||
+    financialYears
+  ) {
+    const currentStartYear = month < 4 ? year - 1 : year;
+    if (token === 'THIS_FINANCIAL_YEAR') {
+      return [
+        `${currentStartYear}April`,
+        `${month < 7 ? year - 1 : year}July`,
+        `${month < 10 ? year - 1 : year}Oct`,
+      ];
+    }
+    const count = financialYears ? Number(financialYears[1]) : 1;
+    return Array.from(
+      { length: count },
+      (_, index) => currentStartYear - count + index,
+    ).flatMap(periodYear => [
+      `${periodYear}April`,
+      `${periodYear}July`,
+      `${periodYear}Oct`,
+    ]);
+  }
+  return [];
+}
 
 /**
  * Expand a relative token into the period codes it selects, anchored on `today`
@@ -297,7 +473,7 @@ export function expandRelativeTokenByCalendar(
   today: Date = new Date(),
 ): string[] {
   const window = CALENDAR_TOKEN_WINDOWS[token];
-  if (!window) return [];
+  if (!window) return expandExactRelativeToken(token, today);
   const anchorYM = today.getFullYear() * 12 + today.getMonth();
   const [windowStart, windowEnd] = window(anchorYM);
   if (windowEnd < windowStart) return [];

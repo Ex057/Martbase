@@ -16,6 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
+/* eslint-disable no-restricted-globals */
 import {
   classifyPeriodCode,
   availableGranularities,
@@ -245,5 +246,36 @@ describe('resolveFilterValues', () => {
     );
     expect(result.filter(code => code === '202604')).toHaveLength(1);
     expect(result).toContain('202606');
+  });
+});
+
+describe('Dashboard relative period coverage', () => {
+  test('expands yearly, quarterly, and monthly dashboard choices', () => {
+    const today = new Date(2026, 6, 10);
+    expect(expandRelativeTokenByCalendar('LAST_YEAR', today)).toEqual(
+      expect.arrayContaining(['2025', '2025Q1', '202501', '202512']),
+    );
+    expect(expandRelativeTokenByCalendar('LAST_5_YEARS', today)).toEqual(
+      expect.arrayContaining(['2021', '2025', '202101', '2025Q4']),
+    );
+    expect(expandRelativeTokenByCalendar('LAST_QUARTER', today)).toEqual(
+      expect.arrayContaining(['2026Q2', '202604', '202606']),
+    );
+  });
+
+  test('expands the other relative categories offered by the Dashboard picker', () => {
+    const today = new Date(2026, 6, 10);
+    [
+      'LAST_30_DAYS',
+      'LAST_12_WEEKS',
+      'LAST_12_BIWEEKS',
+      'LAST_6_BIMONTHS',
+      'LAST_2_SIXMONTHS',
+      'LAST_10_FINANCIAL_YEARS',
+    ].forEach(token => {
+      expect(
+        expandRelativeTokenByCalendar(token, today).length,
+      ).toBeGreaterThan(0);
+    });
   });
 });

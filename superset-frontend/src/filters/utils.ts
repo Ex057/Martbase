@@ -26,15 +26,22 @@ import {
 import { GenericDataType } from '@apache-superset/core/api/core';
 import { FALSE_STRING, NULL_STRING, TRUE_STRING } from 'src/utils/common';
 import {
+  expandRelativeTokenByCalendar,
+  resolveFilterValues,
+} from 'src/explore/components/controls/DHIS2ColumnFilterControl/relativePeriods';
+import {
   Clauses,
   ExpressionTypes,
 } from '../explore/components/controls/FilterControl/types';
+
+const DASHBOARD_RELATIVE_PERIOD_PREFIX = '__relative_period__:';
 
 export const getSelectExtraFormData = (
   col: string,
   value?: null | (string | number | boolean | null)[],
   emptyFilter = false,
   shouldExcludeFilter = false,
+  isPeriodColumn = false,
 ): ExtraFormData => {
   const extra: ExtraFormData = {};
   if (emptyFilter) {
@@ -46,12 +53,29 @@ export const getSelectExtraFormData = (
       },
     ];
   } else if (value !== undefined && value !== null && value.length !== 0) {
+    const filterValues = isPeriodColumn
+      ? resolveFilterValues(
+          value.map(item => {
+            if (
+              typeof item === 'string' &&
+              item.startsWith(DASHBOARD_RELATIVE_PERIOD_PREFIX)
+            ) {
+              return `REL::${item.slice(DASHBOARD_RELATIVE_PERIOD_PREFIX.length)}`;
+            }
+            if (typeof item === 'string' && /^[A-Z][A-Z0-9_]*$/.test(item)) {
+              const expanded = expandRelativeTokenByCalendar(item);
+              if (expanded.length) return `REL::${item}`;
+            }
+            return String(item);
+          }),
+        )
+      : value;
     extra.filters = [
       {
         col,
         op: shouldExcludeFilter ? ('NOT IN' as const) : ('IN' as const),
         // @ts-ignore
-        val: value,
+        val: filterValues,
       },
     ];
   }

@@ -265,7 +265,9 @@ const parsePeriodValue = (value: unknown): ParsedPeriod | null => {
     };
   }
 
-  const weeklyVariantMatch = trimmed.match(/^(\d{4})(Wed|Thu|Sat|Sun)W(\d{1,2})$/);
+  const weeklyVariantMatch = trimmed.match(
+    /^(\d{4})(Wed|Thu|Sat|Sun)W(\d{1,2})$/,
+  );
   if (weeklyVariantMatch) {
     const year = Number(weeklyVariantMatch[1]);
     const day = weeklyVariantMatch[2];
@@ -274,10 +276,10 @@ const parsePeriodValue = (value: unknown): ParsedPeriod | null => {
       day === 'Wed'
         ? 'weekWed'
         : day === 'Thu'
-        ? 'weekThu'
-        : day === 'Sat'
-        ? 'weekSat'
-        : 'weekSun';
+          ? 'weekThu'
+          : day === 'Sat'
+            ? 'weekSat'
+            : 'weekSun';
     return {
       raw: trimmed,
       granularity,
@@ -348,8 +350,7 @@ const parsePeriodValue = (value: unknown): ParsedPeriod | null => {
   if (sixMonthlyMatch) {
     const year = Number(sixMonthlyMatch[1]);
     const half = Number(sixMonthlyMatch[2]);
-    const label =
-      half === 1 ? `Jan-Jun ${year}` : `Jul-Dec ${year}`;
+    const label = half === 1 ? `Jan-Jun ${year}` : `Jul-Dec ${year}`;
     return {
       raw: trimmed,
       granularity: 'sixMonth',
@@ -364,9 +365,7 @@ const parsePeriodValue = (value: unknown): ParsedPeriod | null => {
     const year = Number(sixMonthlyAprilMatch[1]);
     const half = Number(sixMonthlyAprilMatch[2]);
     const label =
-      half === 1
-        ? `Apr-Sep ${year}`
-        : `Oct ${year} - Mar ${year + 1}`;
+      half === 1 ? `Apr-Sep ${year}` : `Oct ${year} - Mar ${year + 1}`;
     return {
       raw: trimmed,
       granularity: 'sixMonthApril',
@@ -471,10 +470,10 @@ const buildFixedPeriodsForYear = (
         granularity === 'weekWed'
           ? 'Wed'
           : granularity === 'weekThu'
-          ? 'Thu'
-          : granularity === 'weekSat'
-          ? 'Sat'
-          : 'Sun';
+            ? 'Thu'
+            : granularity === 'weekSat'
+              ? 'Sat'
+              : 'Sun';
       return Array.from({ length: 52 }, (_, index) => {
         const week = index + 1;
         return {
@@ -544,8 +543,7 @@ const buildFixedPeriodsForYear = (
       return [1, 2].map(half => ({
         raw: `${year}AprilS${half}`,
         granularity: 'sixMonthApril',
-        label:
-          half === 1 ? `Apr-Sep ${year}` : `Oct ${year} - Mar ${year + 1}`,
+        label: half === 1 ? `Apr-Sep ${year}` : `Oct ${year} - Mar ${year + 1}`,
         sortKey: year * 10 + half,
         year,
       }));
@@ -601,7 +599,7 @@ const buildRelativePeriodOptions = (
     RELATIVE_PERIOD_CATEGORIES[category].options.map(option => ({
       key: option.key,
       label: option.label,
-      values: [option.key],
+      values: [getRelativePeriodToken(option.key)],
     })),
   );
 
@@ -835,7 +833,10 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
     [col, effectiveData, isPeriodColumn],
   );
   const relativePeriodOptions = useMemo(
-    () => buildRelativePeriodOptions(Object.keys(RELATIVE_PERIOD_CATEGORIES) as RelativePeriodCategory[]),
+    () =>
+      buildRelativePeriodOptions(
+        Object.keys(RELATIVE_PERIOD_CATEGORIES) as RelativePeriodCategory[],
+      ),
     [],
   );
   const relativePeriodMap = useMemo(
@@ -843,7 +844,7 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
       Object.fromEntries(
         relativePeriodOptions.map(option => [
           getRelativePeriodToken(option.key),
-          [option.key],
+          [getRelativePeriodToken(option.key)],
         ]),
       ) as Record<string, string[]>,
     [relativePeriodOptions],
@@ -867,9 +868,8 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
     const currentYear = new Date().getFullYear();
     const startYear = currentYear - 20;
     const endYear = currentYear + 5;
-    const years = Array.from(
-      { length: endYear - startYear + 1 },
-      (_, index) => String(startYear + index),
+    const years = Array.from({ length: endYear - startYear + 1 }, (_, index) =>
+      String(startYear + index),
     );
     if (selectedPeriodYear && !years.includes(selectedPeriodYear)) {
       years.push(selectedPeriodYear);
@@ -895,7 +895,9 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
           isRelativePeriodToken(value) &&
           RELATIVE_PERIOD_LABELS[value.slice(RELATIVE_PERIOD_PREFIX.length)]
         ) {
-          return RELATIVE_PERIOD_LABELS[value.slice(RELATIVE_PERIOD_PREFIX.length)];
+          return RELATIVE_PERIOD_LABELS[
+            value.slice(RELATIVE_PERIOD_PREFIX.length)
+          ];
         }
         if (typeof value === 'string' && RELATIVE_PERIOD_LABELS[value]) {
           return RELATIVE_PERIOD_LABELS[value];
@@ -973,6 +975,7 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
           values,
           emptyFilter,
           excludeFilterValues && inverseSelection,
+          isPeriodColumn,
         ),
         filterState: {
           ...filterState,
@@ -999,6 +1002,7 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
       enableEmptyFilter,
       inverseSelection,
       excludeFilterValues,
+      isPeriodColumn,
       JSON.stringify(filterState),
       formatFilterValueLabel,
     ],
@@ -1076,21 +1080,17 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
           effectiveData.length,
         );
 
-  const fixedPeriodsForPicker = useMemo(
-    () => {
-      if (!selectedPeriodYear) {
-        return [];
-      }
-      return buildFixedPeriodsForYear(
-        periodPickerGranularity,
-        Number(selectedPeriodYear),
-      );
-    },
-    [periodPickerGranularity, selectedPeriodYear],
-  );
+  const fixedPeriodsForPicker = useMemo(() => {
+    if (!selectedPeriodYear) {
+      return [];
+    }
+    return buildFixedPeriodsForYear(
+      periodPickerGranularity,
+      Number(selectedPeriodYear),
+    );
+  }, [periodPickerGranularity, selectedPeriodYear]);
   const relativePeriodsForPicker = useMemo(
-    () =>
-      buildRelativePeriodOptions([relativePeriodCategory]),
+    () => buildRelativePeriodOptions([relativePeriodCategory]),
     [relativePeriodCategory],
   );
   const periodTypeOptions = useMemo(
@@ -1201,17 +1201,7 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
   );
 
   const applyRelativeSelection = useCallback(
-    (values: string[]) => {
-      setDraftPeriodValues(currentValues => {
-        const nextValues = [...currentValues];
-        values.forEach(value => {
-          if (!nextValues.includes(value)) {
-            nextValues.push(value);
-          }
-        });
-        return nextValues;
-      });
-    },
+    (values: string[]) => setDraftPeriodValues(values),
     [setDraftPeriodValues],
   );
 
@@ -1272,7 +1262,7 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
     const presetOptions = isPeriodColumn
       ? relativePeriodOptions.map((option, index) => ({
           label: `${t('Relative')}: ${option.label}`,
-          value: option.key,
+          value: getRelativePeriodToken(option.key),
           isNewOption: false,
           presetOrder: index,
         }))
@@ -1492,6 +1482,7 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
           filterState.value,
           !filterState.value?.length,
           excludeFilterValues && inverseSelection,
+          isPeriodColumn,
         ),
         filterState: {
           ...(filterState as {
@@ -1504,7 +1495,13 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
       });
       prevExcludeFilterValues.current = excludeFilterValues;
     }
-  }, [excludeFilterValues]);
+  }, [
+    excludeFilterValues,
+    filterState.value,
+    inverseSelection,
+    isPeriodColumn,
+    col,
+  ]);
 
   const handleExclusionToggle = (value: string) => {
     setExcludeFilterValues(value === 'true');

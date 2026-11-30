@@ -100,6 +100,50 @@ describe('Filter utils', () => {
         ],
       });
     });
+    test('expands a Dashboard relative period token into current DHIS2 period codes', () => {
+      jest.useFakeTimers().setSystemTime(new Date(2026, 6, 10));
+      try {
+        expect(
+          getSelectExtraFormData(
+            'period',
+            ['__relative_period__:LAST_QUARTER'],
+            false,
+            false,
+            true,
+          ),
+        ).toEqual({
+          filters: [
+            {
+              col: 'period',
+              op: 'IN',
+              val: ['202604', '202605', '202606', '2026Q2', '2026'],
+            },
+          ],
+        });
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    test('expands last year so monthly, quarterly, and annual charts can match', () => {
+      jest.useFakeTimers().setSystemTime(new Date(2026, 6, 10));
+      try {
+        const [periodFilter] = getSelectExtraFormData(
+          'period',
+          ['__relative_period__:LAST_YEAR'],
+          false,
+          false,
+          true,
+        ).filters!;
+        expect(periodFilter.val).toContain('2025');
+        expect(periodFilter.val).toContain('2025Q1');
+        expect(periodFilter.val).toContain('202501');
+        expect(periodFilter.val).toContain('202512');
+        expect(periodFilter.val).not.toContain('2026');
+      } finally {
+        jest.useRealTimers();
+      }
+    });
     test('getSelectExtraFormData - col: "testCol", value: ["value"], emptyFilter: true, inverseSelection: false', () => {
       expect(getSelectExtraFormData('testCol', ['value'], true, false)).toEqual(
         {
