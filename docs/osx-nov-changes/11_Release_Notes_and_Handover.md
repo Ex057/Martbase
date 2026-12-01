@@ -1,0 +1,93 @@
+# Release notes and handover
+
+**Head:** `c30dfab84508c64d8aee38c44dab5c9e456f4cc3` + this pass
+**Branch:** `martbasev1` on `socaya/dhis2-superset`
+
+## User-facing changes
+
+### New
+
+- **DHIS2 Bar** — dedicated chart with ordered data-item selection,
+  Categories/Series/Panels roles, atomic swap, horizontal/vertical toggle
+  independent of role placement, and **Selected variables** X-axis mode.
+- **DHIS2 Pie** — dedicated chart with Auto / Selected variables / Dimension
+  slice modes, author-confirmed component sets, panel pies with per-panel
+  denominator, true-zero and missing-component handling.
+- **Plotted CSV** — DHIS2 Bar and Pie export the marks produced by the
+  chart transform including `metric_id`, resolved category/series/panel,
+  value, share and the raw physical dimension columns.
+
+### Fixed
+
+- Compare regions no longer collapses when more than one metric is
+  selected (G01).
+- Monthly-only period preference no longer widens unrelated filters (G02).
+- Mixed Chart A and B now apply the same OU predicate (G03).
+- Native DHIS2 Pie supports multi-metric compositions (G10).
+- Cohort Cascade renders all split groups, not just the last data row (G21).
+- Age-Sex Pyramid, Stock Status and Violin project their named columns
+  into SQL (G22).
+- Ranked Variance includes entity grouping in queries and legend
+  labels (G23).
+- Stock Status distinguishes missing, zero and undefined months-of-stock
+  (G24).
+- **New this pass:** Cartodiagram deduplicates its geometry column when the
+  user has already selected it, preventing accidental grain changes (G26).
+- Dashboard tiles no longer disappear when a new chart is added to another
+  tab (G27).
+- Dashboard chart picker `Added` indicator reflects reachable placements.
+
+## Known limitations at release
+
+- DHIS2 Map / UG Maps emit a `COUNT(*) AS __count` fallback when no metric
+  is selected. The map renders but the legend reflects row counts; no UX
+  banner is shown. Scheduled as G28.
+- Weighted indicator rollups across all three engines are not implemented
+  (G07 residual).
+- Total + component reconciliation in both serving engines (G08 residual).
+- Shared cross-gallery capability resolver / versioned layout / effective-
+  selection summary (G05, G13, G14 residual).
+- Explore / dashboard UI polish at six breakpoints with WCAG 2.2 AA
+  verification is **deferred**. See `06_UI_UX_Design_and_Implementation.md`.
+- No live benchmark numbers. Perf verification is a release gate item.
+
+## Release gate
+
+Per directive §8, release readiness requires: all P0 resolved, applicable
+acceptance verified, full chart inventory covered, successful builds and
+tests, browser regression evidence, and security / compatibility checks.
+
+| Gate | Status |
+| --- | --- |
+| P0 (G01–G03, G06, G21–G24, G27) | Met |
+| P0 residual (G07, G08, G09) | Open — documented, requires live mart |
+| Chart inventory covered | Registered + unit-tested for native DHIS2 keys; generic plugins keep their existing contract |
+| Build | Not executed in this session — reproduce with `npm run build` and `superset init` locally |
+| Browser regression | Not executed — environment constraint |
+| Security / compatibility | Code-reviewed, documented in `08_...` |
+
+**Overall:** release readiness **incomplete**. The directive explicitly
+forbids claiming completion when verification is blocked.
+
+## Git delivery
+
+- Branch: `martbasev1`.
+- Remote: `origin` = `https://github.com/socaya/dhis2-superset.git`.
+- Pushed with normal non-force push. No PR opened per directive.
+- No upstream HISP-Uganda push.
+
+See `10_Implementation_Progress.md` for the commit summary.
+
+## Outstanding actions for next contributor
+
+1. Stand up a staging DHIS2 instance with the synthetic fixture described in
+   `07_Testing_and_Regression_Evidence.md`.
+2. Run the Jest/pytest suites listed in `07_...` and record exit codes.
+3. Run browser Playwright sweep across 375 / 768 / 1024 / 1280 / 1440 /
+   1920 widths against the fixture.
+4. Address G05 / G13 / G14 cross-gallery rollout — these are each
+   independently 1–3 weeks of focused work.
+5. Implement the G28 validation banner for Map plugins.
+6. Produce the UI polish decisions required in
+   `06_UI_UX_Design_and_Implementation.md` and apply them.
+7. Record benchmark numbers in `08_...`.

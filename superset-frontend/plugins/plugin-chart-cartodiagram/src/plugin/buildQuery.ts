@@ -36,14 +36,21 @@ export default function buildQuery(formData: QueryFormData) {
   };
 
   // adapt groupby property to ensure geometry column always exists
-  // and is always at first position
+  // and is always at first position. Deduplicate so an existing user
+  // selection equal to the geometry column does not alter query grain
+  // (G26 — auxiliary field duplication).
   let { groupby } = chartFormData;
   if (!groupby) {
     groupby = [];
   }
-  // add geometry column at the first place
-  groupby?.unshift(geometryColumn);
-  chartFormData.groupby = groupby;
+  const groupbyWithoutGeom = (groupby as any[]).filter((col: any) => {
+    if (col === geometryColumn) return false;
+    if (col && typeof col === 'object' && col.column_name === geometryColumn) {
+      return false;
+    }
+    return true;
+  });
+  chartFormData.groupby = [geometryColumn, ...groupbyWithoutGeom];
 
   // TODO: find way to import correct type "InclusiveLoaderResult"
   const buildQueryRegistry = getChartBuildQueryRegistry();

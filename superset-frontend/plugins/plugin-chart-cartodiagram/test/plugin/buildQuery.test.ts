@@ -64,4 +64,40 @@ describe('CartodiagramPlugin buildQuery', () => {
     buildQuery(formData);
     expect(chartQueryBuilderMock.mock.calls[0][0]).toEqual(expectedParams);
   });
+
+  it('G26 — does not duplicate geometry column when user already selected it', () => {
+    const paramsWithGeom = {
+      extra_form_data: {},
+      groupby: ['geom', 'district'],
+    };
+    const chart = {
+      viz_type: 'pie',
+      params: JSON.stringify(paramsWithGeom),
+    };
+    const fd = { ...formData, selected_chart: JSON.stringify(chart) };
+
+    buildQuery(fd);
+    expect(chartQueryBuilderMock.mock.calls[0][0].groupby).toEqual([
+      'geom',
+      'district',
+    ]);
+  });
+
+  it('G26 — dedupes column-object form of geometry', () => {
+    const paramsWithGeomObj = {
+      extra_form_data: {},
+      groupby: [{ column_name: 'geom' }, 'district'],
+    };
+    const chart = {
+      viz_type: 'pie',
+      params: JSON.stringify(paramsWithGeomObj),
+    };
+    const fd = { ...formData, selected_chart: JSON.stringify(chart) };
+
+    buildQuery(fd);
+    expect(chartQueryBuilderMock.mock.calls[0][0].groupby).toEqual([
+      'geom',
+      'district',
+    ]);
+  });
 });
