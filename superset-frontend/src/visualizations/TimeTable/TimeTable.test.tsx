@@ -80,8 +80,9 @@ test('should render TimeTable component', () => {
 
 test('should render table headers', () => {
   render(<TimeTable {...defaultProps} />);
-  expect(screen.getByText('Metric')).toBeInTheDocument();
-  expect(screen.getByText('Time series columns')).toBeInTheDocument();
+  // AntD renders each column header in two copies (sticky + body) so use getAllByText.
+  expect(screen.getAllByText('Metric').length).toBeGreaterThan(0);
+  expect(screen.getAllByText('Time series columns').length).toBeGreaterThan(0);
 });
 
 test('should render table with data rows', () => {
@@ -155,7 +156,7 @@ test('should handle column type sparkline correctly', () => {
 
   expect(screen.getByRole('table')).toBeInTheDocument();
   expect(columnHeaders).toHaveLength(2);
-  expect(screen.getByText('Time series columns')).toBeInTheDocument();
+  expect(screen.getAllByText('Time series columns').length).toBeGreaterThan(0);
 });
 
 test('should not render empty table due to missing column id property', () => {

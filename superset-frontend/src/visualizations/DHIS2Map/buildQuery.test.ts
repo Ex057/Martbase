@@ -46,7 +46,7 @@ describe('DHIS2Map buildQuery', () => {
         label: 'SUM(c_105_ep01b_2019_malaria_total)',
       },
     ]);
-    expect(query.groupby).toEqual([
+    expect(query.columns).toEqual([
       'national',
       'region',
       'district_city',
@@ -56,7 +56,8 @@ describe('DHIS2Map buildQuery', () => {
     expect(query.extras).toMatchObject({
       dhis2_selected_org_unit_column: 'district_city',
     });
-    expect(query.row_limit).toBe(10000);
+    // Period column now participates in the query so row cap is lifted.
+    expect(query.row_limit).toBe(100000);
   });
 
   test('uses the child OU column as the terminal filter for focused child-boundary maps', () => {
@@ -80,11 +81,12 @@ describe('DHIS2Map buildQuery', () => {
 
     expect(queryContext.queries).toHaveLength(1);
     const [query] = queryContext.queries;
-    expect(query.groupby).toEqual([
+    expect(query.columns).toEqual([
       'national',
       'region',
       'district_city',
       'dlg_municipality_city_council',
+      'period',
     ]);
     expect(query.metrics).toEqual([
       {
@@ -172,11 +174,12 @@ describe('DHIS2Map buildQuery', () => {
 
     const [query] = queryContext.queries;
     expect(query.metrics).toEqual([]);
-    expect(query.groupby).toEqual([
+    expect(query.columns).toEqual([
       'national',
       'region',
       'district_city',
       'dlg_municipality_city_council',
+      'period',
       'c_105_ep01b_malaria_tested_b_s_rdt',
     ]);
   });
@@ -199,11 +202,12 @@ describe('DHIS2Map buildQuery', () => {
 
     const [query] = queryContext.queries;
     expect(query.metrics).toEqual([]);
-    expect(query.groupby).toEqual([
+    expect(query.columns).toEqual([
       'national',
       'region',
       'district_city',
       'dlg_municipality_city_council',
+      'period',
       'c_105_ep01b_malaria_tested_b_s_rdt',
     ]);
   });
@@ -227,7 +231,7 @@ describe('DHIS2Map buildQuery', () => {
         label: 'SUM(c_105_ep01b_2019_malaria_total)',
       },
     ]);
-    expect(query.groupby).toEqual(['district_city']);
+    expect(query.columns).toEqual(['district_city']);
     expect(query.extras).toMatchObject({
       dhis2_selected_org_unit_column: 'district_city',
     });
