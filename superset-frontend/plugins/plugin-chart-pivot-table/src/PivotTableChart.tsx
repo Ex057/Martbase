@@ -205,7 +205,10 @@ export default function PivotTableChart(props: PivotTableProps) {
     timeGrainSqla,
     allowRenderHtml,
     chartTitle,
-  } = props;
+    pivotTruncation,
+  } = props as PivotTableProps & {
+    pivotTruncation?: { info: { hit: boolean }; message: string } | null;
+  };
 
   const hasTitleContent = chartTitle?.title || chartTitle?.subtitle;
   const titleHeight = hasTitleContent ? TITLE_HEIGHT : 0;
@@ -627,6 +630,23 @@ export default function PivotTableChart(props: PivotTableProps) {
 
   return (
     <div style={{ height }}>
+      {pivotTruncation?.info?.hit && pivotTruncation.message && (
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            margin: `${theme.sizeUnit}px ${theme.sizeUnit * 2}px`,
+            padding: `${theme.sizeUnit}px ${theme.sizeUnit * 2}px`,
+            background: theme.colors.warning.light1,
+            border: `1px solid ${theme.colors.warning.base}`,
+            borderRadius: 4,
+            fontSize: 12,
+            color: theme.colors.grayscale.dark1,
+          }}
+        >
+          {pivotTruncation.message}
+        </div>
+      )}
       {hasTitleContent && (
         <TitleBlock $align={chartTitle?.align} $titleColor={chartTitle?.titleColor}>
           {chartTitle?.title && (

@@ -21,7 +21,7 @@ import { t, ChartMetadata, ChartPlugin, Behavior } from '@superset-ui/core';
 import buildQuery from './buildQuery';
 import controlPanel from './controlPanel';
 import transformProps from './transformProps';
-import DHIS2Map from './DHIS2Map';
+import DHIS2MapWithBanner from './DHIS2MapWithBanner';
 import thumbnail from './images/thumbnailUrl';
 
 const metadata = new ChartMetadata({
@@ -49,7 +49,7 @@ export default class DHIS2MapChartPlugin extends ChartPlugin {
       buildQuery,
       controlPanel,
       // @ts-ignore - React 19 compatibility with FC return type
-      loadChart: () => Promise.resolve(DHIS2Map),
+      loadChart: () => Promise.resolve(DHIS2MapWithBanner),
       metadata,
       transformProps,
     });

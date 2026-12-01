@@ -18,6 +18,7 @@
  */
 
 import { ChartProps, QueryFormData } from '@superset-ui/core';
+import { readMapFallbackState } from 'src/dhis2/chartCapability';
 import { colorValueToCss } from 'src/utils/colorValue';
 import {
   adhocFilterSegments,
@@ -1469,5 +1470,7 @@ export default function transformProps(chartProps: ChartProps): DHIS2MapProps {
       Number(
         formDataAny?.bubble_high_radius ?? formDataAny?.bubbleHighRadius,
       ) || 30,
+    // G16 / G28 — fallback state surfaced to the banner wrapper.
+    metricFallbackState: readMapFallbackState(formData),
   };
 }

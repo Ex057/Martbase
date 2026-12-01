@@ -37,19 +37,35 @@
   tab (G27).
 - Dashboard chart picker `Added` indicator reflects reachable placements.
 
+## New in the latest execution window
+
+- Shared chart capability package (`superset-frontend/src/dhis2/chartCapability`)
+  with registry, versioned layout, effective-selection summary, fact-grain
+  resolver, option discovery, role-aware chart switching and component-set
+  storage (G05 / G13 / G14 / G09 / G12 / G20 / G25).
+- `AggregationPolicy` + `detect_total_component_overlap` in
+  `superset/dhis2/aggregation_policy.py` (G07 / G08).
+- DHIS2 Map and UG Maps surface a dismissible metric-fallback banner when
+  the thematic metric is missing or unresolved (G16 / G28).
+- Pivot Table renders a truncation banner above the pivot when
+  `row_limit` is hit, including the ordering metric (G18).
+- Shared `ValidationBanner` component in `src/dhis2/components` used by
+  the above wrappers (Phase 5 bounded UI polish).
+
 ## Known limitations at release
 
-- DHIS2 Map / UG Maps emit a `COUNT(*) AS __count` fallback when no metric
-  is selected. The map renders but the legend reflects row counts; no UX
-  banner is shown. Scheduled as G28.
-- Weighted indicator rollups across all three engines are not implemented
-  (G07 residual).
-- Total + component reconciliation in both serving engines (G08 residual).
-- Shared cross-gallery capability resolver / versioned layout / effective-
-  selection summary (G05, G13, G14 residual).
-- Explore / dashboard UI polish at six breakpoints with WCAG 2.2 AA
-  verification is **deferred**. See `06_UI_UX_Design_and_Implementation.md`.
+- G15 row/column facets for Small Multiples require rewriting the
+  renderer grid; scheduled as a follow-up. The existing `hasData` flag
+  already distinguishes missing from zero in mini-maps.
+- Automatic component-set discovery from server-side semantic metadata
+  (G20 metadata-driven) requires a serving-side catalogue. Author
+  confirmation persistence is in place.
+- Full UI theme-token rollout at six breakpoints with WCAG 2.2 AA
+  verification is still **deferred** — only shared banner polish shipped.
 - No live benchmark numbers. Perf verification is a release gate item.
+- Weighted-indicator SQL (G07 serving-engine rewrite) and total+component
+  SQL reconciliation (G08 serving-engine) depend on backend verification
+  against a live mart.
 
 ## Release gate
 
@@ -60,7 +76,7 @@ tests, browser regression evidence, and security / compatibility checks.
 | Gate | Status |
 | --- | --- |
 | P0 (G01–G03, G06, G21–G24, G27) | Met |
-| P0 residual (G07, G08, G09) | Open — documented, requires live mart |
+| P0 residual (G07, G08, G09) | Policy code + fact-grain resolver landed; serving-engine SQL live-mart verification pending |
 | Chart inventory covered | Registered + unit-tested for native DHIS2 keys; generic plugins keep their existing contract |
 | Build | Not executed in this session — reproduce with `npm run build` and `superset init` locally |
 | Browser regression | Not executed — environment constraint |

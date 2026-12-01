@@ -22,6 +22,25 @@ import { dhis2ColumnFilterClauses } from '../../explore/components/controls/DHIS
 import { sanitizeDHIS2ColumnName } from '../../features/datasets/AddDataset/DHIS2ParameterBuilder/sanitize';
 import { resolveDHIS2MetricLabel } from '../../utils/dhis2MetricLabel';
 import { getDatasourceBoundaryLevels } from './boundaryLevels';
+import { MAP_METRIC_FALLBACK_KEY } from 'src/dhis2/chartCapability';
+
+function markMetricFallback(
+  formData: QueryFormData,
+  reason: 'missing_metric' | 'unresolved_metric',
+  message: string,
+): void {
+  (formData as any)[MAP_METRIC_FALLBACK_KEY] = {
+    active: true,
+    reason,
+    message,
+  };
+}
+
+function clearMetricFallback(formData: QueryFormData): void {
+  if ((formData as any)[MAP_METRIC_FALLBACK_KEY]) {
+    delete (formData as any)[MAP_METRIC_FALLBACK_KEY];
+  }
+}
 
 function parseColumnExtra(extra: unknown): Record<string, any> | undefined {
   if (!extra) {
@@ -200,6 +219,15 @@ export default function buildQuery(formData: QueryFormData) {
         ? [sanitizeDHIS2ColumnName(selectedLevelColumn)]
         : [];
 
+      if (!metric || metric === '') {
+        markMetricFallback(
+          formData,
+          'missing_metric',
+          'No thematic metric selected — the map colours reflect row counts. Pick a metric to shade by analytical value.',
+        );
+      } else {
+        clearMetricFallback(formData);
+      }
       const minimalMetric =
         metric && metric !== ''
           ? metric
@@ -416,6 +444,22 @@ export default function buildQuery(formData: QueryFormData) {
               label: '__count',
             },
           ];
+
+    if (aggregatedMetric || usesRawMetricRows) {
+      clearMetricFallback(formData);
+    } else if (sanitizedMetric && !aggregatedMetric) {
+      markMetricFallback(
+        formData,
+        'unresolved_metric',
+        'The selected metric could not be resolved against the dataset. The map is coloured by row count.',
+      );
+    } else {
+      markMetricFallback(
+        formData,
+        'missing_metric',
+        'No thematic metric selected — the map is coloured by row count. Choose a metric to shade by analytical value.',
+      );
+    }
 
     if (usesRawMetricRows) {
       // Latest / none need the raw metric rows so the map can resolve the

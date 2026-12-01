@@ -18,6 +18,7 @@
  */
 
 import { ChartProps, QueryFormData } from '@superset-ui/core';
+import { readMapFallbackState } from 'src/dhis2/chartCapability';
 import { colorValueToCss } from 'src/utils/colorValue';
 import { resolveChartTitle } from 'src/utils/chartAutoSubtitle';
 import {
@@ -1282,5 +1283,7 @@ export default function transformProps(chartProps: ChartProps): DHIS2MapProps {
     dashboardId,
     ouHierarchyColumns,
     periodColumns,
+    // G16 / G28 — fallback state surfaced to the banner wrapper.
+    metricFallbackState: readMapFallbackState(formData),
   };
 }

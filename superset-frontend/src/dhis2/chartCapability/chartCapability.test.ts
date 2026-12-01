@@ -1,0 +1,275 @@
+/**
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ */
+
+import {
+  attachLayout,
+  readLayout,
+  getCapability,
+  getRole,
+  isDimensionOption,
+  isMeasureOption,
+  normalizePeriod,
+  describePeriod,
+  resolveFactGrain,
+  isMixedGrain,
+  summarize,
+  summaryToPlainText,
+  switchChart,
+  emitMapFallbackFlag,
+  readMapFallbackState,
+  componentSetStableId,
+  addComponentSet,
+  readComponentSets,
+  findComponentSetForSelection,
+  emitTruncation,
+  readTruncation,
+  deriveFromResult,
+  describeTruncation,
+  mergeSelectedWithDiscovered,
+} from './index';
+import type { EffectiveLayout } from './types';
+
+const sampleLayout: EffectiveLayout = {
+  layoutVersion: 1,
+  vizType: 'dhis2_bar',
+  metrics: ['Malaria tests performed', 'Malaria tests positive'],
+  roles: [
+    {
+      role: 'category_x',
+      included: ['Selected variables'],
+      rejected: [],
+    },
+    {
+      role: 'series',
+      included: ['district'],
+      rejected: [],
+    },
+    { role: 'panel', included: [], rejected: [] },
+    { role: 'filter', included: [], rejected: [] },
+  ],
+  filters: [{ field: 'period', op: 'IN', value: ['202601'] }],
+  factGrain: {
+    periodGrain: 'month',
+    ouLevel: 3,
+    dimensions: ['district', 'period'],
+  },
+  aggregationPolicies: {
+    'Malaria tests performed': {
+      method: 'sum',
+      additive: true,
+      rationale: 'Count metric is additive.',
+    },
+    'Malaria tests positive': {
+      method: 'sum',
+      additive: true,
+      rationale: 'Count metric is additive.',
+    },
+  },
+};
+
+describe('chartCapability — registry', () => {
+  it('exposes DHIS2 Bar and Pie', () => {
+    expect(getCapability('dhis2_bar')?.displayName).toBe('DHIS2 Bar');
+    expect(getCapability('dhis2_pie')?.displayName).toBe('DHIS2 Pie');
+  });
+
+  it('allows Selected variables on bar categories', () => {
+    const role = getRole('dhis2_bar', 'category_x');
+    expect(role?.allowsSelectedVariables).toBe(true);
+    expect(role?.swappableWith).toContain('series');
+  });
+
+  it('declares Big Number as single-metric', () => {
+    expect(getRole('big_number_total', 'size')?.cardinality).toEqual({
+      kind: 'single',
+    });
+  });
+});
+
+describe('chartCapability — layout', () => {
+  it('roundtrips through attachLayout and readLayout', () => {
+    const fd = attachLayout({ viz_type: 'dhis2_bar' }, sampleLayout);
+    expect(readLayout(fd)?.vizType).toBe('dhis2_bar');
+    expect(readLayout(fd)?.layoutVersion).toBe(1);
+  });
+
+  it('returns null on missing layout', () => {
+    expect(readLayout({ viz_type: 'bar' })).toBeNull();
+  });
+});
+
+describe('chartCapability — summary', () => {
+  it('summarizes an effective layout', () => {
+    const summary = summarize(sampleLayout);
+    expect(summary.included.length).toBe(2);
+    expect(summary.filters[0]).toContain('period');
+    expect(summary.grainLine).toContain('month');
+  });
+
+  it('renders plain text', () => {
+    const text = summaryToPlainText(summarize(sampleLayout));
+    expect(text).toContain('Included:');
+    expect(text).toContain('Grain:');
+    expect(text).toContain('Aggregation:');
+  });
+});
+
+describe('chartCapability — grain', () => {
+  it('resolves a single period grain', () => {
+    const grain = resolveFactGrain({
+      periodColumns: [{ extra: { dhis2_period_grain: 'MONTHLY' } }],
+      ouColumns: [{ extra: { dhis2_ou_level: 3 } }],
+      dimensionColumns: [{ column_name: 'district' }],
+    });
+    expect(grain.periodGrain).toBe('month');
+    expect(grain.ouLevel).toBe(3);
+    expect(grain.dimensions).toContain('district');
+    expect(isMixedGrain(grain)).toBe(false);
+  });
+
+  it('detects mixed period grain', () => {
+    const grain = resolveFactGrain({
+      periodColumns: [
+        { extra: { dhis2_period_grain: 'MONTHLY' } },
+        { extra: { dhis2_period_grain: 'YEARLY' } },
+      ],
+      ouColumns: [],
+      dimensionColumns: [],
+    });
+    expect(grain.periodGrain).toBe('mixed');
+    expect(isMixedGrain(grain)).toBe(true);
+  });
+});
+
+describe('chartCapability — eligibility', () => {
+  it('rejects a numeric variable from dimension picker', () => {
+    expect(
+      isDimensionOption({
+        type: 'FLOAT',
+        extra: { dhis2_variable_id: 'abc' },
+      }),
+    ).toBe(false);
+  });
+
+  it('accepts a non-DHIS2 numeric column as dimension', () => {
+    expect(isDimensionOption({ type: 'INTEGER' })).toBe(true);
+  });
+
+  it('identifies a DHIS2 variable as measure', () => {
+    expect(
+      isMeasureOption({
+        type: 'FLOAT',
+        extra: { dhis2_variable_id: 'abc' },
+      }),
+    ).toBe(true);
+  });
+});
+
+describe('chartCapability — relative period', () => {
+  it('parses a LAST_N_MONTHS token', () => {
+    const norm = normalizePeriod(['LAST_6_MONTHS']);
+    expect(norm.kind).toBe('relative');
+    if (norm.kind === 'relative') {
+      expect(norm.token).toBe('LAST_N_MONTHS');
+      expect(norm.count).toBe(6);
+    }
+  });
+
+  it('falls back to fixed for literal periods', () => {
+    const norm = normalizePeriod(['202601', '202602']);
+    expect(norm.kind).toBe('fixed');
+    if (norm.kind === 'fixed') {
+      expect(norm.values).toEqual(['202601', '202602']);
+    }
+  });
+
+  it('describes periods', () => {
+    expect(describePeriod(normalizePeriod('LAST_MONTH'))).toContain('last');
+    expect(describePeriod(normalizePeriod([]))).toBe('All periods');
+  });
+});
+
+describe('chartCapability — map banner', () => {
+  it('reads an emitted fallback state', () => {
+    const fd = emitMapFallbackFlag({}, 'missing_metric', 'no metric selected');
+    const state = readMapFallbackState(fd);
+    expect(state.active).toBe(true);
+    expect(state.reason).toBe('missing_metric');
+  });
+
+  it('returns a safe default when the flag is absent', () => {
+    expect(readMapFallbackState({}).active).toBe(false);
+  });
+});
+
+describe('chartCapability — truncation', () => {
+  it('reads an emitted truncation marker', () => {
+    const info = deriveFromResult(1000, 1000, 0, undefined, 'metric_a');
+    const fd = emitTruncation({}, info);
+    expect(readTruncation(fd)?.hit).toBe(true);
+    expect(describeTruncation(info)).toContain('1000 rows');
+  });
+});
+
+describe('chartCapability — component sets', () => {
+  it('finds an author-confirmed set by metric list', () => {
+    const fd = addComponentSet(
+      {},
+      {
+        id: componentSetStableId(['a', 'b']),
+        label: 'Delivery components',
+        metricIds: ['a', 'b'],
+        relation: 'partition',
+        source: 'author',
+      },
+    );
+    const sets = readComponentSets(fd);
+    expect(findComponentSetForSelection(sets, ['b', 'a'])?.label).toBe(
+      'Delivery components',
+    );
+  });
+});
+
+describe('chartCapability — switchChart', () => {
+  it('maps bar categories to pie slices on switch', () => {
+    const result = switchChart(sampleLayout, 'dhis2_pie');
+    const slices = result.layout.roles.find(r => r.role === 'slice');
+    expect(slices?.included).toContain('Selected variables');
+  });
+
+  it('flags excess metrics as pending for single-metric targets', () => {
+    const result = switchChart(sampleLayout, 'big_number_total');
+    expect(result.pending.map(p => p.field)).toContain(
+      'Malaria tests positive',
+    );
+  });
+});
+
+describe('chartCapability — option discovery merge', () => {
+  it('keeps selected values first even if not on the current page', () => {
+    const merged = mergeSelectedWithDiscovered(
+      [
+        { value: 'd1', label: 'District 1' },
+        { value: 'd2', label: 'District 2' },
+      ],
+      ['d3', 'd1'],
+    );
+    expect(merged[0]).toEqual({ value: 'd3', label: 'd3', selected: true });
+    expect(merged[1]).toEqual({
+      value: 'd1',
+      label: 'District 1',
+      selected: true,
+    });
+    expect(merged[2].value).toBe('d2');
+    expect(merged[2].selected).toBe(false);
+  });
+});

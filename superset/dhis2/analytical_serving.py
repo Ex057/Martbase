@@ -1728,6 +1728,16 @@ def dataset_columns_payload(columns: list[dict[str, Any]]) -> list[dict[str, Any
         if default_agg:
             enriched_extra["dhis2_default_agg"] = default_agg
 
+        # G07 / G08 — attach the formal AggregationPolicy so the frontend
+        # can block unsafe roll-ups and label non-additive metrics.
+        # ``aggregation_policy`` is imported lazily to keep module import
+        # time flat; the module itself has no superset imports.
+        from superset.dhis2 import aggregation_policy  # noqa: WPS433
+
+        enriched_extra["dhis2_aggregation_policy"] = aggregation_policy.resolve_policy(
+            extra
+        ).to_dict()
+
         payload.append(
             {
                 "column_name": column["column_name"],

@@ -17,6 +17,10 @@
  * under the License.
  */
 import type { QueryFormData, QueryFormMetric } from '@superset-ui/core';
+import {
+  isDimensionOption as sharedIsDimensionOption,
+  columnMetadata as sharedColumnMetadata,
+} from 'src/dhis2/chartCapability';
 
 export type ChartKind = 'bar' | 'pie';
 export type BarLayout = {
@@ -125,25 +129,8 @@ export function numericValue(value: unknown): number | null {
   return Number.isFinite(number) ? number : null;
 }
 
-export function columnMetadata(value: unknown): Record<string, unknown> {
-  try {
-    const metadata = typeof value === 'string' ? JSON.parse(value) : value;
-    return metadata && typeof metadata === 'object' ? metadata : {};
-  } catch {
-    return {};
-  }
-}
-
-export function isDimensionOption(column: {
-  extra?: unknown;
-  type?: string;
-}): boolean {
-  const metadata = columnMetadata(column.extra);
-  if (metadata.dhis2_is_internal) return false;
-  return !(
-    metadata.dhis2_variable_id &&
-    /^(FLOAT|DOUBLE|REAL|INTEGER|INT|BIGINT|SMALLINT|DECIMAL|NUMERIC|NUMBER)\b/i.test(
-      column.type || '',
-    )
-  );
-}
+// Re-export the shared helpers so callers inside DHIS2Charts keep the
+// local path while the generic plugin gallery consumes the same code
+// directly from src/dhis2/chartCapability (G11).
+export const columnMetadata = sharedColumnMetadata;
+export const isDimensionOption = sharedIsDimensionOption;

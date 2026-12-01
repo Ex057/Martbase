@@ -26,6 +26,19 @@ import {
 } from '@superset-ui/core';
 import { PivotTableQueryFormData } from '../types';
 import { dhis2ColumnFilterClauses } from 'src/explore/components/controls/DHIS2ColumnFilterControl/shared';
+import { TRUNCATION_KEY } from 'src/dhis2/chartCapability';
+
+function describeMetric(metric: unknown): string {
+  if (!metric) return '';
+  if (typeof metric === 'string') return metric;
+  const anyMetric = metric as Record<string, unknown>;
+  return (
+    (anyMetric.label as string | undefined) ||
+    (anyMetric.optionName as string | undefined) ||
+    (anyMetric.sqlExpression as string | undefined) ||
+    'the first metric'
+  );
+}
 
 export default function buildQuery(formData: PivotTableQueryFormData) {
   const { groupbyColumns = [], groupbyRows = [], extra_form_data } = formData;
@@ -55,6 +68,23 @@ export default function buildQuery(formData: PivotTableQueryFormData) {
     }
     return col;
   });
+
+  // G18 — disclose the ordering policy so the renderer can show a banner
+  // when the result is capped. The transform reads this from formData.
+  const { series_limit_metric: declaredOrder, row_limit } =
+    (formData as unknown as Record<string, unknown>) ?? {};
+  const orderingFallbackLabel =
+    declaredOrder != null
+      ? undefined
+      : Array.isArray((formData as any).metrics) && (formData as any).metrics[0]
+        ? describeMetric((formData as any).metrics[0])
+        : undefined;
+  (formData as any)[TRUNCATION_KEY] = {
+    rowLimit: typeof row_limit === 'number' ? row_limit : undefined,
+    seriesLimit: undefined,
+    orderBy: orderingFallbackLabel ?? (declaredOrder ? 'ranking metric' : undefined),
+    hit: false, // transform decides based on observed row count
+  };
 
   return buildQueryContext(formData, baseQueryObject => {
     const { series_limit_metric, metrics, order_desc } = baseQueryObject;

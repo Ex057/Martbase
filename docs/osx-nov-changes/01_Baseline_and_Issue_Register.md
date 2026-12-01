@@ -161,9 +161,27 @@ with documented residual scope. **Open**: not implemented in this execution.
 
 ## Newly discovered
 
-### G28 — DHIS2 Map / UG Maps lack validation UI for missing metric (follow-up to G16)
+### G28 — DHIS2 Map / UG Maps lack validation UI for missing metric (follow-up to G16) — **Fixed**
 
 - **Priority:** P2
-- **Observation:** the SQL fallback (`COUNT(*) AS __count`) is required to avoid an empty-metrics 500, but the transform does not surface a user-facing banner indicating that the displayed shade represents row counts rather than the intended analytical measure.
-- **Proposed fix:** have `buildQuery` set `extra_form_data.__dhis2_metric_fallback = true`; transform renders a dismissible validation banner using the existing alert component.
-- **Status:** not implemented in this pass; scheduled.
+- **Current head evidence:**
+  - `superset-frontend/src/dhis2/chartCapability/mapBanner.ts` — `MAP_METRIC_FALLBACK_KEY`, `emitMapFallbackFlag`, `readMapFallbackState`.
+  - `superset-frontend/src/visualizations/DHIS2Map/buildQuery.ts` — flags missing / unresolved metric at both the minimal-fallback (line ~149) and main-fallback (line ~402) paths.
+  - `superset-frontend/src/visualizations/UGMaps/buildQuery.ts` — symmetric wiring.
+  - `superset-frontend/src/visualizations/DHIS2Map/DHIS2MapWithBanner.tsx` + `UGMaps/UGMapsWithBanner.tsx` — render the shared `ValidationBanner` above the map.
+  - `transformProps` (both) — exposes `metricFallbackState` to the wrapper.
+
+## New paths added in the latest execution window
+
+- `superset-frontend/src/dhis2/chartCapability/` — shared capability /
+  layout / summary / grain / eligibility / period / option discovery /
+  component set / switch-chart / map banner / truncation.
+  - `types.ts`, `registry.ts`, `layout.ts`, `summary.ts`, `grain.ts`,
+    `eligibility.ts`, `period.ts`, `optionDiscovery.ts`,
+    `componentSet.ts`, `switchChart.ts`, `mapBanner.ts`, `truncation.ts`,
+    `index.ts`, `chartCapability.test.ts`.
+- `superset-frontend/src/dhis2/components/ValidationBanner.tsx` —
+  shared soft banner component.
+- `superset/dhis2/aggregation_policy.py` — `AggregationPolicy` +
+  `detect_total_component_overlap`.
+- `tests/dhis2/aggregation_policy_test.py` — pytest coverage.
