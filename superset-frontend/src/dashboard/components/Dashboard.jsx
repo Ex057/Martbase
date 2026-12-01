@@ -130,25 +130,21 @@ class Dashboard extends PureComponent {
       return;
     }
 
-    if (currentChartIds.length < nextChartIds.length) {
-      const newChartIds = nextChartIds.filter(
-        key => currentChartIds.indexOf(key) === -1,
-      );
-      newChartIds.forEach(newChartId =>
+    const previous = new Set(currentChartIds);
+    const next = new Set(nextChartIds);
+    next.forEach(chartId => {
+      if (!previous.has(chartId)) {
         this.props.actions.addSliceToDashboard(
-          newChartId,
-          getLayoutComponentFromChartId(this.props.layout, newChartId),
-        ),
-      );
-    } else if (currentChartIds.length > nextChartIds.length) {
-      // remove chart
-      const removedChartIds = currentChartIds.filter(
-        key => nextChartIds.indexOf(key) === -1,
-      );
-      removedChartIds.forEach(removedChartId =>
-        this.props.actions.removeSliceFromDashboard(removedChartId),
-      );
-    }
+          chartId,
+          getLayoutComponentFromChartId(this.props.layout, chartId),
+        );
+      }
+    });
+    previous.forEach(chartId => {
+      if (!next.has(chartId)) {
+        this.props.actions.removeSliceFromDashboard(chartId);
+      }
+    });
   }
 
   applyCharts() {

@@ -14,7 +14,7 @@
 import { useEffect, useRef, useMemo, useState, useCallback, memo } from 'react';
 import type { MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector, useDispatch, useStore } from 'react-redux';
 import { css, styled, t } from '@superset-ui/core';
 import { GridStack } from 'gridstack';
 import { useDrop } from 'react-dnd';
@@ -922,6 +922,7 @@ const GridStackGrid = ({
   handleComponentDrop: onComponentDrop,
 }: GridStackGridProps) => {
   const dispatch = useDispatch();
+  const store = useStore();
   const gridRef = useRef<HTMLDivElement>(null);
   const gsRef = useRef<GridStack | null>(null);
   const portalTargets = useRef<Map<string, HTMLDivElement>>(new Map());
@@ -1007,13 +1008,18 @@ const GridStackGrid = ({
   );
 
   useEffect(() => {
+    if (!editMode || !isComponentVisible) return undefined;
     (window as any).__gridstack_addChart = addChartToGrid;
     (window as any).__gridstack_addComponent = addComponentToGrid;
     return () => {
-      delete (window as any).__gridstack_addChart;
-      delete (window as any).__gridstack_addComponent;
+      if ((window as any).__gridstack_addChart === addChartToGrid) {
+        delete (window as any).__gridstack_addChart;
+      }
+      if ((window as any).__gridstack_addComponent === addComponentToGrid) {
+        delete (window as any).__gridstack_addComponent;
+      }
     };
-  }, [addChartToGrid, addComponentToGrid]);
+  }, [addChartToGrid, addComponentToGrid, editMode, isComponentVisible]);
 
   /* ---- React-DND drop target (sidebar → grid) ---- */
   const [{ isOver, canDrop }, dropRef] = useDrop({
@@ -1100,6 +1106,8 @@ const GridStackGrid = ({
   const syncToRedux = useCallback(() => {
     const gs = gsRef.current;
     if (!gs || suppressSync.current) return;
+    const liveLayout = (store.getState() as { dashboardLayout?: { present?: unknown } }).dashboardLayout;
+    if ((liveLayout?.present ?? liveLayout) !== layout) return;
 
     try {
       // Ensure the GridStack engine is still alive
@@ -1144,10 +1152,13 @@ const GridStackGrid = ({
       if (orphanedElements.length > 0 && !isDraggingRef.current) {
         requestAnimationFrame(() => {
           safeGs(currentGs => {
+            if (currentGs !== gs) return;
             for (const el of orphanedElements) {
               try {
-                currentGs.removeWidget(el, false);
-                portalTargets.current.delete(el.getAttribute('gs-id') || '');
+                const id = el.getAttribute('gs-id') || '';
+                if (knownWidgetIdsRef.current.has(id)) continue;
+                currentGs.removeWidget(el);
+                portalTargets.current.delete(id);
               } catch {
                 // Element may already be removed
               }
@@ -1208,7 +1219,7 @@ const GridStackGrid = ({
     } catch (e) {
       console.warn('GridStack sync error (safe to ignore):', e);
     }
-  }, [dispatch, layout, widgets, gridComponent?.id, safeGs]);
+  }, [dispatch, store, layout, widgets, gridComponent?.id, safeGs]);
 
   /* ---- Build / rebuild GridStack ---- */
   useEffect(() => {

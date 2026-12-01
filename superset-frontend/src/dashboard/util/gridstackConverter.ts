@@ -162,6 +162,13 @@ export function widgetsToLayout(
   // Reconstruct layout tree
   const gridChildren: string[] = [];
   const gridComponent = layout[gridId];
+  const ownedRows = new Set<string>(gridComponent?.children || []);
+  for (const [id, component] of Object.entries(existingLayout)) {
+    if (id !== gridId && Array.isArray(component?.children)) {
+      component.children.forEach((child: string) => ownedRows.delete(child));
+    }
+  }
+  const parentPath = [...(gridComponent?.parents || [DASHBOARD_ROOT_ID]), gridId];
   // Track which row IDs we've already assigned to avoid duplicates
   // (two bands could both try to claim the same parentRowId)
   const usedRowIds = new Set<string>();
@@ -171,16 +178,26 @@ export function widgetsToLayout(
 
     // Reuse an existing row ID from any widget in this band, preferring
     // the first match that hasn't been claimed by another band yet.
-    let rowId = `ROW-gs-${rowIdx}`;
+    let rowId: string | undefined;
     for (const w of rowWidgets) {
       const candidate = w.parentRowId;
       if (
         candidate &&
+        ownedRows.has(candidate) &&
         !usedRowIds.has(candidate) &&
         layout[candidate]?.type === ROW_TYPE
       ) {
         rowId = candidate;
         break;
+      }
+    }
+    if (!rowId) {
+      const prefix = `ROW-gs-${gridId}-${rowIdx}`;
+      rowId = prefix;
+      let suffix = 1;
+      while (layout[rowId] || usedRowIds.has(rowId)) {
+        rowId = `${prefix}-${suffix}`;
+        suffix += 1;
       }
     }
     usedRowIds.add(rowId);
@@ -202,7 +219,7 @@ export function widgetsToLayout(
           gsX: widget.x,
           gsY: widget.y,
         },
-        parents: [DASHBOARD_ROOT_ID, gridId, rowId],
+        parents: [...parentPath, rowId],
         children: existing.children || [],
       };
       rowChildren.push(widget.id);
@@ -216,7 +233,7 @@ export function widgetsToLayout(
       id: rowId,
       type: ROW_TYPE,
       children: rowChildren,
-      parents: [DASHBOARD_ROOT_ID, gridId],
+      parents: parentPath,
       meta: existingRow?.meta || { background: 'BACKGROUND_TRANSPARENT' },
     };
 
