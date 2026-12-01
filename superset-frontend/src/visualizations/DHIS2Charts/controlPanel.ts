@@ -25,7 +25,8 @@ import {
   sharedControls,
 } from '@superset-ui/chart-controls';
 import { dhis2DataFiltersSection } from 'src/explore/components/controls/DHIS2ColumnFilterControl/shared';
-import { ChartKind, dimensions } from './roles';
+import type { QueryFormMetric } from '@superset-ui/core';
+import { ChartKind, componentSignature, dimensions } from './roles';
 
 const categoryMode: ControlSetItem = {
   name: 'dhis2_category_mode',
@@ -92,12 +93,32 @@ const panels: ControlSetItem = {
 const confirmComponents: ControlSetItem = {
   name: 'dhis2_confirm_components',
   config: {
-    type: 'CheckboxControl',
-    label: t('Confirm a shared whole'),
+    type: 'SelectControl',
+    label: t('Shared whole'),
     description: t(
       'Confirm the selected variables have the same units and scope and represent mutually exclusive parts of one whole. A total and its subset cannot be slices together.',
     ),
-    default: false,
+    default: null,
+    clearable: true,
+    visibility: ({ controls }) =>
+      controls?.dhis2_slice_mode?.value === 'variables' ||
+      (controls?.dhis2_slice_mode?.value === 'auto' &&
+        !dimensions(controls?.groupby?.value).length),
+    rerender: ['metrics'],
+    mapStateToProps: ({ controls }) => {
+      const metrics = controls?.metrics?.value;
+      return {
+        choices:
+          Array.isArray(metrics) && metrics.length > 1
+            ? [
+                [
+                  componentSignature(metrics as QueryFormMetric[]),
+                  t('Confirm selected components'),
+                ],
+              ]
+            : [],
+      };
+    },
   },
 };
 

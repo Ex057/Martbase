@@ -19,6 +19,7 @@
 import { ChartProps, QueryFormData, supersetTheme } from '@superset-ui/core';
 import buildQuery from './buildQuery';
 import transformProps from './transformProps';
+import { componentSignature } from './roles';
 
 const base: QueryFormData = {
   datasource: '1__table',
@@ -91,9 +92,28 @@ test('draws a confirmed 72/28 composition without a disaggregation column', () =
     transformProps(props(formData, data), 'pie').panels[0].option,
   ).toBeUndefined();
   const rendered = transformProps(
-    props({ ...formData, dhis2_confirm_components: true }, data),
+    props(
+      {
+        ...formData,
+        dhis2_confirm_components: componentSignature(formData.metrics),
+      },
+      data,
+    ),
     'pie',
   );
+  expect(
+    transformProps(
+      props(
+        {
+          ...formData,
+          metrics: ['Some other measure', 'Community deliveries'],
+          dhis2_confirm_components: componentSignature(formData.metrics),
+        },
+        data,
+      ),
+      'pie',
+    ).panels[0].message,
+  ).toMatch(/confirm/);
   expect(rendered.panels[0].option?.series).toMatchObject([
     {
       data: [

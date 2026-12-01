@@ -825,6 +825,38 @@ def test_normalize_dhis2_chart_payload_rewrites_metric_sql_and_reports_unresolve
     assert "datasource" not in json_query_context["queries"][0]
 
 
+def test_normalize_chart_payload_rewrites_chart_layout_dimension_roles() -> None:
+    datasource = SimpleNamespace(
+        id=23,
+        datasource_type="table",
+        columns=[
+            SimpleNamespace(
+                column_name="district_name",
+                verbose_name="District name",
+                extra=json.dumps({"alias": "district_old"}),
+            )
+        ],
+        column_names=["district_name"],
+    )
+    params, _, unresolved, changed = normalize_dhis2_chart_payload(
+        json.dumps(
+            {
+                "dhis2_category_mode": "dimension",
+                "dhis2_categories": ["district_old"],
+                "dhis2_panels": ["district_old", "missing_field"],
+            }
+        ),
+        None,
+        datasource,
+    )
+
+    assert changed
+    repaired = json.loads(params or "{}")
+    assert repaired["dhis2_categories"] == ["district_name"]
+    assert repaired["dhis2_panels"] == ["district_name", "missing_field"]
+    assert unresolved == {"params": ["missing_field"]}
+
+
 def test_normalize_chart_payload_does_not_rewrite_period_controls() -> None:
     datasource = SimpleNamespace(
         id=23,

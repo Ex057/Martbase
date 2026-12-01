@@ -76,6 +76,22 @@ export function barLayout(formData: QueryFormData): BarLayout {
   };
 }
 
+export function componentSignature(metrics: QueryFormMetric[]): string {
+  const components = metrics.map(metric => {
+    if (typeof metric === 'string') return JSON.stringify(['saved', metric]);
+    if ('column' in metric) {
+      return JSON.stringify([
+        'simple',
+        metric.column?.column_name,
+        metric.aggregate,
+        metric.label,
+      ]);
+    }
+    return JSON.stringify(['sql', metric.sqlExpression, metric.label]);
+  });
+  return JSON.stringify(components.sort());
+}
+
 export function pieLayout(formData: QueryFormData): PieLayout {
   const mode = formData.dhis2_slice_mode ?? 'auto';
   const selected = dimensions(formData.groupby);
@@ -92,7 +108,9 @@ export function pieLayout(formData: QueryFormData): PieLayout {
       ? []
       : selected.filter(column => !panel.includes(column)),
     composition,
-    confirmed: formData.dhis2_confirm_components === true,
+    confirmed:
+      formData.dhis2_confirm_components ===
+      componentSignature(getMetrics(formData)),
   };
 }
 
