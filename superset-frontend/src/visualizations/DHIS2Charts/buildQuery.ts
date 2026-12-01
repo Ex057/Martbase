@@ -23,12 +23,18 @@ import {
 } from '@superset-ui/core';
 import { dhis2ColumnFilterClauses } from 'src/explore/components/controls/DHIS2ColumnFilterControl/shared';
 import {
+  attachLayout,
+  emitTruncation,
+  deriveFromResult,
+} from 'src/dhis2/chartCapability';
+import {
   barLayout,
   ChartKind,
   getMetrics,
   MAX_RESULT_ROWS,
   pieLayout,
 } from './roles';
+import { buildEffectiveLayout } from './effectiveLayout';
 
 export default function buildDhis2LayoutQuery(
   formData: QueryFormData,
@@ -43,6 +49,16 @@ export default function buildDhis2LayoutQuery(
         : [...pie.panel, ...pie.slices],
     ),
   ];
+  // G13 / G14 — compute and attach the versioned EffectiveLayout so
+  // transformProps, plotted CSV, cross-filter and persistence all see the
+  // same resolved roles. The attachment mutates the form data in place
+  // which propagates to transformProps within one chart render cycle.
+  const layout = buildEffectiveLayout(formData, kind, undefined);
+  attachLayout(formData, layout);
+  emitTruncation(
+    formData,
+    deriveFromResult(0, MAX_RESULT_ROWS, 0, undefined, 'dimension order'),
+  );
   return buildQueryContext(formData, base => [
     {
       ...base,

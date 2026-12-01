@@ -22,3 +22,6 @@ export * from './componentSet';
 export * from './switchChart';
 export * from './mapBanner';
 export * from './truncation';
+export * from './detectOverlap';
+export * from './telemetry';
+export * from './useRoleAwareSwitch';

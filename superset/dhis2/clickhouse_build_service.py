@@ -321,6 +321,30 @@ def _build_specialized_marts(dataset: Any, engine: Any, serving_name: str, manif
         is_indicator = extra.get("dhis2_is_indicator") is True
         col_type = str(c.get("type") or "").upper()
         is_string = col_type in ("STRING", "TEXT", "VARCHAR")
+        policy = extra.get("dhis2_aggregation_policy") or {}
+        method = str(policy.get("method") or "").lower()
+        weighted_by = policy.get("weighted_by")
+        # G07 — when the authoritative policy says weighted and a
+        # denominator column is published, recompute the indicator as
+        # SUM(num)*1.0 / NULLIF(SUM(den), 0). ClickHouse supports this at
+        # projection time; the column alias keeps the published name.
+        if method == "weighted" and weighted_by:
+            agg_func = None
+            num_col = f"`{c['column_name']}`"
+            den_col = f"`{weighted_by}`"
+            weighted_expr = (
+                f"sumOrNull({num_col}) * 1.0 / "
+                f"NULLIF(sumOrNull({den_col}), 0)"
+            )
+            var_cols.append(
+                {
+                    "name": num_col,
+                    "agg": agg_func,
+                    "weighted_expr": weighted_expr,
+                }
+            )
+            continue
+
         if is_indicator:
             agg_func = "avgOrNull"
         elif is_string:
@@ -393,7 +417,13 @@ def _build_specialized_marts(dataset: Any, engine: Any, serving_name: str, manif
     mart_ref = f"`{serving_db}`.`{mart_name}`"
     mart_pk = _get_pk_cols(mart_group_cols)
     try:
-        select_exprs = mart_group_cols + [f"{c['agg']}({c['name']}) AS {c['name']}" for c in var_cols]
+        def _render_var(col: dict) -> str:
+            expr = col.get("weighted_expr")
+            if expr:
+                return f"{expr} AS {col['name']}"
+            return f"{col['agg']}({col['name']}) AS {col['name']}"
+
+        select_exprs = mart_group_cols + [_render_var(c) for c in var_cols]
 
         engine._cmd(f"DROP TABLE IF EXISTS {mart_ref}")
         engine._cmd(

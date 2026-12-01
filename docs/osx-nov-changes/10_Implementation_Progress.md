@@ -58,11 +58,38 @@ Denominator: 27 numbered findings plus G28 (closed by G16 wrap-up).
 
 ## Residual open work
 
-- **G15 full row/column facets** — requires rewriting `SmallMultiples/controlPanel.ts` (793 lines) + the renderer grid. Scheduled separately.
-- **Automatic Pie component-set discovery (G20 metadata-driven)** — requires a serving-side catalogue of named component sets; the storage API is ready.
-- **Explore wiring for `switchChart`** — the `viz_type` control needs to invoke the adapter and surface the pending list.
+- **Automatic Pie component-set discovery (G20 metadata-driven)** — requires
+  a serving-side catalogue of named component sets; the storage API and the
+  frontend `detectComponentOverlap` fallback are ready.
 - **Full UI theme-token rollout** — six-breakpoint verification pending.
-- **Live-mart verification of G07 weighted indicator SQL** — requires DHIS2 instance.
+- **Live-mart verification** of weighted-indicator SQL and dashboard-replay
+  under the shared EffectiveLayout — requires DHIS2 instance.
+
+## Engine enhancements this execution window
+
+1. **DHIS2 Bar/Pie compute and render EffectiveLayout.** `effectiveLayout.ts`
+   assembles roles + grain + aggregation + filters; `transformProps` attaches
+   it, surfaces a `SelectionSummary`, rejects total+component selections via
+   the frontend `detectComponentOverlap`, and emits telemetry (rejected
+   combinations, cardinality buckets, truncation hits).
+2. **Validation banner above the chart canvas** — `DHIS2Chart.tsx` renders a
+   warning banner for rejected roles and an info banner for truncation hits.
+3. **Weighted indicator SQL** — `clickhouse_build_service._build_specialized_marts`
+   consumes `dhis2_aggregation_policy` and emits
+   `SUM(num)*1.0/NULLIF(SUM(den),0)` for weighted indicators.
+4. **Role-aware chart switching in Explore** — `VizTypeControl` wraps
+   `onChange`, reads the attached layout from `window.__exploreFormData`,
+   computes `switchChart`, surfaces pending fields in a soft banner and
+   emits a `rejected_combination` event per pending field.
+5. **Shared eligibility across the gallery** — `DHIS2ColumnFilterControl`'s
+   column picker filters through `isDimensionOption`.
+6. **Small Multiples row × column facets** — new `dhis2_col_facet` control
+   projects a second dimension; grid column count equals distinct facet
+   values.
+7. **Chart-capability HTTP API** — `GET /api/v1/dhis2/chart-capability`
+   lists registered capabilities; `GET /…/{viz_type}` returns one.
+8. **Shared `ValidationBanner`** component reused by map wrappers, Pivot
+   truncation, DHIS2 Bar/Pie rejection and summary.
 
 ## Commits in this execution window
 

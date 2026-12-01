@@ -465,5 +465,12 @@ export default function transformProps(
       return `rgba(${c.r}, ${c.g}, ${c.b}, ${c.a ?? 1})`;
     })(),
     chartTitle: resolveChartTitle(chartProps.rawFormData),
+    // G15 — expose the column-facet column name (if any) so the viz can
+    // size its grid by distinct facet values instead of the generic max.
+    colFacetColumn: (() => {
+      const raw = (formData as any).dhis2_col_facet;
+      if (!raw) return null;
+      return Array.isArray(raw) ? String(raw[0] || '') || null : String(raw);
+    })(),
   };
 }

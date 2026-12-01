@@ -164,8 +164,19 @@ export default function buildQuery(formData: QueryFormData) {
     }
 
     // ── Build the columns list ──
+    // G15 — optional secondary facet. When `dhis2_col_facet` is set, panels
+    // are organised as rows × columns instead of a single split. The extra
+    // facet is projected into the query so each row has an identifiable
+    // row-facet value separate from the split dimension.
+    const colFacet = (() => {
+      const raw = fd.dhis2_col_facet;
+      if (!raw) return null;
+      if (Array.isArray(raw)) return raw[0] ? String(raw[0]) : null;
+      return String(raw);
+    })();
     const columns: string[] = [];
     if (splitCol) columns.push(splitCol);
+    if (colFacet && colFacet !== splitCol) columns.push(colFacet);
     if (xAxisCol) columns.push(xAxisCol);
 
     // Avoid dimension/metric id collisions (e.g. metric "anc_1_coverage" also chosen as x-axis/groupby).

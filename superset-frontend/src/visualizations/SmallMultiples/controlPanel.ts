@@ -170,6 +170,22 @@ const config: ControlPanelConfig = {
         ],
         [
           {
+            name: 'dhis2_col_facet',
+            config: {
+              ...sharedControls.groupby,
+              label: t('Column facet (optional)'),
+              description: t(
+                'Second dimension used to arrange panels in a column. When ' +
+                  'set, panels are laid out as rows × columns. When empty the ' +
+                  'existing single-split behaviour is preserved.',
+              ),
+              multi: false,
+              default: null,
+            },
+          },
+        ],
+        [
+          {
             name: 'metrics',
             config: {
               ...sharedControls.metrics,

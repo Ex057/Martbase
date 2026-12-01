@@ -415,13 +415,42 @@ export default function SmallMultiplesViz(props: SmallMultiplesChartProps) {
   );
   const groupId = syncTooltips ? groupIdRef.current : '';
 
-  // Responsive columns: auto-reduce based on available width
+  // Responsive columns: auto-reduce based on available width.
+  // G15 — when a column facet is active, use the distinct facet values as
+  // the fixed column count so panels form a row × column grid. Falls back
+  // to the responsive / configured maximum when no facet is supplied.
+  const colFacetValues = useMemo(() => {
+    const column = (props as any)?.colFacetColumn;
+    if (!column) return null;
+    const key = String(column);
+    const seen = new Set<string>();
+    for (const panel of panels) {
+      const raw: any = panel as any;
+      const value =
+        raw?.[key] ??
+        raw?.panelKey?.[key] ??
+        raw?.rawRow?.[key] ??
+        raw?.colFacetValue;
+      if (value !== undefined && value !== null && value !== '') {
+        seen.add(String(value));
+      }
+    }
+    return seen.size ? [...seen] : null;
+  }, [panels, props]);
   const effectiveColumns = useMemo(() => {
+    if (colFacetValues && colFacetValues.length) return colFacetValues.length;
     if (!responsiveColumns) return maxColumns;
     const available = width - panelPadding * 2;
     const fitColumns = Math.max(1, Math.floor(available / minPanelWidth));
     return Math.min(maxColumns, fitColumns);
-  }, [width, maxColumns, responsiveColumns, minPanelWidth, panelPadding]);
+  }, [
+    colFacetValues,
+    width,
+    maxColumns,
+    responsiveColumns,
+    minPanelWidth,
+    panelPadding,
+  ]);
 
   // Panel config shared across all mini panels
   const panelConfig: MiniPanelConfig = useMemo(

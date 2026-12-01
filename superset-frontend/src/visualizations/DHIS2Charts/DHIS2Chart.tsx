@@ -22,6 +22,11 @@ import { Button } from '@superset-ui/core/components';
 import { saveAs } from 'file-saver';
 import { init } from 'echarts';
 import type { ECharts, EChartsOption } from 'echarts';
+import type {
+  SelectionSummary,
+  TruncationInfo,
+} from 'src/dhis2/chartCapability';
+import { ValidationBanner } from 'src/dhis2/components';
 import type { Panel } from './transformProps';
 import { plottedCsv, PlotMark } from './plotData';
 
@@ -83,6 +88,14 @@ function Plot({
   return <Canvas ref={element} />;
 }
 
+const SummaryList = styled.ul`
+  margin: 2px 0 0;
+  padding-left: 16px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: inherit;
+`;
+
 export default function DHIS2Chart({
   height,
   panels,
@@ -90,6 +103,8 @@ export default function DHIS2Chart({
   chartId,
   selectedMark,
   onMark,
+  summary,
+  truncation,
 }: {
   height: number;
   panels: Panel[];
@@ -97,6 +112,8 @@ export default function DHIS2Chart({
   chartId?: number;
   selectedMark?: unknown;
   onMark?: (mark?: PlotMark) => void;
+  summary?: SelectionSummary;
+  truncation?: TruncationInfo;
 }) {
   const columns = panels.length > 1 && width >= 650 ? 2 : 1;
   const marks = panels.flatMap(
@@ -106,10 +123,38 @@ export default function DHIS2Chart({
   );
   const canClear = Boolean(selectedMark) && onMark;
   const hasToolbar = marks.length > 0 || canClear;
+  const hasRejected = (summary?.rejected.length ?? 0) > 0;
+  const truncationHit = Boolean(truncation?.hit);
   return (
     <ChartGrid
       style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
     >
+      {hasRejected && (
+        <div style={{ gridColumn: '1 / -1' }}>
+          <ValidationBanner level="warning">
+            {t('%s selection(s) were rejected:', summary!.rejected.length)}
+            <SummaryList>
+              {summary!.rejected.map(entry => (
+                <li key={`${entry.role}-${entry.field}`}>
+                  <strong>{entry.field}</strong> from <em>{entry.role}</em> —{' '}
+                  {entry.reason}
+                </li>
+              ))}
+            </SummaryList>
+          </ValidationBanner>
+        </div>
+      )}
+      {truncationHit && (
+        <div style={{ gridColumn: '1 / -1' }}>
+          <ValidationBanner level="info">
+            {t(
+              'Result capped at %s rows%s. Percentages reflect the displayed subset.',
+              truncation!.rowLimit ?? '',
+              truncation!.orderBy ? ` ordered by ${truncation!.orderBy}` : '',
+            )}
+          </ValidationBanner>
+        </div>
+      )}
       {hasToolbar && (
         <div style={{ gridColumn: '1 / -1' }}>
           {marks.length > 0 && (

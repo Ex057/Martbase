@@ -446,8 +446,24 @@ const ColumnPicker: React.FC<ColumnPickerProps> = ({
   onSelect,
   onCancel,
 }) => {
+  // G11 — the shared chartCapability eligibility helper is the single
+  // source of truth for which columns can act as a dimension. We import
+  // lazily to keep the dependency direction one-way (control → capability).
+  // eslint-disable-next-line @typescript-eslint/no-require-imports, global-require
+  const { isDimensionOption } = require('src/dhis2/chartCapability') as {
+    isDimensionOption: (column: {
+      extra?: unknown;
+      type?: string;
+    }) => boolean;
+  };
   const available = columns.filter(
-    c => c.column_name && !existingColumns.has(c.column_name),
+    c =>
+      c.column_name &&
+      !existingColumns.has(c.column_name) &&
+      isDimensionOption({
+        extra: c.extra,
+        type: (c as unknown as { type?: string }).type,
+      }),
   );
   return (
     <FilterRow>

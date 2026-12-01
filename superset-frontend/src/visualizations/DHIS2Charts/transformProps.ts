@@ -26,6 +26,17 @@ import {
 } from '@superset-ui/core';
 import type { EChartsOption } from 'echarts';
 import {
+  attachLayout,
+  bucketCardinality,
+  deriveFromResult,
+  detectComponentOverlap,
+  emitTelemetry,
+  emitTruncation,
+  readTruncation,
+  summarize,
+  type SelectionSummary,
+} from 'src/dhis2/chartCapability';
+import {
   barLayout,
   ChartKind,
   columnMetadata,
@@ -35,6 +46,7 @@ import {
   numericValue,
   pieLayout,
 } from './roles';
+import { buildEffectiveLayout } from './effectiveLayout';
 import { layoutDataMask, PlotMark, plotMark } from './plotData';
 
 type Row = Record<string, unknown>;
@@ -434,8 +446,26 @@ export default function transformProps(props: ChartProps, kind: ChartKind) {
     else roles.total = true;
     observations.set(item, roles);
   }
+  // G08 — if the selection mixes a declared total with its components,
+  // reject the chart before executing. Frontend-side check mirrors the
+  // backend aggregation_policy.detect_total_component_overlap so the
+  // Pie Auto path refuses silently averaging.
+  const metricColumns = metrics
+    .map(metric => metric.column)
+    .filter((column): column is string => typeof column === 'string');
+  const overlap = detectComponentOverlap(
+    (rawDatasource.columns || []) as any,
+    metricColumns,
+  );
+
   let message: string | undefined;
   if (!metrics.length) message = t('Select one or more metrics.');
+  else if (overlap)
+    message = t(
+      'The selection combines %s with its component %s. Remove one before plotting.',
+      overlap.total,
+      overlap.components.join(', '),
+    );
   else if (duplicateLabels)
     message = t(
       'Give the selected metrics distinct names before plotting them.',
@@ -477,6 +507,66 @@ export default function transformProps(props: ChartProps, kind: ChartKind) {
     : kind === 'bar'
       ? barPanels(rows, metrics, formData, periods, labels)
       : piePanels(rows, metrics, formData, periods);
+
+  // G14 — rebuild the EffectiveLayout with the datasource context so the
+  // SelectionSummary has grain + aggregation policy loaded from manifest
+  // extras. Overwrites the conservative layout attached in buildQuery.
+  const layout = buildEffectiveLayout(formData, kind, {
+    columns: (rawDatasource.columns || []) as any,
+  });
+  if (overlap) {
+    const slice = layout.roles.find(role => role.role === 'slice');
+    if (slice) {
+      slice.rejected = [
+        ...slice.rejected,
+        ...overlap.components.map(field => ({
+          field,
+          reason: `Component of ${overlap.total}.`,
+        })),
+      ];
+    }
+  }
+  const truncationBase =
+    readTruncation(formData) ??
+    deriveFromResult(rows.length, MAX_RESULT_ROWS, 0, undefined, 'dimension order');
+  const truncation = {
+    ...truncationBase,
+    hit: rows.length >= MAX_RESULT_ROWS,
+  };
+  layout.truncation = truncation;
+  attachLayout(formData, layout);
+  emitTruncation(formData, truncation);
+  const summary: SelectionSummary = summarize(layout);
+
+  // Telemetry — rejected combinations, result cardinality and truncation.
+  // The sink is a noop by default; tests can register an in-memory sink.
+  const vizType = kind === 'bar' ? 'dhis2_bar' : 'dhis2_pie';
+  if (overlap) {
+    overlap.components.forEach(field =>
+      emitTelemetry({
+        kind: 'rejected_combination',
+        vizType,
+        role: 'slice',
+        field,
+        reason: `Component of ${overlap.total}.`,
+      }),
+    );
+  }
+  emitTelemetry({
+    kind: 'result_cardinality',
+    vizType,
+    bucket: bucketCardinality(rows.length),
+    rows: rows.length,
+  });
+  if (truncation.hit && truncation.rowLimit) {
+    emitTelemetry({
+      kind: 'truncation_hit',
+      vizType,
+      limit: truncation.rowLimit,
+      orderBy: truncation.orderBy,
+    });
+  }
+
   return {
     width,
     height,
@@ -496,5 +586,7 @@ export default function transformProps(props: ChartProps, kind: ChartKind) {
         ...panel.option,
       },
     })),
+    summary,
+    truncation,
   };
 }

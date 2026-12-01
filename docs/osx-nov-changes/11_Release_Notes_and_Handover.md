@@ -37,7 +37,29 @@
   tab (G27).
 - Dashboard chart picker `Added` indicator reflects reachable placements.
 
-## New in the latest execution window
+## New in the latest engine-enhancement window
+
+- DHIS2 Bar / Pie now compute and render the EffectiveLayout, surface a
+  SelectionSummary banner, reject total+component selections at the UI
+  level and emit telemetry events.
+- Pivot Table renders a truncation banner above the pivot when the
+  row-limit is hit, naming the ordering metric.
+- Small Multiples supports a secondary `dhis2_col_facet` dimension — the
+  panel grid lays out as rows × columns using distinct facet values.
+- Role-aware chart switching is surfaced in `VizTypeControl` with a
+  pending-fields banner so authors see exactly what cannot carry over.
+- DHIS2 Map / UG Maps surface a dismissible metric-fallback banner when
+  the thematic metric is missing or unresolved.
+- ClickHouse mart builder recomputes indicators flagged as `weighted`
+  with `SUM(num) / NULLIF(SUM(den), 0)` instead of silently averaging.
+- `GET /api/v1/dhis2/chart-capability` exposes the role contract so
+  save-time validation and docs read the same source.
+- Shared `ValidationBanner` (soft neutral surface + semantic accent
+  border) replaces ad-hoc notice styles across the DHIS2 chart surface.
+- Shared eligibility (`isDimensionOption`) applied to the DHIS2 column
+  filter picker so numeric DHIS2 variables never appear as filters.
+
+## Earlier in this execution window
 
 - Shared chart capability package (`superset-frontend/src/dhis2/chartCapability`)
   with registry, versioned layout, effective-selection summary, fact-grain

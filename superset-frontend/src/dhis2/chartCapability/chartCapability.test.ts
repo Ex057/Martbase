@@ -13,12 +13,16 @@
 import {
   attachLayout,
   readLayout,
+  bucketCardinality,
+  detectComponentOverlap,
+  emitTelemetry,
   getCapability,
   getRole,
   isDimensionOption,
   isMeasureOption,
   normalizePeriod,
   describePeriod,
+  registerTelemetrySink,
   resolveFactGrain,
   isMixedGrain,
   summarize,
@@ -251,6 +255,54 @@ describe('chartCapability — switchChart', () => {
     expect(result.pending.map(p => p.field)).toContain(
       'Malaria tests positive',
     );
+  });
+});
+
+describe('chartCapability — overlap detection', () => {
+  it('flags selection that mixes total with a component', () => {
+    const columns = [
+      {
+        column_name: 'tests_total',
+        extra: { dhis2_is_total: true, dhis2_total_of: ['tests_positive'] },
+      },
+      {
+        column_name: 'tests_positive',
+        extra: { dhis2_component_of: 'tests_total' },
+      },
+    ];
+    const overlap = detectComponentOverlap(columns, [
+      'tests_total',
+      'tests_positive',
+    ]);
+    expect(overlap?.total).toBe('tests_total');
+    expect(overlap?.components).toContain('tests_positive');
+  });
+
+  it('returns null for safe selection', () => {
+    expect(detectComponentOverlap([], ['a'])).toBeNull();
+  });
+});
+
+describe('chartCapability — telemetry', () => {
+  it('bucketCardinality maps to the right bucket', () => {
+    expect(bucketCardinality(50)).toBe('small');
+    expect(bucketCardinality(5000)).toBe('medium');
+    expect(bucketCardinality(50000)).toBe('large');
+    expect(bucketCardinality(500000)).toBe('overflow');
+  });
+
+  it('emits events through a registered sink', () => {
+    const events: unknown[] = [];
+    registerTelemetrySink(event => events.push(event));
+    emitTelemetry({
+      kind: 'rejected_combination',
+      vizType: 'dhis2_pie',
+      role: 'slice',
+      field: 'x',
+      reason: 'test',
+    });
+    expect(events).toHaveLength(1);
+    registerTelemetrySink(() => {});
   });
 });
 

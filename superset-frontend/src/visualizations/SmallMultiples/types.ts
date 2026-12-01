@@ -160,4 +160,6 @@ export interface SmallMultiplesChartProps {
   legendReverseColors?: boolean;
   legendNoDataColor?: string;
   chartTitle?: ResolvedChartTitle | null;
+  /* G15 — optional secondary facet column used for row × column grid. */
+  colFacetColumn?: string | null;
 }
