@@ -83,6 +83,7 @@ import { FilterPlugins } from 'src/constants';
 import AgGridTableChartPlugin from '@superset-ui/plugin-chart-ag-grid-table';
 import TimeTableChartPlugin from '../TimeTable';
 import DHIS2MapChartPlugin from '../DHIS2Map';
+import DHIS2ChartPlugin from '../DHIS2Charts';
 import UGMapsChartPlugin from '../UGMaps';
 import MarqueeChartPlugin from '../Marquee';
 import SlideshowChartPlugin from '../Slideshow';
@@ -206,6 +207,8 @@ export default class MainPreset extends Preset {
           ],
         }).configure({ key: VizType.Cartodiagram }),
         new DHIS2MapChartPlugin().configure({ key: 'dhis2_map' }),
+        new DHIS2ChartPlugin('bar').configure({ key: 'dhis2_bar' }),
+        new DHIS2ChartPlugin('pie').configure({ key: 'dhis2_pie' }),
         new UGMapsChartPlugin().configure({ key: 'ug_maps' }),
         new MarqueeChartPlugin().configure({ key: 'marquee_kpi' }),
         new SlideshowChartPlugin().configure({ key: 'slideshow' }),

@@ -511,3 +511,60 @@ export function resolveFilterValues(
   });
   return Array.from(new Set(resolved));
 }
+
+export const isMonthlyPeriod = (value: string) =>
+  /^\d{4}(0[1-9]|1[0-2])$/.test(value);
+
+export const NO_MONTHLY_PERIOD = '__DHIS2_NO_MONTHLY_PERIOD__';
+
+/** One entry stored by the control. */
+export interface DHIS2ColumnFilter {
+  column: string;
+  values: string[];
+  relativeLabel?: string;
+}
+
+/**
+ * Read the control's value from (camelCased or snake_case) formData and turn it
+ * into query filter clauses, expanding relative period tokens. Returns [] when
+ * the control is unset, so it is safe to spread unconditionally.
+ */
+export function dhis2ColumnFilterClauses(
+  formData: Record<string, any> | undefined,
+): { col: string; op: 'IN'; val: string[] }[] {
+  const raw = (formData?.dhis2ColumnFilters ??
+    formData?.dhis2_column_filters) as DHIS2ColumnFilter[] | undefined;
+  if (!Array.isArray(raw)) return [];
+
+  const regionSeries = (formData?.dhis2RegionSeries ??
+    formData?.dhis2_region_series) as
+    | { periodColumn?: string; monthlyPeriodsOnly?: boolean }
+    | undefined;
+  const monthlyPeriodsOnly = regionSeries?.monthlyPeriodsOnly === true;
+
+  return raw
+    .filter(
+      filter =>
+        filter?.column &&
+        Array.isArray(filter.values) &&
+        filter.values.length > 0,
+    )
+    .map(filter => {
+      const values = resolveFilterValues(filter.values);
+      const isPeriodColumn = regionSeries?.periodColumn
+        ? filter.column === regionSeries.periodColumn
+        : /^period$/i.test(filter.column);
+      const monthlyValues = values.filter(isMonthlyPeriod);
+      return {
+        col: filter.column,
+        op: 'IN' as const,
+        val:
+          monthlyPeriodsOnly && isPeriodColumn
+            ? monthlyValues.length
+              ? monthlyValues
+              : [NO_MONTHLY_PERIOD]
+            : values,
+      };
+    })
+    .filter(clause => clause.val.length > 0);
+}

@@ -24,11 +24,45 @@ import { CohortCascadeChartProps } from './types';
 const BASE_PROPS: CohortCascadeChartProps = {
   width: 600,
   height: 400,
-  stages: [
-    { label: 'Suspected', value: 10000, formattedValue: '10K', percentRetained: 100, percentLost: 0, color: '#1976D2' },
-    { label: 'Tested', value: 8500, formattedValue: '8.5K', percentRetained: 85, percentLost: 15, color: '#1565C0' },
-    { label: 'Confirmed', value: 3200, formattedValue: '3.2K', percentRetained: 32, percentLost: 62.4, color: '#0D47A1' },
-    { label: 'Treated', value: 3000, formattedValue: '3K', percentRetained: 30, percentLost: 6.25, color: '#0D3B66' },
+  groups: [
+    {
+      id: 'all',
+      label: '',
+      stages: [
+        {
+          label: 'Suspected',
+          value: 10000,
+          formattedValue: '10K',
+          percentRetained: 100,
+          percentLost: 0,
+          color: '#1976D2',
+        },
+        {
+          label: 'Tested',
+          value: 8500,
+          formattedValue: '8.5K',
+          percentRetained: 85,
+          percentLost: 15,
+          color: '#1565C0',
+        },
+        {
+          label: 'Confirmed',
+          value: 3200,
+          formattedValue: '3.2K',
+          percentRetained: 32,
+          percentLost: 62.4,
+          color: '#0D47A1',
+        },
+        {
+          label: 'Treated',
+          value: 3000,
+          formattedValue: '3K',
+          percentRetained: 30,
+          percentLost: 6.25,
+          color: '#0D3B66',
+        },
+      ],
+    },
   ],
   orientation: 'vertical',
   showConnectors: true,
@@ -91,8 +125,10 @@ describe('CohortCascadeViz', () => {
   });
 
   test('renders empty state when no stages', () => {
-    renderCascade({ stages: [] });
-    expect(screen.getByText('No cascade stages configured')).toBeInTheDocument();
+    renderCascade({ groups: [] });
+    expect(
+      screen.getByText('No cascade stages configured'),
+    ).toBeInTheDocument();
   });
 
   test('hides values when showValues is false', () => {

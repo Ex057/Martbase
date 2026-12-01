@@ -25,7 +25,7 @@ import {
   Typography,
 } from '@superset-ui/core/components';
 
-import type { DHIS2RegionSeries } from './shared';
+import { DHIS2RegionSeries, isMonthlyPeriod } from './shared';
 
 interface DatasourceColumn {
   column_name: string;
@@ -36,8 +36,6 @@ interface DatasourceColumn {
 interface Props {
   value?: DHIS2RegionSeries | null;
   onChange?: (value: DHIS2RegionSeries | null) => void;
-  metrics?: unknown[];
-  metricsSecondary?: unknown[];
   datasource?: {
     id?: number;
     columns?: DatasourceColumn[];
@@ -71,11 +69,9 @@ const DHIS2RegionSeriesControl = ({
   value,
   onChange,
   datasource,
-  metrics = [],
-  metricsSecondary = [],
 }: Props) => {
   const [regionOptions, setRegionOptions] = useState<string[]>([]);
-  const [annualPeriodValues, setAnnualPeriodValues] = useState<string[]>([]);
+  const [monthlyPeriodValues, setMonthlyPeriodValues] = useState<string[]>();
   const [loading, setLoading] = useState(false);
   const [loadingPeriods, setLoadingPeriods] = useState(false);
   const columns = useMemo(
@@ -105,8 +101,6 @@ const DHIS2RegionSeriesControl = ({
       ''
     );
   }, [datasource?.columns]);
-  const multipleMetricsSelected =
-    metrics.length > 1 || metricsSecondary.length > 1;
 
   useEffect(() => {
     let cancelled = false;
@@ -142,7 +136,7 @@ const DHIS2RegionSeriesControl = ({
 
   useEffect(() => {
     let cancelled = false;
-    setAnnualPeriodValues([]);
+    setMonthlyPeriodValues(undefined);
     if (!periodColumn || (!stagedDatasetId && !datasetId)) {
       setLoadingPeriods(false);
       return () => {
@@ -157,15 +151,11 @@ const DHIS2RegionSeriesControl = ({
     SupersetClient.get({ endpoint })
       .then(response => {
         if (!cancelled) {
-          setAnnualPeriodValues(
-            (response.json?.result || []).filter((period: string) =>
-              /^\d{4}$/.test(period),
-            ),
-          );
+          setMonthlyPeriodValues((response.json?.result || []).filter(isMonthlyPeriod));
         }
       })
       .catch(() => {
-        if (!cancelled) setAnnualPeriodValues([]);
+        if (!cancelled) setMonthlyPeriodValues(undefined);
       })
       .finally(() => {
         if (!cancelled) setLoadingPeriods(false);
@@ -177,19 +167,19 @@ const DHIS2RegionSeriesControl = ({
   }, [datasetId, stagedDatasetId, periodColumn]);
 
   useEffect(() => {
-    if (!value?.monthlyPeriodsOnly || !periodColumn || loadingPeriods) return;
-    const currentPeriods = value.annualPeriodValues || [];
+    if (!value?.monthlyPeriodsOnly || !periodColumn || loadingPeriods || !monthlyPeriodValues) return;
+    const currentPeriods = value.monthlyPeriodValues;
     if (
       value.periodColumn !== periodColumn ||
-      currentPeriods.join('|') !== annualPeriodValues.join('|')
+      currentPeriods?.join('|') !== monthlyPeriodValues.join('|')
     ) {
       onChange?.({
         ...value,
         periodColumn,
-        annualPeriodValues,
+        monthlyPeriodValues,
       });
     }
-  }, [annualPeriodValues, loadingPeriods, onChange, periodColumn, value]);
+  }, [monthlyPeriodValues, loadingPeriods, onChange, periodColumn, value]);
 
   const columnOptions = columns.map(column => ({
     value: column.column_name,
@@ -207,7 +197,7 @@ const DHIS2RegionSeriesControl = ({
             values: regions,
             monthlyPeriodsOnly,
             periodColumn,
-            annualPeriodValues,
+            monthlyPeriodValues,
           }
         : null,
     );
@@ -215,15 +205,9 @@ const DHIS2RegionSeriesControl = ({
 
   return (
     <Space direction="vertical" size={8} style={{ width: '100%' }}>
-      {multipleMetricsSelected && (
-        <Typography.Text type="warning">
-          {t('Select one metric to compare regions as separate series.')}
-        </Typography.Text>
-      )}
       <Select
         allowClear
         value={value?.column}
-        disabled={multipleMetricsSelected}
         placeholder={t('Select an organisation-unit level')}
         options={columnOptions}
         onChange={column => {
@@ -246,7 +230,7 @@ const DHIS2RegionSeriesControl = ({
           label: region,
         }))}
         loading={loading}
-        disabled={!value?.column || multipleMetricsSelected}
+        disabled={!value?.column}
         onChange={regions => {
           const selectedRegions = Array.isArray(regions)
             ? regions.filter(
@@ -263,7 +247,7 @@ const DHIS2RegionSeriesControl = ({
       />
       <Checkbox
         checked={Boolean(value?.monthlyPeriodsOnly)}
-        disabled={!periodColumn || loadingPeriods}
+        disabled={!periodColumn || loadingPeriods || !monthlyPeriodValues}
         onChange={event =>
           updateValue(
             value?.column || '',
@@ -278,7 +262,7 @@ const DHIS2RegionSeriesControl = ({
       </Checkbox>
       <Typography.Text type="secondary">
         {t(
-          'Each selected region becomes a separate chart series. Monthly only excludes annual period totals from the selected period filter.',
+          'Each selected metric is broken down by the selected regions. Monthly only keeps monthly observations.',
         )}
       </Typography.Text>
     </Space>

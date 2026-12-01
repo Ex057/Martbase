@@ -24,6 +24,7 @@ import {
   QueryMode,
   QueryObject,
   buildQueryContext,
+  dhis2ColumnFilterClauses,
   ensureIsArray,
   getMetricLabel,
   isPhysicalColumn,
@@ -37,31 +38,6 @@ import {
 import { isEmpty } from 'lodash';
 import { TableChartFormData } from './types';
 import { updateTableOwnState } from './DataTable/utils/externalAPIs';
-
-/** Simplified DHIS2 filter clause builder for the Table plugin. */
-function dhis2ColumnFilterClauses(
-  formData: Record<string, unknown> | undefined,
-): Array<{ col: string; op: 'IN'; val: string[] }> {
-  const raw = (formData?.dhis2ColumnFilters ??
-    formData?.dhis2_column_filters) as
-    | Array<{ column: string; values: string[] }>
-    | undefined;
-  if (!Array.isArray(raw)) return [];
-
-  return raw
-    .filter(
-      filter =>
-        filter?.column &&
-        Array.isArray(filter.values) &&
-        filter.values.length > 0,
-    )
-    .map(filter => ({
-      col: filter.column,
-      op: 'IN' as const,
-      val: filter.values,
-    }))
-    .filter(clause => clause.val.length > 0);
-}
 
 /**
  * Infer query mode from form data. If `all_columns` is set, then raw records mode,

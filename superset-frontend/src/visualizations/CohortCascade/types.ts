@@ -23,10 +23,10 @@ export type CascadeOrientation = 'horizontal' | 'vertical';
 
 export interface CascadeStage {
   label: string;
-  value: number;
+  value: number | null;
   formattedValue: string;
-  percentRetained: number;
-  percentLost: number;
+  percentRetained: number | null;
+  percentLost: number | null;
   color: string;
 }
 
@@ -58,7 +58,7 @@ export interface CohortCascadeFormData extends QueryFormData {
 export interface CohortCascadeChartProps {
   width: number;
   height: number;
-  stages: CascadeStage[];
+  groups: { id: string; label: string; stages: CascadeStage[] }[];
   orientation: CascadeOrientation;
   showConnectors: boolean;
   showPercentRetained: boolean;

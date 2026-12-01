@@ -42,14 +42,22 @@
  *   [{ column: "period", values: ["REL::LAST_12_MONTHS"] }]
  *
  * The token is stored as-is and re-resolved against the calendar on every query
- * (see resolveFilterValues in ./relativePeriods), so a saved chart follows the
+ * (see resolveFilterValues), so a saved chart follows the
  * data as it syncs instead of freezing the codes that existed when it was saved.
  *
  * buildQuery.ts translates each entry to a WHERE col IN (...) SQL filter.
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { t, SupersetClient, periodSelectLabel } from '@superset-ui/core';
+import {
+  t,
+  SupersetClient,
+  periodSelectLabel,
+  RELATIVE_PERIOD_PREFIX,
+  getVisibleRelativeGroups,
+  relativeTokenLabel,
+  relativeTokenOf,
+} from '@superset-ui/core';
 import { Select, Button, Spin, Tooltip } from 'antd';
 import { PlusOutlined, CloseOutlined } from '@ant-design/icons';
 import styled from '@emotion/styled';
@@ -57,12 +65,6 @@ import {
   detectDHIS2Kind,
   DHIS2ColumnTag,
 } from '@superset-ui/chart-controls/components/ColumnTypeLabel/DHIS2ColumnTag';
-import {
-  RELATIVE_PERIOD_PREFIX,
-  getVisibleRelativeGroups,
-  relativeTokenLabel,
-  relativeTokenOf,
-} from './relativePeriods';
 
 // ---------------------------------------------------------------------------
 // Types

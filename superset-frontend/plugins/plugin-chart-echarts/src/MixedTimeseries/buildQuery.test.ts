@@ -20,6 +20,7 @@
 import buildQuery from './buildQuery';
 
 jest.mock('@superset-ui/core', () => ({
+  ...jest.requireActual('@superset-ui/core/utils/dhis2RelativePeriods'),
   buildQueryContext: jest.fn((formData, buildQueryObject) => ({
     queries: buildQueryObject({ filters: [], metrics: [] }),
     formData,

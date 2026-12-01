@@ -1,0 +1,428 @@
+/**
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+import {
+  ChartProps,
+  formatDHIS2Period,
+  getMetricLabel,
+  QueryFormData,
+  QueryFormMetric,
+  t,
+} from '@superset-ui/core';
+import type { EChartsOption } from 'echarts';
+import {
+  barLayout,
+  ChartKind,
+  getMetrics,
+  MAX_PIE_PANELS,
+  MAX_RESULT_ROWS,
+  numericValue,
+  pieLayout,
+} from './roles';
+
+type Row = Record<string, unknown>;
+type Field = { column_name?: string; verbose_name?: string; extra?: unknown };
+type Metric = {
+  key: string;
+  label: string;
+  column?: string;
+  aggregation?: string;
+};
+type Group = { key: string; label: string };
+
+export type Panel = {
+  id: string;
+  label?: string;
+  option?: EChartsOption;
+  message?: string;
+};
+
+function objectMetadata(value: unknown): Row {
+  try {
+    const metadata = typeof value === 'string' ? JSON.parse(value) : value;
+    return metadata && typeof metadata === 'object' ? metadata : {};
+  } catch {
+    return {};
+  }
+}
+
+function measure(
+  metric: QueryFormMetric,
+  savedMetrics: Row[],
+  labels: Map<string, string>,
+): Metric {
+  const key = getMetricLabel(metric);
+  const expression =
+    typeof metric === 'string'
+      ? savedMetrics.find(saved => saved.metric_name === metric)?.expression
+      : 'sqlExpression' in metric
+        ? metric.sqlExpression
+        : undefined;
+  const match =
+    typeof expression === 'string'
+      ? /^\s*(SUM|AVG|MAX|MIN)\s*\(\s*["`]?([\w ]+)["`]?\s*\)\s*$/i.exec(
+          expression,
+        )
+      : null;
+  const simple =
+    typeof metric !== 'string' && 'column' in metric ? metric : undefined;
+  const column = simple?.column?.column_name ?? match?.[2].trim();
+  return {
+    key,
+    label: typeof metric === 'string' ? labels.get(key) || key : key,
+    column,
+    aggregation: (simple?.aggregate ?? match?.[1])?.toUpperCase(),
+  };
+}
+
+function group(row: Row, columns: string[], periods: Set<string>): Group {
+  const values = columns.map(column => row[column] ?? null);
+  return {
+    key: JSON.stringify(values),
+    label: values
+      .map((value, index) => {
+        if (value == null) return t('(Missing)');
+        return periods.has(columns[index])
+          ? formatDHIS2Period(String(value))
+          : String(value);
+      })
+      .join(' / '),
+  };
+}
+
+function barPanels(
+  rows: Row[],
+  metrics: Metric[],
+  formData: QueryFormData,
+  periods: Set<string>,
+  labels: Map<string, string>,
+): Panel[] {
+  const { category, series, metricRole } = barLayout(formData);
+  if (metricRole === 'series' && !category.length) {
+    return [
+      { id: 'bar', message: t('Select at least one category dimension.') },
+    ];
+  }
+
+  const categories = new Map<string, string>();
+  const seriesByKey = new Map<
+    string,
+    { name: string; values: Map<string, number | null> }
+  >();
+  if (metricRole === 'category')
+    metrics.forEach(metric => categories.set(metric.key, metric.label));
+  for (const row of rows) {
+    const rowCategory = group(row, category, periods);
+    const rowSeries = group(row, series, periods);
+    for (const metric of metrics) {
+      const categoryKey =
+        metricRole === 'category' ? metric.key : rowCategory.key;
+      const seriesKey = JSON.stringify([
+        rowSeries.key,
+        metricRole === 'series' ? metric.key : null,
+      ]);
+      categories.set(
+        categoryKey,
+        metricRole === 'category' ? metric.label : rowCategory.label,
+      );
+      if (!seriesByKey.has(seriesKey)) {
+        seriesByKey.set(seriesKey, {
+          name:
+            [metricRole === 'series' ? metric.label : '', rowSeries.label]
+              .filter(Boolean)
+              .join(' · ') || t('Values'),
+          values: new Map(),
+        });
+      }
+      const points = seriesByKey.get(seriesKey)!.values;
+      if (points.has(categoryKey)) {
+        return [
+          {
+            id: 'bar',
+            message: t(
+              'The query returned more than one observation per bar. Refine the chart dimensions.',
+            ),
+          },
+        ];
+      }
+      points.set(categoryKey, numericValue(row[metric.key]));
+    }
+  }
+  const seriesData = [...seriesByKey.values()];
+  if (seriesData.length > 60 || categories.size > 200) {
+    return [
+      {
+        id: 'bar',
+        message: t(
+          'This layout exceeds 60 series or 200 categories. Apply filters or choose fewer dimensions.',
+        ),
+      },
+    ];
+  }
+  const categoryKeys = [...categories.keys()];
+  return [
+    {
+      id: 'bar',
+      option: {
+        tooltip: { trigger: 'axis', renderMode: 'richText' },
+        legend: { type: 'scroll', show: seriesData.length > 1 },
+        grid: {
+          top: seriesData.length > 1 ? 48 : 24,
+          bottom: 64,
+          containLabel: true,
+        },
+        xAxis: {
+          type: 'category',
+          name:
+            metricRole === 'category'
+              ? t('Selected variables')
+              : category.map(field => labels.get(field) || field).join(' / '),
+          nameLocation: 'middle',
+          nameGap: 44,
+          data: categoryKeys.map(key => categories.get(key)!),
+          axisLabel: {
+            width: 130,
+            overflow: 'truncate',
+            rotate: categories.size > 8 ? 30 : 0,
+          },
+        },
+        yAxis: { type: 'value', name: t('Values') },
+        series: seriesData.map(({ name, values }) => ({
+          type: 'bar',
+          name,
+          data: categoryKeys.map(key => values.get(key) ?? null),
+        })),
+      },
+    },
+  ];
+}
+
+function piePanels(
+  rows: Row[],
+  metrics: Metric[],
+  formData: QueryFormData,
+  periods: Set<string>,
+): Panel[] {
+  const { panel, slices, composition, confirmed } = pieLayout(formData);
+  if (composition && (!confirmed || metrics.length < 2)) {
+    return [
+      {
+        id: 'pie',
+        message: t(
+          'Select at least two metrics and confirm that they are mutually exclusive components of one whole.',
+        ),
+      },
+    ];
+  }
+  if (!composition && !slices.length) {
+    return [
+      {
+        id: 'pie',
+        message: t(
+          'Select a slice dimension or choose Selected variables for related metrics.',
+        ),
+      },
+    ];
+  }
+
+  const partitions = new Map<string, { label: string; rows: Row[] }>();
+  for (const row of rows) {
+    const { key, label } = group(row, panel, periods);
+    if (!partitions.has(key)) partitions.set(key, { label, rows: [] });
+    partitions.get(key)!.rows.push(row);
+  }
+  if (partitions.size * (composition ? 1 : metrics.length) > MAX_PIE_PANELS) {
+    return [
+      {
+        id: 'pie',
+        message: t(
+          'This layout exceeds %s pie panels. Apply filters or select fewer dimensions.',
+          MAX_PIE_PANELS,
+        ),
+      },
+    ];
+  }
+
+  return [...partitions.entries()].flatMap(([key, partition]) =>
+    (composition ? [null] : metrics).map(metric => {
+      const id = JSON.stringify([key, metric?.key]);
+      const label = [
+        partition.label,
+        metric?.label || t('Share of selected components'),
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      const values = metric
+        ? partition.rows.map(row => ({
+            name: group(row, slices, periods).label,
+            value: numericValue(row[metric.key]),
+          }))
+        : metrics.map(component => ({
+            name: component.label,
+            value: numericValue(partition.rows[0][component.key]),
+          }));
+      if (
+        (composition && partition.rows.length !== 1) ||
+        values.some(point => point.value == null || point.value < 0)
+      ) {
+        return {
+          id,
+          label,
+          message: t(
+            'Shares require one value per slice and complete, non-negative observations.',
+          ),
+        };
+      }
+      const total = values.reduce((sum, point) => sum + (point.value ?? 0), 0);
+      if (!Number.isFinite(total) || total <= 0) {
+        return {
+          id,
+          label,
+          message: t(
+            'Shares are unavailable because the total is zero or invalid.',
+          ),
+        };
+      }
+
+      return {
+        id,
+        label,
+        option: {
+          tooltip: {
+            trigger: 'item',
+            renderMode: 'richText',
+            formatter: '{b}: {c} ({d}%)',
+          },
+          legend: { type: 'scroll', bottom: 0 },
+          series: [
+            {
+              type: 'pie',
+              radius: formData.dhis2_donut ? ['38%', '68%'] : '68%',
+              center: ['50%', '46%'],
+              stillShowZeroSum: false,
+              data: values.map(({ name, value }) => ({ name, value: value! })),
+            },
+          ],
+        } satisfies EChartsOption,
+      };
+    }),
+  );
+}
+
+export default function transformProps(props: ChartProps, kind: ChartKind) {
+  const {
+    width,
+    height,
+    datasource,
+    rawDatasource,
+    queriesData,
+    theme,
+    rawFormData,
+  } = props;
+  const formData: QueryFormData = {
+    datasource: rawFormData.datasource,
+    viz_type: rawFormData.viz_type,
+    ...rawFormData,
+    dhis2_donut: props.formData.dhis2Donut ?? rawFormData.dhis2_donut,
+  };
+  const fields = (rawDatasource.columns || []) as Field[];
+  const labels = new Map<string, string>(
+    Object.entries(datasource.verboseMap || {}),
+  );
+  const metadata = new Map<string, Row>();
+  const periods = new Set<string>();
+  for (const { column_name: name, verbose_name: label, extra } of fields) {
+    if (!name) continue;
+    if (label) labels.set(name, label);
+    const columnExtra = objectMetadata(extra);
+    metadata.set(name, columnExtra);
+    if (columnExtra.dhis2_is_period || columnExtra.dhis2_is_period_hierarchy)
+      periods.add(name);
+  }
+  const savedMetrics = (rawDatasource.metrics || []) as Row[];
+  const metrics = getMetrics(formData).map(metric =>
+    measure(metric, savedMetrics, labels),
+  );
+  const rows = (queriesData[0]?.data || []) as Row[];
+  const bar = barLayout(formData);
+  const pie = pieLayout(formData);
+  const used =
+    kind === 'bar'
+      ? [...bar.category, ...bar.series]
+      : [...pie.panel, ...pie.slices];
+  const sourceMetadata = (metric: Metric) =>
+    metadata.get(metric.column || '') || {};
+  const duplicateLabels =
+    new Set(metrics.map(metric => metric.key)).size !== metrics.length;
+  const unsupportedBreakdown = used.find(column => {
+    const eligibility = metadata.get(column)?.dhis2_category_variable_keys;
+    return (
+      Array.isArray(eligibility) &&
+      metrics.some(metric => {
+        const item = sourceMetadata(metric);
+        return !eligibility.includes(
+          `${item.dhis2_source_instance_id ?? ''}:${item.dhis2_variable_id ?? ''}`,
+        );
+      })
+    );
+  });
+  let message: string | undefined;
+  if (!metrics.length) message = t('Select one or more metrics.');
+  else if (duplicateLabels)
+    message = t(
+      'Give the selected metrics distinct names before plotting them.',
+    );
+  else if (unsupportedBreakdown)
+    message = t(
+      'The breakdown %s does not apply to every selected metric.',
+      labels.get(unsupportedBreakdown) || unsupportedBreakdown,
+    );
+  else if (
+    metrics.some(
+      metric =>
+        sourceMetadata(metric).dhis2_is_indicator &&
+        metric.aggregation === 'SUM',
+    )
+  ) {
+    message = t(
+      'Use an appropriate aggregation for DHIS2 indicators. Summing stored indicator values is not supported.',
+    );
+  } else if (!rows.length)
+    message = t('No observations match the selected filters.');
+  else if (rows.length > MAX_RESULT_ROWS) {
+    message = t(
+      'The query reached its row limit. Apply filters or choose fewer dimensions.',
+    );
+  }
+  const panels = message
+    ? [{ id: kind, message }]
+    : kind === 'bar'
+      ? barPanels(rows, metrics, formData, periods, labels)
+      : piePanels(rows, metrics, formData, periods);
+  return {
+    width,
+    height,
+    panels: panels.map(panel => ({
+      ...panel,
+      option: panel.option && {
+        textStyle: { color: theme?.colorText },
+        ...panel.option,
+      },
+    })),
+  };
+}

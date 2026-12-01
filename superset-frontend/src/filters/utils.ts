@@ -22,13 +22,11 @@ import {
   QueryObjectFilterClause,
   TimeFormatter,
   ExtraFormData,
+  expandRelativeTokenByCalendar,
+  resolveFilterValues,
 } from '@superset-ui/core';
 import { GenericDataType } from '@apache-superset/core/api/core';
 import { FALSE_STRING, NULL_STRING, TRUE_STRING } from 'src/utils/common';
-import {
-  expandRelativeTokenByCalendar,
-  resolveFilterValues,
-} from 'src/explore/components/controls/DHIS2ColumnFilterControl/relativePeriods';
 import {
   Clauses,
   ExpressionTypes,

@@ -33,15 +33,17 @@
  * The map charts (DHIS2Map, UGMaps) keep their own bespoke wiring for now; new
  * chart types should use these helpers.
  */
-import { buildQueryContext, QueryFormData, t } from '@superset-ui/core';
-import { resolveFilterValues } from './relativePeriods';
+import {
+  buildQueryContext,
+  dhis2ColumnFilterClauses,
+  DHIS2ColumnFilter,
+  isMonthlyPeriod,
+  NO_MONTHLY_PERIOD,
+  QueryFormData,
+  t,
+} from '@superset-ui/core';
 
-/** One entry stored by the control. */
-export interface DHIS2ColumnFilter {
-  column: string;
-  values: string[];
-  relativeLabel?: string;
-}
+export { dhis2ColumnFilterClauses, DHIS2ColumnFilter, isMonthlyPeriod };
 
 export interface DHIS2RegionSeries {
   column: string;
@@ -49,6 +51,7 @@ export interface DHIS2RegionSeries {
   monthlyPeriodsOnly?: boolean;
   periodColumn?: string;
   annualPeriodValues?: string[];
+  monthlyPeriodValues?: string[];
 }
 
 /** A standard query filter clause the query pipeline understands. */
@@ -92,7 +95,7 @@ export const dhis2DataFiltersSection = {
   controlSetRows: [dhis2DataFiltersControlSetRow],
 };
 
-/** Optional one-metric region comparison for ECharts time-series charts. */
+/** Optional region comparison for ECharts time-series charts. */
 export const dhis2RegionSeriesSection = {
   label: t('Compare regions'),
   expanded: true,
@@ -109,8 +112,6 @@ export const dhis2RegionSeriesSection = {
           default: null,
           mapStateToProps: (state: any) => ({
             datasource: state.datasource,
-            metrics: state.controls?.metrics?.value || [],
-            metricsSecondary: state.controls?.metrics_b?.value || [],
           }),
         },
       },
@@ -118,57 +119,10 @@ export const dhis2RegionSeriesSection = {
   ],
 };
 
-/**
- * Read the control's value from (camelCased or snake_case) formData and turn it
- * into query filter clauses, expanding relative period tokens. Returns [] when
- * the control is unset, so it is safe to spread unconditionally.
- */
-export function dhis2ColumnFilterClauses(
-  formData: Record<string, any> | undefined,
-): QueryFilterClause[] {
-  const raw = (formData?.dhis2ColumnFilters ??
-    formData?.dhis2_column_filters) as DHIS2ColumnFilter[] | undefined;
-  if (!Array.isArray(raw)) return [];
-
-  const regionSeries = (formData?.dhis2RegionSeries ??
-    formData?.dhis2_region_series) as DHIS2RegionSeries | undefined;
-  const monthlyPeriodsOnly = regionSeries?.monthlyPeriodsOnly === true;
-
-  return raw
-    .filter(
-      filter =>
-        filter?.column &&
-        Array.isArray(filter.values) &&
-        filter.values.length > 0,
-    )
-    .map(filter => {
-      const values = resolveFilterValues(filter.values);
-      const isPeriodColumn = /period/i.test(filter.column);
-      const hasMonthlyPeriods =
-        isPeriodColumn && values.some(value => /^\d{6}$/.test(value));
-      const monthlyValues =
-        monthlyPeriodsOnly && hasMonthlyPeriods
-          ? values.filter(value => !/^\d{4}$/.test(value))
-          : values;
-      return {
-        col: filter.column,
-        op: 'IN' as const,
-        // A period range that contains only annual values has no monthly rows.
-        val:
-          monthlyPeriodsOnly && !hasMonthlyPeriods
-            ? ['__DHIS2_NO_MONTHLY_PERIOD__']
-            : monthlyValues,
-      };
-    })
-    .filter(clause => clause.val.length > 0);
-}
-
 /** Read an optional org-unit level and selected regions for chart series. */
 export function dhis2RegionSeriesConfig(
   formData: Record<string, any> | undefined,
 ): DHIS2RegionSeries | null {
-  const metrics = formData?.metrics;
-  if (Array.isArray(metrics) && metrics.length > 1) return null;
   const raw = (formData?.dhis2RegionSeries ?? formData?.dhis2_region_series) as
     | DHIS2RegionSeries
     | undefined;
@@ -194,13 +148,17 @@ export function dhis2RegionSeriesClause(
   return config ? [{ col: config.column, op: 'IN', val: config.values }] : [];
 }
 
-/** Exclude annual aggregate rows when monthly-only mode is enabled. */
+/** Match available monthly facts, with compatibility for older saved charts. */
 export function dhis2MonthlyPeriodsClause(
   formData: Record<string, any> | undefined,
 ): QueryFilterClause[] {
   const raw = (formData?.dhis2RegionSeries ?? formData?.dhis2_region_series) as
     | DHIS2RegionSeries
     | undefined;
+  if (raw?.monthlyPeriodsOnly && raw.periodColumn && Array.isArray(raw.monthlyPeriodValues)) {
+    const values = raw.monthlyPeriodValues.filter(isMonthlyPeriod);
+    return [{ col: raw.periodColumn, op: 'IN', val: values.length ? values : [NO_MONTHLY_PERIOD] }];
+  }
   const annualPeriods = Array.isArray(raw?.annualPeriodValues)
     ? raw.annualPeriodValues.filter(value => /^\d{4}$/.test(value))
     : [];
