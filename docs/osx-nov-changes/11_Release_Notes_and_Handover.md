@@ -37,7 +37,32 @@
   tab (G27).
 - Dashboard chart picker `Added` indicator reflects reachable placements.
 
-## New in the latest Selected-variables broad-adoption window
+## New in the latest chart-wide enhancement window
+
+- **Every chart now ships with a shared "Advanced options" section**
+  appended to its control panel at plugin-registration time by
+  `MainPreset.register() → applyChartEnhancementsGlobally()`. No
+  plugin files edited — the HOF rewrites the control-panel registry
+  entry. 14 shared rows: chart title/subtitle/alignment, display
+  density, null value display, data labels, log value axis, sort
+  direction, series limit, responsive legend, cross-filter toggle,
+  reference lines, per-metric formatters, per-metric colours.
+- `src/dhis2/chartEnhancements/readers.ts` exposes
+  `readChartTitle / readNullDisplay / formatNullable / readDensity /
+  densityFactor / readReferenceLines / readPerMetricFormatters /
+  perMetricFormatter / readPerMetricColors / perMetricColor /
+  readEnabledInteractions / readEnabledExports / readEnhancedOptions`
+  so any plugin's existing `transformProps` can honour the shared
+  options without rewiring.
+- `ChartExportMenu` renders CSV / PNG / SVG / JSON buttons for every
+  chart; `ChartTitleBlock` renders the title + subtitle with
+  alignment + colour. Both are no-op when the author has not filled
+  the shared keys.
+- 12 Jest tests cover readers, defaults, idempotency, plugin-name
+  conflict skipping, empty config and the full
+  `readEnhancedOptions` bundle.
+
+## Earlier in this Selected-variables broad-adoption window
 
 - **Selected-variables bridge wired into 18 chart families.** Any of these
   plugins can now render the metric names as its axis/slices/rows:

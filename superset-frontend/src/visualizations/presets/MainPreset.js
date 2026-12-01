@@ -97,6 +97,7 @@ import SmallMultiplesChartPlugin from '../SmallMultiples';
 import StockStatusChartPlugin from '../StockStatus';
 import AgeSexPyramidChartPlugin from '../AgeSexPyramid';
 import ViolinDistributionChartPlugin from '../ViolinDistribution';
+import { applyChartEnhancementsGlobally } from 'src/dhis2/chartEnhancements';
 
 export default class MainPreset extends Preset {
   constructor() {
@@ -228,5 +229,14 @@ export default class MainPreset extends Preset {
         ...agGridTablePlugin,
       ],
     });
+  }
+
+  register() {
+    super.register();
+    // Apply the shared advanced-options section to every registered
+    // chart's control panel. The enhancer is idempotent so subsequent
+    // calls (hot reload, test setup) stay safe.
+    applyChartEnhancementsGlobally();
+    return this;
   }
 }
