@@ -43,7 +43,11 @@ import {
 } from '@superset-ui/core';
 
 export { dhis2ColumnFilterClauses, isMonthlyPeriod };
-export type { DHIS2ColumnFilter } from '@superset-ui/core';
+export interface DHIS2ColumnFilter {
+  column: string;
+  values: unknown[];
+  op?: 'IN' | 'NOT IN';
+}
 
 export interface DHIS2RegionSeries {
   column: string;

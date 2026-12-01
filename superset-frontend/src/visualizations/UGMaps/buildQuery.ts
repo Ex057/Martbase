@@ -78,8 +78,8 @@ export default function buildQuery(formData: QueryFormData) {
   // Flexibility — honour the active-metric selection when multiple
   // metrics are supplied. activeMetric collapses to the single
   // formData.metric when only one is selected.
-  const metric =
-    activeMetric(formData) ?? (formData as unknown as { metric: unknown }).metric;
+  const metric = (activeMetric(formData) ??
+    (formData as unknown as { metric: unknown }).metric) as any;
   (formData as any)._dhis2_available_metrics = allMetrics(formData).length;
   const resolveSelectedLevel = (): number | undefined => {
     if (Array.isArray(boundary_levels) && boundary_levels.length > 0) {

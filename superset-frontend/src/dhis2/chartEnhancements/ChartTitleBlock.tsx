@@ -31,16 +31,16 @@ const Container = styled.div<{ $align: 'left' | 'center' | 'right' }>`
 const Title = styled.div<{ $colour?: string }>`
   font-size: 14px;
   font-weight: 600;
-  color: ${({ theme, $colour }) => $colour ?? theme.colors.grayscale.dark1};
+  color: ${({ theme, $colour }) => $colour ?? theme.colorText};
 `;
 
 const Subtitle = styled.div<{ $colour?: string }>`
   font-size: 12px;
-  color: ${({ theme, $colour }) => $colour ?? theme.colors.grayscale.base};
+  color: ${({ theme, $colour }) => $colour ?? theme.colorTextSecondary};
 `;
 
 type Props = {
-  formData: unknown;
+  formData: any;
 };
 
 export default function ChartTitleBlock({ formData }: Props): ReactElement | null {

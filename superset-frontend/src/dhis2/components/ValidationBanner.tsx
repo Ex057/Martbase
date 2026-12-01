@@ -38,17 +38,17 @@ const Surface = styled.div<{ $level: ValidationLevel; $dense: boolean }>`
   border: 1px solid
     ${({ theme, $level }) =>
       $level === 'error'
-        ? theme.colors.error.base
+        ? theme.colorError
         : $level === 'info'
-          ? theme.colors.info.base
-          : theme.colors.warning.base};
+          ? theme.colorInfo
+          : theme.colorWarning};
   background: ${({ theme, $level }) =>
     $level === 'error'
-      ? theme.colors.error.light2
+      ? theme.colorErrorBg
       : $level === 'info'
-        ? theme.colors.info.light2
-        : theme.colors.warning.light1};
-  color: ${({ theme }) => theme.colors.grayscale.dark1};
+        ? theme.colorInfoBg
+        : theme.colorWarningBg};
+  color: ${({ theme }) => theme.colorText};
   font-size: 12px;
   line-height: 1.4;
   display: flex;
@@ -61,13 +61,13 @@ const Dismiss = styled.button`
   background: transparent;
   border: 0;
   cursor: pointer;
-  color: ${({ theme }) => theme.colors.grayscale.dark1};
+  color: ${({ theme }) => theme.colorText};
   font-weight: 600;
   padding: 0 4px;
   line-height: 1;
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primary.base};
+    outline: 2px solid ${({ theme }) => theme.colorPrimary};
     outline-offset: 2px;
   }
 `;

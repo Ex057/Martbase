@@ -10,7 +10,7 @@
  *   http://www.apache.org/licenses/LICENSE-2.0
  */
 
-import { getCapability, getRole } from './registry';
+import { getCapability } from './registry';
 import type { EffectiveLayout, EffectiveRole, RoleKind } from './types';
 
 /**

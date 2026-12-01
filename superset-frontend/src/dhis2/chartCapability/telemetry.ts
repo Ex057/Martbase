@@ -60,13 +60,11 @@ export function emitTelemetry(event: TelemetryEvent): void {
   }
 }
 
-export function bucketCardinality(rows: number): TelemetryEvent extends {
-  bucket: infer B;
-}
-  ? B
-  : never {
-  if (rows <= 1000) return 'small' as any;
-  if (rows <= 10000) return 'medium' as any;
-  if (rows <= 100000) return 'large' as any;
-  return 'overflow' as any;
+export type CardinalityBucket = 'small' | 'medium' | 'large' | 'overflow';
+
+export function bucketCardinality(rows: number): CardinalityBucket {
+  if (rows <= 1000) return 'small';
+  if (rows <= 10000) return 'medium';
+  if (rows <= 100000) return 'large';
+  return 'overflow';
 }

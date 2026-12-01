@@ -637,11 +637,11 @@ export default function PivotTableChart(props: PivotTableProps) {
           style={{
             margin: `${theme.sizeUnit}px ${theme.sizeUnit * 2}px`,
             padding: `${theme.sizeUnit}px ${theme.sizeUnit * 2}px`,
-            background: theme.colors.warning.light1,
-            border: `1px solid ${theme.colors.warning.base}`,
+            background: theme.colorWarningBg,
+            border: `1px solid ${theme.colorWarning}`,
             borderRadius: 4,
             fontSize: 12,
-            color: theme.colors.grayscale.dark1,
+            color: theme.colorText,
           }}
         >
           {pivotTruncation.message}

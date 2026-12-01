@@ -45,14 +45,6 @@ type ControlPanelConfig = {
 
 const ADVANCED_SECTION_MARKER = '__dhis2_advanced_section__';
 
-function sectionLabel(section: ControlSection | undefined): string {
-  if (!section) return '';
-  const label = section.label;
-  if (typeof label === 'string') return label;
-  // Superset accepts a t('…') ReactNode here; fall back to its toString.
-  return label == null ? '' : String((label as any).props?.children ?? '');
-}
-
 function pluginDeclaredNames(config: ControlPanelConfig): Set<string> {
   const names = new Set<string>();
   for (const section of config.controlPanelSections ?? []) {

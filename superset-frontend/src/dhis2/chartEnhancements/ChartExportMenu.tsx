@@ -24,7 +24,7 @@ import { readEnabledExports } from './readers';
  */
 
 type Props = {
-  formData: unknown;
+  formData: any;
   getData?: () => string;
   getPngBlob?: () => Promise<Blob | null>;
   getSvgString?: () => string | null;
@@ -42,19 +42,19 @@ const Bar = styled.div`
 
 const Button = styled.button`
   background: transparent;
-  border: 1px solid ${({ theme }) => theme.colors.grayscale.light2};
+  border: 1px solid ${({ theme }) => theme.colorBorder};
   padding: 2px 8px;
   border-radius: 4px;
   cursor: pointer;
-  color: ${({ theme }) => theme.colors.grayscale.dark1};
+  color: ${({ theme }) => theme.colorText};
 
   &:hover {
-    border-color: ${({ theme }) => theme.colors.primary.base};
-    color: ${({ theme }) => theme.colors.primary.dark1};
+    border-color: ${({ theme }) => theme.colorPrimary};
+    color: ${({ theme }) => theme.colorPrimaryActive};
   }
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primary.base};
+    outline: 2px solid ${({ theme }) => theme.colorPrimary};
     outline-offset: 2px;
   }
 `;

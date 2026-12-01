@@ -159,11 +159,11 @@ const VizTypeControl = ({
             css={(theme: SupersetTheme) => css`
               margin-top: ${theme.sizeUnit}px;
               padding: ${theme.sizeUnit}px ${theme.sizeUnit * 2}px;
-              background: ${theme.colors.warning.light2};
-              border: 1px solid ${theme.colors.warning.base};
+              background: ${theme.colorWarningBg};
+              border: 1px solid ${theme.colorWarning};
               border-radius: ${theme.sizeUnit}px;
               font-size: ${theme.fontSizeSM}px;
-              color: ${theme.colors.grayscale.dark1};
+              color: ${theme.colorText};
             `}
           >
             {t('%s selection(s) remain pending after chart switch:', pending.length)}

@@ -33,13 +33,13 @@ const Bar = styled.div`
   gap: 4px;
   padding: 4px 8px;
   margin: 0 8px 8px;
-  border-bottom: 1px solid ${({ theme }) => theme.colors.grayscale.light2};
+  border-bottom: 1px solid ${({ theme }) => theme.colorBorder};
   font-size: 12px;
   align-items: center;
 `;
 
 const Label = styled.span`
-  color: ${({ theme }) => theme.colors.grayscale.dark1};
+  color: ${({ theme }) => theme.colorText};
   font-weight: 600;
   margin-right: 4px;
 `;
@@ -49,21 +49,21 @@ const Chip = styled.button<{ $active: boolean }>`
   border-radius: 999px;
   border: 1px solid
     ${({ theme, $active }) =>
-      $active ? theme.colors.primary.base : theme.colors.grayscale.light2};
+      $active ? theme.colorPrimary : theme.colorBorder};
   background: ${({ theme, $active }) =>
-    $active ? theme.colors.primary.light2 : 'transparent'};
+    $active ? theme.colorPrimaryBg : 'transparent'};
   color: ${({ theme, $active }) =>
-    $active ? theme.colors.primary.dark1 : theme.colors.grayscale.dark1};
+    $active ? theme.colorPrimaryActive : theme.colorText};
   cursor: pointer;
   font-size: 12px;
   line-height: 1.4;
 
   &:hover {
-    border-color: ${({ theme }) => theme.colors.primary.base};
+    border-color: ${({ theme }) => theme.colorPrimary};
   }
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primary.base};
+    outline: 2px solid ${({ theme }) => theme.colorPrimary};
     outline-offset: 2px;
   }
 `;

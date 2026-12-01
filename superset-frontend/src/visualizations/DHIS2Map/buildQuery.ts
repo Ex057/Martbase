@@ -74,7 +74,8 @@ export default function buildQuery(formData: QueryFormData) {
   // active, so authors can switch via the MetricSelector without
   // re-saving. Legacy single-metric payloads keep working (activeMetric
   // falls back to the lone formData.metric).
-  const resolvedActiveMetric = activeMetric(formData) ?? formDataAny.metric;
+  const resolvedActiveMetric = (activeMetric(formData) ??
+    formDataAny.metric) as any;
   const {
     tooltip_columns = [],
     granularity_sqla,

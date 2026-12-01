@@ -23,7 +23,7 @@ const Container = styled.div`
   display: flex;
   flex-direction: column;
   gap: 6px;
-  border: 1px solid ${({ theme }) => theme.colors.grayscale.light2};
+  border: 1px solid ${({ theme }) => theme.colorBorder};
   border-radius: 4px;
   padding: 8px;
 `;
@@ -37,18 +37,18 @@ const Row = styled.div`
 
 const Button = styled.button`
   background: transparent;
-  border: 1px solid ${({ theme }) => theme.colors.grayscale.light2};
+  border: 1px solid ${({ theme }) => theme.colorBorder};
   border-radius: 4px;
   padding: 2px 8px;
   cursor: pointer;
   font-size: 11px;
 
   &:hover {
-    border-color: ${({ theme }) => theme.colors.primary.base};
+    border-color: ${({ theme }) => theme.colorPrimary};
   }
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primary.base};
+    outline: 2px solid ${({ theme }) => theme.colorPrimary};
     outline-offset: 2px;
   }
 `;
@@ -56,7 +56,7 @@ const Button = styled.button`
 const Input = styled.input`
   padding: 2px 6px;
   font-size: 12px;
-  border: 1px solid ${({ theme }) => theme.colors.grayscale.light2};
+  border: 1px solid ${({ theme }) => theme.colorBorder};
   border-radius: 4px;
   min-width: 0;
 `;
@@ -64,7 +64,7 @@ const Input = styled.input`
 const Select = styled.select`
   padding: 2px 6px;
   font-size: 12px;
-  border: 1px solid ${({ theme }) => theme.colors.grayscale.light2};
+  border: 1px solid ${({ theme }) => theme.colorBorder};
   border-radius: 4px;
 `;
 

@@ -37,7 +37,7 @@ import {
 type ChartOption = Record<string, any>;
 type ThemeLike = { colors?: Record<string, any> } | undefined;
 
-function mergeTitle(option: ChartOption, formData: unknown) {
+function mergeTitle(option: ChartOption, formData: any) {
   const { title, subtitle, align, colour } = readChartTitle(formData);
   if (!title && !subtitle) return;
   const existing = (option.title ?? {}) as Record<string, any>;
@@ -60,7 +60,7 @@ function mergeTitle(option: ChartOption, formData: unknown) {
   };
 }
 
-function applyDensity(option: ChartOption, formData: unknown): void {
+function applyDensity(option: ChartOption, formData: any): void {
   const factor = densityFactor(readDensity(formData));
   if (factor === 1) return;
   const grid = option.grid;
@@ -87,7 +87,7 @@ function applyDensity(option: ChartOption, formData: unknown): void {
   };
 }
 
-function applyLogAxis(option: ChartOption, formData: unknown): void {
+function applyLogAxis(option: ChartOption, formData: any): void {
   const opts = readEnhancedOptions(formData);
   if (!opts.logAxis) return;
   const yAxis = option.yAxis;
@@ -102,7 +102,7 @@ function applyLogAxis(option: ChartOption, formData: unknown): void {
   }
 }
 
-function applyDataLabels(option: ChartOption, formData: unknown): void {
+function applyDataLabels(option: ChartOption, formData: any): void {
   const opts = readEnhancedOptions(formData);
   if (!opts.dataLabels || opts.dataLabels === 'none') return;
   const series = option.series;
@@ -120,7 +120,7 @@ function applyDataLabels(option: ChartOption, formData: unknown): void {
   );
 }
 
-function applyReferenceLines(option: ChartOption, formData: unknown): void {
+function applyReferenceLines(option: ChartOption, formData: any): void {
   const lines = readReferenceLines(formData);
   if (!lines.length) return;
   const markLineData = lines.map(line => ({
@@ -151,7 +151,7 @@ function applyReferenceLines(option: ChartOption, formData: unknown): void {
   });
 }
 
-function applyLegendResponsive(option: ChartOption, formData: unknown): void {
+function applyLegendResponsive(option: ChartOption, formData: any): void {
   const opts = readEnhancedOptions(formData);
   if (!opts.responsiveLegend) return;
   const legend = option.legend;
@@ -197,7 +197,7 @@ function applyDarkMode(option: ChartOption, theme: ThemeLike): void {
  */
 export function applyEnhancementsToECharts(
   option: ChartOption | undefined,
-  formData: unknown,
+  formData: any,
   theme?: ThemeLike,
 ): ChartOption {
   if (!option || typeof option !== 'object') return option ?? {};
