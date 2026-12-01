@@ -26,7 +26,12 @@ import {
 } from '@superset-ui/chart-controls';
 import { dhis2DataFiltersSection } from 'src/explore/components/controls/DHIS2ColumnFilterControl/shared';
 import type { QueryFormMetric } from '@superset-ui/core';
-import { ChartKind, componentSignature, dimensions } from './roles';
+import {
+  ChartKind,
+  componentSignature,
+  dimensions,
+  isDimensionOption,
+} from './roles';
 
 const categoryMode: ControlSetItem = {
   name: 'dhis2_category_mode',
@@ -57,12 +62,23 @@ const sliceMode: ControlSetItem = {
   },
 };
 
+const roleDimensions: typeof sharedControls.groupby = {
+  ...sharedControls.groupby,
+  freeForm: false,
+  mapStateToProps(state, controlState) {
+    const props = sharedControls.groupby.mapStateToProps?.(state, controlState);
+    return {
+      ...props,
+      options: props?.options?.filter(isDimensionOption),
+    };
+  },
+};
+
 const categoryFields: ControlSetItem = {
   name: 'dhis2_categories',
   config: {
-    ...sharedControls.groupby,
+    ...roleDimensions,
     label: t('Category dimensions'),
-    freeForm: false,
     visibility: ({ controls }) =>
       controls?.dhis2_category_mode?.value === 'dimension',
   },
@@ -83,8 +99,7 @@ const swapRoles: ControlSetItem = {
 const panels: ControlSetItem = {
   name: 'dhis2_panels',
   config: {
-    ...sharedControls.groupby,
-    freeForm: false,
+    ...roleDimensions,
     label: t('Panels'),
     description: t('Draw separate pies for each combination of panel values.'),
   },
@@ -157,7 +172,7 @@ export default function controlPanel(kind: ChartKind): ControlPanelConfig {
         description: t('Select each data item or calculated metric to plot.'),
       },
       groupby: {
-        freeForm: false,
+        ...roleDimensions,
         label: isBar ? t('Series') : t('Slice dimensions'),
       },
     },

@@ -19,7 +19,7 @@
 /* eslint-disable theme-colors/no-literal-colors */
 import { useRef, useEffect, useMemo, useCallback } from 'react';
 import * as echarts from 'echarts';
-import { styled, getNumberFormatter } from '@superset-ui/core';
+import { styled, getNumberFormatter, t } from '@superset-ui/core';
 import {
   ChartTitleBlock,
   chartTitleHeight,
@@ -304,6 +304,7 @@ export default function SmallMultiplesViz(props: SmallMultiplesChartProps) {
     responsiveColumns,
     minPanelWidth,
     metricLabels,
+    miniMapMetric,
     metricColors,
     databaseId,
     boundaryLevel,
@@ -357,6 +358,8 @@ export default function SmallMultiplesViz(props: SmallMultiplesChartProps) {
     [dhis2Features],
   );
 
+  const mapMetric = miniMapMetric || metricLabels[0];
+
   // For mini_map: each panel shows ALL boundaries as a full choropleth map.
   // The split dimension creates panels (e.g. by period). Within each panel,
   // xValues are OU names that match boundary names, and series values are the
@@ -369,10 +372,14 @@ export default function SmallMultiplesViz(props: SmallMultiplesChartProps) {
       // Use rawXValues (unformatted) for OU name matching against boundaries
       const rawX = panel.rawXValues || panel.xValues;
       const ouValueMap = new Map<string, number>();
-      for (let i = 0; i < rawX.length; i++) {
+      const metric = panel.series.find(
+        series => series.metricLabel === mapMetric,
+      );
+      const values = metric?.rawValues ?? metric?.values;
+      for (let i = 0; i < rawX.length; i += 1) {
         const ouName = rawX[i].toLowerCase().trim();
-        const val = panel.series[0]?.values[i] ?? 0;
-        ouValueMap.set(ouName, val);
+        const val = values?.[i];
+        if (val != null && Number.isFinite(val)) ouValueMap.set(ouName, val);
       }
 
       // Build GeoJSON with ALL boundaries, colored by this panel's data
@@ -400,7 +407,7 @@ export default function SmallMultiplesViz(props: SmallMultiplesChartProps) {
 
       return { ...panel, geojson };
     });
-  }, [panels, boundaryLookup, miniChartType]);
+  }, [panels, boundaryLookup, miniChartType, mapMetric]);
 
   // Stable group ID for tooltip sync
   const groupIdRef = useRef(
@@ -451,7 +458,9 @@ export default function SmallMultiplesViz(props: SmallMultiplesChartProps) {
   );
 
   // Calculate panel chart height
-  const legendHeight = showLegend && metricLabels.length > 1 ? 32 : 0;
+  const isMiniMap = miniChartType === 'mini_map';
+  const legendHeight =
+    showLegend && !isMiniMap && metricLabels.length > 1 ? 32 : 0;
   const availableHeight = height - legendHeight;
   const rows = Math.ceil(panels.length / effectiveColumns);
   const autoPanelHeight = Math.max(
@@ -499,7 +508,6 @@ export default function SmallMultiplesViz(props: SmallMultiplesChartProps) {
   }
 
   const isBigNumber = miniChartType === 'big_number';
-  const isMiniMap = miniChartType === 'mini_map';
   const activePanels = isMiniMap ? enrichedPanels : panels;
   const effectivePanelIconSize = Math.max(Number(panelIconSize) || 28, 16);
   const shouldShowPanelIcon = Boolean(
@@ -518,6 +526,9 @@ export default function SmallMultiplesViz(props: SmallMultiplesChartProps) {
       );
     }
     if (isMiniMap) {
+      if (!metricLabels.includes(mapMetric)) {
+        return <EmptyState>{t('Select an available map metric.')}</EmptyState>;
+      }
       if (!databaseId) {
         return (
           <EmptyState style={{ height: panelHeight, fontSize: 11 }}>
@@ -565,6 +576,9 @@ export default function SmallMultiplesViz(props: SmallMultiplesChartProps) {
   return (
     <Wrapper style={{ width, height }}>
       {chartTitle && <ChartTitleBlock {...chartTitle} />}
+      {isMiniMap && metricLabels.includes(mapMetric) && (
+        <strong>{mapMetric}</strong>
+      )}
       <ScrollArea style={{ height: contentHeight }}>
         <GridContainer $columns={effectiveColumns} $gap={panelPadding}>
           {activePanels.map(panel => (
@@ -597,7 +611,9 @@ export default function SmallMultiplesViz(props: SmallMultiplesChartProps) {
           ))}
         </GridContainer>
       </ScrollArea>
-      {showLegend && <SharedLegend items={legendItems} position="bottom" />}
+      {showLegend && !isMiniMap && (
+        <SharedLegend items={legendItems} position="bottom" />
+      )}
     </Wrapper>
   );
 }

@@ -28,12 +28,14 @@ import type { EChartsOption } from 'echarts';
 import {
   barLayout,
   ChartKind,
+  columnMetadata,
   getMetrics,
   MAX_PIE_PANELS,
   MAX_RESULT_ROWS,
   numericValue,
   pieLayout,
 } from './roles';
+import { layoutDataMask, PlotMark, plotMark } from './plotData';
 
 type Row = Record<string, unknown>;
 type Field = { column_name?: string; verbose_name?: string; extra?: unknown };
@@ -50,16 +52,8 @@ export type Panel = {
   label?: string;
   option?: EChartsOption;
   message?: string;
+  marks?: (PlotMark | undefined)[][];
 };
-
-function objectMetadata(value: unknown): Row {
-  try {
-    const metadata = typeof value === 'string' ? JSON.parse(value) : value;
-    return metadata && typeof metadata === 'object' ? metadata : {};
-  } catch {
-    return {};
-  }
-}
 
 function measure(
   metric: QueryFormMetric,
@@ -122,7 +116,7 @@ function barPanels(
   const categories = new Map<string, string>();
   const seriesByKey = new Map<
     string,
-    { name: string; values: Map<string, number | null> }
+    { name: string; values: Map<string, PlotMark> }
   >();
   if (metricRole === 'category')
     metrics.forEach(metric => categories.set(metric.key, metric.label));
@@ -160,7 +154,17 @@ function barPanels(
           },
         ];
       }
-      points.set(categoryKey, numericValue(row[metric.key]));
+      points.set(
+        categoryKey,
+        plotMark(
+          row,
+          [...category, ...series],
+          metric.label,
+          numericValue(row[metric.key]),
+          metricRole === 'category' ? metric.label : rowCategory.label,
+          rowSeries.label,
+        ),
+      );
     }
   }
   const seriesData = [...seriesByKey.values()];
@@ -178,6 +182,9 @@ function barPanels(
   return [
     {
       id: 'bar',
+      marks: seriesData.map(({ values }) =>
+        categoryKeys.map(key => values.get(key)),
+      ),
       option: {
         tooltip: { trigger: 'axis', renderMode: 'richText' },
         legend: { type: 'scroll', show: seriesData.length > 1 },
@@ -205,7 +212,7 @@ function barPanels(
         series: seriesData.map(({ name, values }) => ({
           type: 'bar',
           name,
-          data: categoryKeys.map(key => values.get(key) ?? null),
+          data: categoryKeys.map(key => values.get(key)?.value ?? null),
         })),
       },
     },
@@ -271,13 +278,20 @@ function piePanels(
         ? partition.rows.map(row => ({
             name: group(row, slices, periods).label,
             value: numericValue(row[metric.key]),
+            row,
+            metric: metric.label,
           }))
         : metrics.map(component => ({
             name: component.label,
             value: numericValue(partition.rows[0][component.key]),
+            row: partition.rows[0],
+            metric: component.label,
           }));
       if (
         (composition && partition.rows.length !== 1) ||
+        (!composition &&
+          new Set(partition.rows.map(row => group(row, slices, periods).key))
+            .size !== partition.rows.length) ||
         values.some(point => point.value == null || point.value < 0)
       ) {
         return {
@@ -302,6 +316,20 @@ function piePanels(
       return {
         id,
         label,
+        marks: [
+          values.map(point => ({
+            ...plotMark(
+              point.row,
+              [...panel, ...slices],
+              point.metric,
+              point.value,
+              point.name,
+              '',
+              label,
+            ),
+            share: point.value! / total,
+          })),
+        ],
         option: {
           tooltip: {
             trigger: 'item',
@@ -349,7 +377,7 @@ export default function transformProps(props: ChartProps, kind: ChartKind) {
   for (const { column_name: name, verbose_name: label, extra } of fields) {
     if (!name) continue;
     if (label) labels.set(name, label);
-    const columnExtra = objectMetadata(extra);
+    const columnExtra = columnMetadata(extra);
     metadata.set(name, columnExtra);
     if (columnExtra.dhis2_is_period || columnExtra.dhis2_is_period_hierarchy)
       periods.add(name);
@@ -361,10 +389,18 @@ export default function transformProps(props: ChartProps, kind: ChartKind) {
   const rows = (queriesData[0]?.data || []) as Row[];
   const bar = barLayout(formData);
   const pie = pieLayout(formData);
-  const used =
-    kind === 'bar'
+  const used = [
+    ...(kind === 'bar'
       ? [...bar.category, ...bar.series]
-      : [...pie.panel, ...pie.slices];
+      : [...pie.panel, ...pie.slices]),
+    ...(formData.dhis2_column_filters || []).map(
+      (filter: { column?: string }) => filter.column,
+    ),
+    ...(formData.adhoc_filters || []).map(filter =>
+      'subject' in filter ? filter.subject : undefined,
+    ),
+    ...(formData.extra_form_data?.filters || []).map(filter => filter.col),
+  ].filter((column): column is string => typeof column === 'string');
   const sourceMetadata = (metric: Metric) =>
     metadata.get(metric.column || '') || {};
   const duplicateLabels =
@@ -381,11 +417,36 @@ export default function transformProps(props: ChartProps, kind: ChartKind) {
       })
     );
   });
+  const observations = new Map<
+    string,
+    { total: boolean; component: boolean }
+  >();
+  for (const metric of metrics) {
+    const definition = sourceMetadata(metric);
+    if (!definition.dhis2_variable_id || !definition.dhis2_disaggregation_mode)
+      continue;
+    const item = JSON.stringify([
+      definition.dhis2_source_instance_id,
+      definition.dhis2_variable_id,
+    ]);
+    const roles = observations.get(item) || { total: false, component: false };
+    if (definition.dhis2_coc_uid) roles.component = true;
+    else roles.total = true;
+    observations.set(item, roles);
+  }
   let message: string | undefined;
   if (!metrics.length) message = t('Select one or more metrics.');
   else if (duplicateLabels)
     message = t(
       'Give the selected metrics distinct names before plotting them.',
+    );
+  else if (
+    kind === 'pie' &&
+    pie.composition &&
+    [...observations.values()].some(roles => roles.total && roles.component)
+  )
+    message = t(
+      'A DHIS2 total and its own breakdown components cannot share a pie.',
     );
   else if (unsupportedBreakdown)
     message = t(
@@ -395,12 +456,14 @@ export default function transformProps(props: ChartProps, kind: ChartKind) {
   else if (
     metrics.some(
       metric =>
-        sourceMetadata(metric).dhis2_is_indicator &&
-        metric.aggregation === 'SUM',
+        metric.aggregation === 'SUM' &&
+        (sourceMetadata(metric).dhis2_is_indicator ||
+          (sourceMetadata(metric).dhis2_aggregation_type &&
+            sourceMetadata(metric).dhis2_aggregation_type !== 'SUM')),
     )
   ) {
     message = t(
-      'Use an appropriate aggregation for DHIS2 indicators. Summing stored indicator values is not supported.',
+      'Use an appropriate aggregation. Summing stored DHIS2 indicators or non-additive data elements is not supported.',
     );
   } else if (!rows.length)
     message = t('No observations match the selected filters.');
@@ -417,6 +480,15 @@ export default function transformProps(props: ChartProps, kind: ChartKind) {
   return {
     width,
     height,
+    chartId: rawFormData.slice_id,
+    selectedMark: props.filterState.value,
+    onMark:
+      props.emitCrossFilters && props.hooks.setDataMask
+        ? (mark?: PlotMark) =>
+            props.hooks.setDataMask?.(
+              layoutDataMask(mark, props.filterState.value),
+            )
+        : undefined,
     panels: panels.map(panel => ({
       ...panel,
       option: panel.option && {

@@ -36,14 +36,14 @@
 import {
   buildQueryContext,
   dhis2ColumnFilterClauses,
-  DHIS2ColumnFilter,
   isMonthlyPeriod,
   NO_MONTHLY_PERIOD,
   QueryFormData,
   t,
 } from '@superset-ui/core';
 
-export { dhis2ColumnFilterClauses, DHIS2ColumnFilter, isMonthlyPeriod };
+export { dhis2ColumnFilterClauses, isMonthlyPeriod };
+export type { DHIS2ColumnFilter } from '@superset-ui/core';
 
 export interface DHIS2RegionSeries {
   column: string;

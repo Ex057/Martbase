@@ -19,7 +19,8 @@
 import { ChartProps, QueryFormData, supersetTheme } from '@superset-ui/core';
 import buildQuery from './buildQuery';
 import transformProps from './transformProps';
-import { componentSignature } from './roles';
+import { componentSignature, isDimensionOption } from './roles';
+import { layoutDataMask, plotMark, plottedCsv } from './plotData';
 
 const base: QueryFormData = {
   datasource: '1__table',
@@ -144,4 +145,100 @@ test('draws an independent distribution for each metric and rejects missing shar
   ]);
   expect(panels[1].option).toBeUndefined();
   expect(panels[1].message).toMatch(/complete/);
+});
+
+test('uses the same physical marks for exported rows and chart filters', () => {
+  const { panels } = transformProps(
+    props({ ...base, groupby: ['district'] }),
+    'bar',
+  );
+  const [mark] = panels[0].marks![0];
+  expect(mark).toMatchObject({
+    columns: [['district', 'Gulu']],
+    metric: 'Tests performed',
+    value: 120,
+  });
+  expect(plottedCsv([mark!])).toBe(
+    '"panel","category","series","metric","value","share","dimension:district"\r\n' +
+      '"","Tests performed","Gulu","Tests performed","120","","Gulu"',
+  );
+  const dataMask = layoutDataMask(mark, null);
+  expect(dataMask.extraFormData?.filters).toEqual([
+    { col: 'district', op: 'IN', val: ['Gulu'] },
+  ]);
+  expect(
+    layoutDataMask(mark, dataMask.filterState?.value).extraFormData?.filters,
+  ).toEqual([]);
+});
+
+test('prevents formula interpretation and rejects incomplete filter tuples', () => {
+  const mark = plotMark(
+    { district: '=1+1' },
+    ['district', 'year'],
+    'Cases',
+    -3,
+    'Cases',
+  );
+  expect(plottedCsv([mark])).toContain('"\'=1+1"');
+  expect(plottedCsv([mark])).toContain('"-3"');
+  expect(layoutDataMask(mark, null).extraFormData?.filters).toEqual([]);
+});
+
+test('rejects a confirmed composition containing a total and its own component', () => {
+  const metrics = ['Total', 'Component'];
+  const result = transformProps(
+    new ChartProps({
+      formData: {
+        ...base,
+        metrics,
+        dhis2_confirm_components: componentSignature(metrics),
+      },
+      theme: supersetTheme,
+      datasource: {
+        metrics: [
+          { metric_name: 'Total', expression: 'SUM(item_total)' },
+          { metric_name: 'Component', expression: 'SUM(item_component)' },
+        ],
+        columns: [
+          {
+            column_name: 'item_total',
+            extra: {
+              dhis2_variable_id: 'item',
+              dhis2_disaggregation_mode: 'all',
+              dhis2_coc_uid: null,
+            },
+          },
+          {
+            column_name: 'item_component',
+            extra: {
+              dhis2_variable_id: 'item',
+              dhis2_disaggregation_mode: 'all',
+              dhis2_coc_uid: 'option',
+            },
+          },
+        ],
+      },
+      queriesData: [{ data: [{ Total: 100, Component: 20 }] }],
+    }),
+    'pie',
+  );
+  expect(result.panels[0].message).toMatch(/total and its own breakdown/);
+  expect(result.panels[0].option).toBeUndefined();
+});
+
+test('keeps categorical and numeric dataset dimensions and excludes internal fields and numeric data items', () => {
+  expect(isDimensionOption({ type: 'INTEGER' })).toBe(true);
+  expect(
+    isDimensionOption({
+      type: 'STRING',
+      extra: { dhis2_variable_id: 'attribute' },
+    }),
+  ).toBe(true);
+  expect(
+    isDimensionOption({
+      type: 'FLOAT',
+      extra: '{"dhis2_variable_id":"measure"}',
+    }),
+  ).toBe(false);
+  expect(isDimensionOption({ extra: { dhis2_is_internal: true } })).toBe(false);
 });

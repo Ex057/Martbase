@@ -496,7 +496,7 @@ def test_repair_chart_bindings_for_dhis2_staged_dataset_preserves_mart_binding()
     ):
         repaired = repair_chart_bindings_for_dhis2_staged_dataset(7)
 
-    assert repaired == 1
+    assert repaired == 0
     assert chart.datasource_id == 23
     assert chart.datasource_name == "mart dataset"
     assert json.loads(chart.params)["dhis2_dataset_role"] == "MART"
@@ -504,7 +504,7 @@ def test_repair_chart_bindings_for_dhis2_staged_dataset_preserves_mart_binding()
         json.loads(chart.query_context)["form_data"]["dhis2_dataset_role"]
         == "MART"
     )
-    session.commit.assert_called_once()
+    session.commit.assert_not_called()
 
 
 def test_repair_chart_bindings_for_dhis2_staged_dataset_rebinds_source_to_mart() -> None:

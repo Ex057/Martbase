@@ -16,6 +16,8 @@
  * specific language governing permissions and limitations
  * under the License.
  */
+import { fireEvent, render, screen } from '@testing-library/react';
+import MiniMapPanel from './MiniMapPanel';
 import transformProps from './transformProps';
 import buildQuery from './buildQuery';
 import { detectAvailablePresets, resolvePresetColumn } from './dhis2Presets';
@@ -474,11 +476,13 @@ describe('DHIS2 presets', () => {
   });
 
   test('resolves level-based preset for Sierra Leone style hierarchy names', () => {
-    const resolved = resolvePresetColumn(
-      'by_level_3',
-      SIERRA_LEONE_COLUMNS,
-      ['national', 'district', 'chiefdom', 'facility', 'period'],
-    );
+    const resolved = resolvePresetColumn('by_level_3', SIERRA_LEONE_COLUMNS, [
+      'national',
+      'district',
+      'chiefdom',
+      'facility',
+      'period',
+    ]);
     expect(resolved).toBe('chiefdom');
   });
 
@@ -500,4 +504,83 @@ describe('DHIS2 presets', () => {
     expect(result.chartId).toBe(91);
     expect(result.dashboardId).toBe(7);
   });
+});
+
+test('preserves the configured mini-map metric and distinguishes missing values from zero', () => {
+  const result = transformProps(
+    makeChartProps({
+      formData: {
+        metrics: [{ label: 'cases' }, { label: 'deaths' }],
+        mini_chart_type: 'mini_map',
+        mini_map_metric: 'deaths',
+      },
+      data: [
+        { district: 'Kampala', month: 'Jan', cases: 5, deaths: null },
+        { district: 'Kampala', month: 'Feb', cases: 7, deaths: 0 },
+      ],
+    }),
+  );
+  expect(result.miniMapMetric).toBe('deaths');
+  expect(
+    result.panels[0].series.find(series => series.metricLabel === 'deaths')
+      ?.rawValues,
+  ).toEqual([null, 0]);
+});
+
+test('uses the no-data color for missing map observations and retains zero', () => {
+  const geometry: GeoJSON.Polygon = {
+    type: 'Polygon',
+    coordinates: [
+      [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+        [0, 0],
+      ],
+    ],
+  };
+  const { container } = render(
+    <MiniMapPanel
+      panel={{
+        title: 'January',
+        xValues: [],
+        yValues: [],
+        series: [],
+        latestValues: {},
+        referenceValue: null,
+        geojson: {
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              geometry,
+              properties: {
+                label: 'Missing district',
+                value: 0,
+                hasData: false,
+              },
+            },
+            {
+              type: 'Feature',
+              geometry,
+              properties: {
+                label: 'Reported district',
+                value: 0,
+                hasData: true,
+              },
+            },
+          ],
+        },
+      }}
+      chartHeight={160}
+      formatter={String}
+      nullText="No observation"
+      legendNoDataColor="#123456"
+    />,
+  );
+  const [missing, observed] = container.querySelectorAll('path');
+  expect(missing).toHaveAttribute('fill', '#123456');
+  expect(observed).not.toHaveAttribute('fill', '#123456');
+  fireEvent.mouseEnter(missing);
+  expect(screen.getByText(/No observation/)).toBeInTheDocument();
 });

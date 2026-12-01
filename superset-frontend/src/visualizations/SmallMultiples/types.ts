@@ -91,6 +91,7 @@ export interface SmallMultiplesFormData extends QueryFormData {
 export interface PanelSeries {
   metricLabel: string;
   values: number[];
+  rawValues?: (number | null)[];
   color: string;
 }
 
@@ -139,6 +140,7 @@ export interface SmallMultiplesChartProps {
   responsiveColumns: boolean;
   minPanelWidth: number;
   metricLabels: string[];
+  miniMapMetric?: string;
   metricColors: string[];
   schemeColors: string[];
   linearColors: string[];

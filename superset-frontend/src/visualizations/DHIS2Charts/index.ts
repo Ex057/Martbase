@@ -16,7 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import { ChartMetadata, ChartPlugin, t } from '@superset-ui/core';
+import { Behavior, ChartMetadata, ChartPlugin, t } from '@superset-ui/core';
 import thumbnail from '../DHIS2Map/images/thumbnailUrl';
 import controlPanel from './controlPanel';
 import buildQuery from './buildQuery';
@@ -38,6 +38,7 @@ export default class DHIS2ChartPlugin extends ChartPlugin {
             ),
         category: isBar ? t('Comparison') : t('Part of a Whole'),
         thumbnail,
+        behaviors: [Behavior.InteractiveChart],
         tags: [t('DHIS2'), t('Categorical')],
       }),
       controlPanel: controlPanel(kind),

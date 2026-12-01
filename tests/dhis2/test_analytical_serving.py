@@ -174,6 +174,7 @@ def test_build_serving_manifest_uses_user_facing_dimensions_and_variables():
         "Period Year",
         "Period Half",
         "Period Quarter",
+        "Period Variant",
         "ANC 1st Visit",
         "Reporting Rate",
         "Manifest Build Version",
@@ -307,9 +308,10 @@ def test_materialize_serving_rows_pivots_local_rows_into_chart_ready_columns():
         "period_year",
         "period_half",
         "period_quarter",
+        "period_variant",
         "anc_1st_visit",
         "reporting_rate",
-        "_manifest_build_v7",
+        "_manifest_build_v8",
     ]
     assert rows == [
         {
@@ -321,9 +323,10 @@ def test_materialize_serving_rows_pivots_local_rows_into_chart_ready_columns():
             "period_year": "2024",
             "period_half": "2024S1",
             "period_quarter": "2024Q1",
+            "period_variant": "2024 Q1",
             "anc_1st_visit": 12.0,
             "reporting_rate": None,
-            "_manifest_build_v7": None,
+            "_manifest_build_v8": None,
         },
         {
             "dhis2_instance": "Non Routine DHIS2",
@@ -334,9 +337,10 @@ def test_materialize_serving_rows_pivots_local_rows_into_chart_ready_columns():
             "period_year": "2024",
             "period_half": "2024S1",
             "period_quarter": "2024Q1",
+            "period_variant": "2024 Q1",
             "reporting_rate": 95.3,
             "anc_1st_visit": None,
-            "_manifest_build_v7": None,
+            "_manifest_build_v8": None,
         },
     ]
 
@@ -515,8 +519,9 @@ def test_build_serving_manifest_applies_repository_enabled_dimensions():
             "period_year": "2024",
             "period_half": "2024S1",
             "period_quarter": "2024Q1",
+            "period_variant": "2024 Q1",
             "cases": 12.0,
-            "_manifest_build_v7": None,
+            "_manifest_build_v8": None,
         }
     ]
 
@@ -692,8 +697,9 @@ def test_build_serving_manifest_respects_dataset_specific_repository_dimension_s
             "period_year": "2024",
             "period_half": "2024S1",
             "period_quarter": "2024Q1",
+            "period_variant": "2024 Q1",
             "cases": 12.0,
-            "_manifest_build_v7": None,
+            "_manifest_build_v8": None,
         }
     ]
 
@@ -840,8 +846,9 @@ def test_build_serving_manifest_defaults_all_org_unit_groups_and_group_sets():
             "period_year": "2024",
             "period_half": "2024S1",
             "period_quarter": "2024Q1",
+            "period_variant": "2024 Q1",
             "cases": 12.0,
-            "_manifest_build_v7": None,
+            "_manifest_build_v8": None,
         }
     ]
 
@@ -944,6 +951,7 @@ def test_build_serving_manifest_materializes_only_selected_org_unit_levels():
         "Period Year",
         "Period Half",
         "Period Quarter",
+        "Period Variant",
         "Malaria Cases",
         "Manifest Build Version",
     ]
@@ -1064,6 +1072,7 @@ def test_build_serving_manifest_prunes_redundant_selected_descendants_for_level_
         "Period Year",
         "Period Half",
         "Period Quarter",
+        "Period Variant",
         "Malaria Cases",
         "Manifest Build Version",
     ]
@@ -1148,8 +1157,9 @@ def test_build_serving_manifest_honors_explicit_period_hierarchy_keys():
         "ou_level",
         "period_year",
         "period_month",
+        "period_variant",
         "malaria_cases",
-        "_manifest_build_v7",
+        "_manifest_build_v8",
     ]
 
 
@@ -1278,6 +1288,7 @@ def test_build_serving_manifest_keeps_all_explicit_selected_org_unit_levels():
         "Period Year",
         "Period Half",
         "Period Quarter",
+        "Period Variant",
         "Malaria Cases",
         "Manifest Build Version",
     ]
@@ -1882,7 +1893,7 @@ def test_materialize_serving_rows_with_category_dimensions_resolves_coc_and_aoc_
     assert rows[0]["age_group"] == "Under 5"
     assert rows[0]["project"] == "Project A"
     assert rows[0]["malaria_cases"] == 9.0
-    assert rows[0]["_manifest_build_v7"] is None
+    assert rows[0]["_manifest_build_v8"] is None
 
 
 def test_materialize_serving_rows_with_coc_dimension_keeps_rows_separate():
@@ -2249,3 +2260,61 @@ def test_dataset_columns_payload_multiple_types():
 
     assert json.loads(by_name["de_float"]["extra"])["dhis2_default_agg"] == "SUM"
     assert json.loads(by_name["ind_rate"]["extra"])["dhis2_default_agg"] == "NONE"
+
+def test_category_identity_keeps_same_named_source_dimensions_separate():
+    from superset.dhis2.analytical_serving import _build_category_dimension_context
+
+    def variable(instance_id, variable_id, category_id):
+        return SimpleNamespace(
+            instance_id=instance_id,
+            variable_id=variable_id,
+            get_dimension_availability=lambda: [
+                {"dimension_label": "Age Group", "category_id": category_id}
+            ],
+        )
+
+    variables = [
+        variable(1, "events", "age"),
+        variable(1, "visits", "age"),
+        variable(1, "admissions", "different_age"),
+        variable(2, "events", "age"),
+    ]
+    with patch("superset.dhis2.analytical_serving._build_category_combo_context", return_value={}):
+        context = _build_category_dimension_context(
+            SimpleNamespace(database_id=2), variables, set()
+        )
+
+    columns = context["columns"]
+    assert len({col["column_name"] for col in columns}) == 3
+    assert len({col["verbose_name"] for col in columns}) == 3
+    assert [col["extra"]["dhis2_category_variable_keys"] for col in columns] == [
+        ["1:events", "1:visits"],
+        ["1:admissions"],
+        ["2:events"],
+    ]
+
+
+def test_category_lookup_rejects_positional_match_for_different_structured_category():
+    from superset.dhis2.analytical_serving import _resolve_category_dimension_value
+
+    assert _resolve_category_dimension_value(
+        {"category_id": "age", "display_order": 1},
+        combo_display_name="Adult",
+        combo_context={"ordered_options": [{"category_id": "other", "display_name": "Adult"}]},
+    ) is None
+
+
+def test_serving_metric_hint_respects_explicit_non_additive_metadata():
+    import json
+
+    from superset.dhis2.analytical_serving import dataset_columns_payload
+
+    [column] = dataset_columns_payload(
+        [{
+            "column_name": "average",
+            "verbose_name": "Average",
+            "type": "FLOAT",
+            "extra": {"dhis2_aggregation_type": "AVERAGE"},
+        }]
+    )
+    assert json.loads(column["extra"])["dhis2_default_agg"] == "NONE"
