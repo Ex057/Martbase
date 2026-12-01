@@ -123,6 +123,7 @@ function getTotalValuePadding({
 }
 
 import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
+import { applyEnhancementsToECharts } from 'src/dhis2/chartEnhancements';
 
 export default function transformProps(
   rawChartProps: EchartsPieChartProps,
@@ -477,7 +478,7 @@ export default function transformProps(
     formData,
     width,
     height,
-    echartOptions,
+    echartOptions: applyEnhancementsToECharts(echartOptions as any, formData),
     setDataMask,
     labelMap,
     groupby,

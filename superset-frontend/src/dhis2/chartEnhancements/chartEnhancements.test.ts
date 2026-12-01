@@ -12,9 +12,12 @@
 
 import {
   ENHANCED_FORM_KEYS,
+  applyEnhancementsToECharts,
   densityFactor,
   formatNullable,
+  isDarkTheme,
   readChartTitle,
+  readDarkModePalette,
   readDensity,
   readEnabledExports,
   readEnabledInteractions,
@@ -174,5 +177,104 @@ describe('chartEnhancements — withEnhancedControls HOF', () => {
   it('isEnhancedFormKey recognises the reserved keys', () => {
     expect(isEnhancedFormKey(ENHANCED_FORM_KEYS.chartTitle)).toBe(true);
     expect(isEnhancedFormKey('random_key')).toBe(false);
+  });
+});
+
+describe('chartEnhancements — applyEnhancementsToECharts', () => {
+  const baseOption = {
+    title: {},
+    xAxis: { type: 'category', axisLabel: {} },
+    yAxis: { type: 'value', axisLabel: {} },
+    grid: { top: 16, bottom: 32, left: 24, right: 16 },
+    series: [{ type: 'bar', data: [1, 2, 3], label: {} }],
+    legend: { show: true },
+  };
+
+  it('merges title + subtitle from form data', () => {
+    const fd = {
+      [ENHANCED_FORM_KEYS.chartTitle]: 'Malaria',
+      [ENHANCED_FORM_KEYS.chartSubtitle]: 'Monthly',
+      [ENHANCED_FORM_KEYS.chartTitleAlign]: 'left',
+    };
+    const out = applyEnhancementsToECharts(baseOption, fd);
+    expect(out.title.text).toBe('Malaria');
+    expect(out.title.subtext).toBe('Monthly');
+    expect(out.title.textAlign).toBe('left');
+  });
+
+  it('flips yAxis to log when logAxis is set', () => {
+    const out = applyEnhancementsToECharts(baseOption, {
+      [ENHANCED_FORM_KEYS.logAxis]: true,
+    });
+    expect(out.yAxis.type).toBe('log');
+  });
+
+  it('scales grid padding with density', () => {
+    const out = applyEnhancementsToECharts(baseOption, {
+      [ENHANCED_FORM_KEYS.density]: 'compact',
+    });
+    expect(out.grid.top).toBeLessThan(16);
+    expect(out.grid.bottom).toBeLessThan(32);
+  });
+
+  it('attaches a markLine when reference lines are configured', () => {
+    const out = applyEnhancementsToECharts(baseOption, {
+      [ENHANCED_FORM_KEYS.referenceLines]: [
+        { id: 'r1', value: 42, label: 'Target', style: 'dashed', axis: 'y' },
+      ],
+    });
+    expect(out.series[0].markLine.data[0].yAxis).toBe(42);
+    expect(out.series[0].markLine.data[0].label.formatter).toBe('Target');
+  });
+
+  it('turns legend into scroll type when responsiveLegend is on', () => {
+    const out = applyEnhancementsToECharts(baseOption, {
+      [ENHANCED_FORM_KEYS.responsiveLegend]: true,
+    });
+    expect(out.legend.type).toBe('scroll');
+  });
+
+  it('applies percentage-only data labels formatter', () => {
+    const out = applyEnhancementsToECharts(baseOption, {
+      [ENHANCED_FORM_KEYS.dataLabels]: 'percentages',
+    });
+    expect(out.series[0].label.show).toBe(true);
+    expect(out.series[0].label.formatter).toContain('%');
+  });
+
+  it('is an identity when no enhancement keys are present', () => {
+    const out = applyEnhancementsToECharts(baseOption, {});
+    expect(out.title).toEqual({});
+    expect(out.yAxis.type).toBe('value');
+    expect(out.series[0].label).toEqual({});
+  });
+
+  it('handles an empty option gracefully', () => {
+    const out = applyEnhancementsToECharts({} as any, {});
+    expect(out).toEqual({});
+  });
+});
+
+describe('chartEnhancements — darkPalette', () => {
+  it('detects a dark theme from grayscale.base', () => {
+    expect(
+      isDarkTheme({ colors: { grayscale: { base: '#111111' } } }),
+    ).toBe(true);
+    expect(
+      isDarkTheme({ colors: { grayscale: { base: '#f5f5f5' } } }),
+    ).toBe(false);
+  });
+
+  it('readDarkModePalette returns the dark set when isDark is true', () => {
+    const pal = readDarkModePalette({ isDark: true });
+    expect(pal.isDark).toBe(true);
+    expect(pal.categorical).toHaveLength(12);
+    expect(pal.linear).toHaveLength(9);
+  });
+
+  it('returns the light palette by default', () => {
+    const pal = readDarkModePalette(undefined);
+    expect(pal.isDark).toBe(false);
+    expect(pal.categorical[0]).toBe('#1F77B4');
   });
 });

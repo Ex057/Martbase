@@ -17,3 +17,8 @@ export * from './withEnhancedControls';
 export * from './applyGlobally';
 export { default as ChartExportMenu } from './ChartExportMenu';
 export { default as ChartTitleBlock } from './ChartTitleBlock';
+export { default as ReferenceLinesEditor } from './ReferenceLinesEditor';
+export { default as PerMetricFormatterEditor } from './PerMetricFormatterEditor';
+export { default as PerMetricColorEditor } from './PerMetricColorEditor';
+export * from './applyToECharts';
+export * from './darkPalette';

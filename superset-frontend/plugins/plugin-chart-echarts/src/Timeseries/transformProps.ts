@@ -121,6 +121,7 @@ import {
 } from '../utils/formatters';
 import { getChartTitleOption } from '../utils/chartTitle';
 import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
+import { applyEnhancementsToECharts } from 'src/dhis2/chartEnhancements';
 
 export default function transformProps(
   rawChartProps: EchartsTimeseriesChartProps,
@@ -884,7 +885,7 @@ export default function transformProps(
     focusedSeries = seriesName;
   };
   return {
-    echartOptions,
+    echartOptions: applyEnhancementsToECharts(echartOptions as any, formData),
     emitCrossFilters,
     formData,
     groupby: groupBy,

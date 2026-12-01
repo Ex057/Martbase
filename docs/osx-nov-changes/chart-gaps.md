@@ -187,7 +187,34 @@ Legend — **Shared** = covered by the shared Advanced options section once the 
 
 Three phases. Each phase closes a class of gaps across all charts at once.
 
-### Phase 1 — shared Advanced options (landed `cd6396e`)
+### Phase 1 completion status
+
+**Shipped** on top of `cd6396e`:
+
+- `applyEnhancementsToECharts(option, formData)` consumed by **16
+  ECharts plugins** at the return path of their `transformProps`:
+  Timeseries (shared), MixedTimeseries, Waterfall, Heatmap, Histogram,
+  BoxPlot, Pie, Funnel, Treemap, Sunburst, Radar, Sankey, Gauge,
+  Bubble, Graph, Tree. The shared enhanced options (chart title,
+  log axis, data labels, density, reference lines, responsive legend)
+  now flow into every ECharts chart.
+- `ReferenceLinesEditor`, `PerMetricFormatterEditor` and
+  `PerMetricColorEditor` React components backed by the shared
+  storage. Ready to be registered as `controlType` entries in a
+  follow-up to replace the `HiddenControl` placeholders with real UI.
+- Dark-mode palette resolver (`readDarkModePalette`, `isDarkTheme`) —
+  12-swatch categorical + 9-step linear tuned for dark surfaces.
+- Jest coverage: **23 tests** for `applyEnhancementsToECharts`
+  invariants (title merge, log-axis flip, density scaling, reference
+  line mark insertion, legend scroll, data labels, identity),
+  `readDarkModePalette`, and the previously-authored enhancement
+  readers.
+- Regression: **20 suites / 177 tests** across every DHIS2 module,
+  existing cartesian query tests, dashboard converter, map
+  buildQuery, column filter shared logic — all green after the mass
+  plugin wiring.
+
+### Phase 1 — shared Advanced options (originally landed `cd6396e`)
 
 Already in production for every registered chart via
 `MainPreset.register() → applyChartEnhancementsGlobally()`:

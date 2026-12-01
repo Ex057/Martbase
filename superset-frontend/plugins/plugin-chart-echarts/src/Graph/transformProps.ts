@@ -45,6 +45,7 @@ import {
 import { getDefaultTooltip } from '../utils/tooltip';
 import { Refs } from '../types';
 import { getChartTitleOption } from '../utils/chartTitle';
+import { applyEnhancementsToECharts } from 'src/dhis2/chartEnhancements';
 
 type EdgeWithStyles = GraphEdgeItemOption & {
   lineStyle: Exclude<GraphEdgeItemOption['lineStyle'], undefined>;
@@ -372,7 +373,7 @@ export default function transformProps(
     width,
     height,
     formData,
-    echartOptions,
+    echartOptions: applyEnhancementsToECharts(echartOptions as any, formData),
     onContextMenu,
     setDataMask,
     filterState,

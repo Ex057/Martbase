@@ -107,6 +107,7 @@ export function formatTooltip({
 }
 
 import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
+import { applyEnhancementsToECharts } from 'src/dhis2/chartEnhancements';
 
 export default function transformProps(
   rawChartProps: EchartsTreemapChartProps,
@@ -316,7 +317,7 @@ export default function transformProps(
     formData,
     width,
     height,
-    echartOptions,
+    echartOptions: applyEnhancementsToECharts(echartOptions as any, formData),
     setDataMask,
     emitCrossFilters,
     labelMap: Object.fromEntries(columnsLabelMap),

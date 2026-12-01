@@ -128,6 +128,7 @@ const getFormatter = (
 };
 
 import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
+import { applyEnhancementsToECharts } from 'src/dhis2/chartEnhancements';
 
 export default function transformProps(
   rawChartProps: EchartsMixedTimeseriesProps,
@@ -937,7 +938,7 @@ export default function transformProps(
     formData,
     width,
     height,
-    echartOptions,
+    echartOptions: applyEnhancementsToECharts(echartOptions as any, formData),
     setDataMask,
     emitCrossFilters,
     labelMap: displayLabelMap,
