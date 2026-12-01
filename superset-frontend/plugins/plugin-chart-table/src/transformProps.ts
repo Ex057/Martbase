@@ -17,6 +17,7 @@
  * under the License.
  */
 import memoizeOne from 'memoize-one';
+import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
 import {
   ComparisonType,
   CurrencyFormatter,
@@ -493,8 +494,9 @@ const getPageSize = (
 const defaultServerPaginationData = {};
 const defaultColorFormatters = [] as ColorFormatters;
 const transformProps = (
-  chartProps: TableChartProps,
+  rawChartProps: TableChartProps,
 ): TableChartTransformedProps => {
+  const chartProps = preprocessForVariableAxis(rawChartProps as any, 'row') as TableChartProps;
   const {
     height,
     width,

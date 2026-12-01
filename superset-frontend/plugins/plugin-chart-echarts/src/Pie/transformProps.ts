@@ -122,9 +122,12 @@ function getTotalValuePadding({
   return padding;
 }
 
+import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
+
 export default function transformProps(
-  chartProps: EchartsPieChartProps,
+  rawChartProps: EchartsPieChartProps,
 ): PieChartTransformedProps {
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'slice');
   const {
     formData,
     height,

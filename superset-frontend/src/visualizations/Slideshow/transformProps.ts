@@ -78,9 +78,12 @@ function resolveMetricValue(row: Record<string, any>, metric: any, index: number
   return undefined;
 }
 
+import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
+
 export default function transformProps(
-  chartProps: ChartProps,
+  rawChartProps: ChartProps,
 ): SlideshowChartProps {
+  const chartProps = preprocessForVariableAxis(rawChartProps as any, 'row') as ChartProps;
   const { width, height, queriesData, formData } = chartProps;
   const fd = formData as SlideshowFormData;
 

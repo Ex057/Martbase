@@ -37,9 +37,12 @@ const STAGE_COLORS = [
   '#D32F2F',
 ];
 
+import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
+
 export default function transformProps(
-  chartProps: any,
+  rawChartProps: any,
 ): CohortCascadeChartProps {
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'stage');
   const { width, height, queriesData } = chartProps;
   const formData = chartProps.rawFormData ?? chartProps.formData;
   const fd = formData as CohortCascadeFormData;

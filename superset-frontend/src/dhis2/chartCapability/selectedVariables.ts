@@ -104,3 +104,163 @@ export function applySelectedVariablesBridge<T extends object>(
   const expanded = expandRowsByVariable(rows, metricLabels, seriesKeys);
   return options.writeData(chartProps, expanded);
 }
+
+/**
+ * Role hint for the Selected variables slot. Different chart families
+ * route the virtual axis to different form-data keys:
+ *
+ *  * ``category_x``  — Cartesian / Heatmap / Histogram / BoxPlot
+ *                      → set x_axis + groupby to __variable
+ *  * ``category_y``  — rotated layouts
+ *  * ``slice``       — Pie / Funnel / Sunburst / Treemap
+ *                      → append __variable to groupby
+ *  * ``spoke``       — Radar
+ *                      → append __variable to groupby
+ *  * ``stage``       — Cohort Cascade
+ *                      → append __variable to groupby
+ *  * ``row``         — Table / Pivot / Time Table / Handlebars
+ *                      → append __variable to groupby / groupby_rows
+ */
+export type VariableAxisRole =
+  | 'category_x'
+  | 'category_y'
+  | 'slice'
+  | 'spoke'
+  | 'stage'
+  | 'row';
+
+/**
+ * The reserved column names emitted by ``preprocessForVariableAxis``.
+ * Downstream code can detect that a chart is in Selected-variables mode
+ * by checking for the presence of these columns in the chart data.
+ */
+export const VARIABLE_AXIS_COLUMN = '__dhis2_variable';
+export const VARIABLE_AXIS_VALUE = '__dhis2_value';
+
+type FormDataPatch = {
+  x_axis?: string;
+  groupby?: unknown[];
+  groupbyRows?: unknown[];
+  groupbyColumns?: unknown[];
+  metrics?: unknown[];
+  metric?: unknown;
+};
+
+/**
+ * Preprocess a Superset ``ChartProps`` so any plugin's existing
+ * ``transformProps`` code renders metric names as the chosen virtual
+ * axis. The chart continues to receive the standard x_axis / groupby /
+ * metric fields; the only novelty is that one of those fields now
+ * points at the reserved ``__dhis2_variable`` column.
+ *
+ * Opt-in: nothing happens unless ``formData.dhis2_use_variable_axis`` is
+ * truthy and at least two metrics are selected. Charts with a single
+ * metric stay unchanged.
+ *
+ * Returns a shallow clone of ``chartProps`` — the original is never
+ * mutated, keeping memoisation in downstream React code intact.
+ */
+export function preprocessForVariableAxis<T extends { formData: any; queriesData: any[] }>(
+  chartProps: T,
+  role: VariableAxisRole,
+): T {
+  const formData = chartProps.formData;
+  if (!usesVariableAxis(formData)) return chartProps;
+
+  const metrics = extractMetrics(formData);
+  if (metrics.length < 2) return chartProps;
+
+  const metricLabels = metrics.map(labelForMetric).filter(Boolean);
+  const rawRows: QueryRow[] =
+    chartProps.queriesData?.[0]?.data && Array.isArray(chartProps.queriesData[0].data)
+      ? (chartProps.queriesData[0].data as QueryRow[])
+      : [];
+
+  // Series keys = every column present on an input row that is not
+  // itself a measure column. Preserved so existing group-by dimensions
+  // continue to drive colour / tooltips / cross-filter identity.
+  const metricColumnSet = new Set(metricLabels);
+  const seriesKeys = rawRows[0]
+    ? Object.keys(rawRows[0]).filter(k => !metricColumnSet.has(k))
+    : [];
+
+  const expanded = rawRows.flatMap(row => {
+    const base: QueryRow = {};
+    for (const key of seriesKeys) base[key] = row[key];
+    return metricLabels.map(label => ({
+      ...base,
+      [VARIABLE_AXIS_COLUMN]: label,
+      [VARIABLE_AXIS_VALUE]: row[label] ?? null,
+    }));
+  });
+
+  const syntheticMetric = {
+    expressionType: 'SQL' as const,
+    sqlExpression: VARIABLE_AXIS_VALUE,
+    label: VARIABLE_AXIS_VALUE,
+    column: { column_name: VARIABLE_AXIS_VALUE },
+    aggregate: 'SUM',
+  };
+
+  const patch: FormDataPatch = {};
+  const groupbyWithVariable = [
+    ...ensureArray((formData as Record<string, unknown>).groupby),
+    VARIABLE_AXIS_COLUMN,
+  ];
+
+  if (role === 'category_x') {
+    patch.x_axis = VARIABLE_AXIS_COLUMN;
+    patch.groupby = groupbyWithVariable;
+  } else if (role === 'category_y') {
+    patch.groupby = groupbyWithVariable;
+  } else if (role === 'row') {
+    patch.groupby = groupbyWithVariable;
+    patch.groupbyRows = [
+      ...ensureArray(
+        (formData as Record<string, unknown>).groupbyRows ??
+          (formData as Record<string, unknown>).groupby_rows,
+      ),
+      VARIABLE_AXIS_COLUMN,
+    ];
+  } else {
+    // slice / spoke / stage all add __variable to the generic groupby.
+    patch.groupby = groupbyWithVariable;
+  }
+  patch.metrics = [syntheticMetric];
+  patch.metric = syntheticMetric;
+
+  return {
+    ...chartProps,
+    formData: { ...formData, ...patch },
+    queriesData: [
+      { ...chartProps.queriesData[0], data: expanded },
+      ...chartProps.queriesData.slice(1),
+    ],
+  };
+}
+
+function extractMetrics(formData: unknown): unknown[] {
+  if (!formData || typeof formData !== 'object') return [];
+  const fd = formData as Record<string, unknown>;
+  if (Array.isArray(fd.metrics) && fd.metrics.length) return fd.metrics;
+  if (fd.metric != null) return [fd.metric];
+  return [];
+}
+
+function labelForMetric(metric: unknown): string {
+  if (!metric) return '';
+  if (typeof metric === 'string') return metric;
+  const m = metric as Record<string, unknown>;
+  return (
+    (m.label as string) ||
+    (m.optionName as string) ||
+    (m.sqlExpression as string) ||
+    (m.metric_name as string) ||
+    ''
+  );
+}
+
+function ensureArray(value: unknown): unknown[] {
+  if (value == null) return [];
+  return Array.isArray(value) ? value : [value];
+}

@@ -157,9 +157,12 @@ export function formatTooltip({
   return tooltipHtml(rows, title);
 }
 
+import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
+
 export default function transformProps(
-  chartProps: EchartsSunburstChartProps,
+  rawChartProps: EchartsSunburstChartProps,
 ): SunburstTransformedProps {
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'slice');
   const {
     formData,
     height,

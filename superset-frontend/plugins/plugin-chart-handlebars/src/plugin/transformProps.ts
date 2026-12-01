@@ -17,8 +17,10 @@
  * under the License.
  */
 import { ChartProps, TimeseriesDataRecord } from '@superset-ui/core';
+import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
 
-export default function transformProps(chartProps: ChartProps) {
+export default function transformProps(rawChartProps: ChartProps) {
+  const chartProps = preprocessForVariableAxis(rawChartProps as any, 'row') as ChartProps;
   const { width, height, formData, queriesData } = chartProps;
   const data = queriesData[0].data as TimeseriesDataRecord[];
 

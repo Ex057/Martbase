@@ -120,10 +120,15 @@ import {
   getYAxisFormatter,
 } from '../utils/formatters';
 import { getChartTitleOption } from '../utils/chartTitle';
+import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
 
 export default function transformProps(
-  chartProps: EchartsTimeseriesChartProps,
+  rawChartProps: EchartsTimeseriesChartProps,
 ): TimeseriesChartTransformedProps {
+  // Selected variables bridge — when the author opts in, rewrite the
+  // query result into one point per metric so the existing cartesian
+  // renderer treats the metric names as its X-axis categories.
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'category_x');
   const {
     width,
     height,

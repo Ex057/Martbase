@@ -127,9 +127,12 @@ const getFormatter = (
   );
 };
 
+import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
+
 export default function transformProps(
-  chartProps: EchartsMixedTimeseriesProps,
+  rawChartProps: EchartsMixedTimeseriesProps,
 ): EchartsMixedTimeseriesChartTransformedProps {
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'category_x');
   const {
     width,
     height,

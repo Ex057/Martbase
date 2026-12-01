@@ -28,6 +28,7 @@ import {
   normalizePeriod,
   describePeriod,
   pivotToVariableAxis,
+  preprocessForVariableAxis,
   registerTelemetrySink,
   resolveFactGrain,
   isMixedGrain,
@@ -47,6 +48,8 @@ import {
   describeTruncation,
   mergeSelectedWithDiscovered,
   usesVariableAxis,
+  VARIABLE_AXIS_COLUMN,
+  VARIABLE_AXIS_VALUE,
 } from './index';
 import type { EffectiveLayout } from './types';
 
@@ -326,6 +329,85 @@ describe('chartCapability — Selected variables bridge', () => {
   it('usesVariableAxis reads the opt-in flag', () => {
     expect(usesVariableAxis({})).toBe(false);
     expect(usesVariableAxis({ dhis2_use_variable_axis: true })).toBe(true);
+  });
+});
+
+describe('chartCapability — preprocessForVariableAxis', () => {
+  const chartPropsFactory = (role: 'category_x' | 'row' | 'slice' | 'stage') => ({
+    formData: {
+      dhis2_use_variable_axis: true,
+      metrics: [{ label: 'tests_performed' }, { label: 'tests_positive' }],
+      groupby: ['district'],
+      x_axis: 'period',
+    },
+    queriesData: [
+      {
+        data: [
+          { district: 'Kampala', tests_performed: 120, tests_positive: 40 },
+          { district: 'Jinja', tests_performed: 80, tests_positive: 20 },
+        ],
+      },
+    ],
+    role,
+  });
+
+  it('rewrites x_axis + groupby for category_x', () => {
+    const { formData, queriesData } = preprocessForVariableAxis(
+      chartPropsFactory('category_x') as any,
+      'category_x',
+    );
+    expect(formData.x_axis).toBe(VARIABLE_AXIS_COLUMN);
+    expect(formData.groupby).toContain(VARIABLE_AXIS_COLUMN);
+    expect(queriesData[0].data).toHaveLength(4);
+    expect(queriesData[0].data[0]).toMatchObject({
+      district: 'Kampala',
+      [VARIABLE_AXIS_COLUMN]: 'tests_performed',
+      [VARIABLE_AXIS_VALUE]: 120,
+    });
+  });
+
+  it('appends __variable to groupbyRows for row role', () => {
+    const { formData } = preprocessForVariableAxis(
+      chartPropsFactory('row') as any,
+      'row',
+    );
+    expect(formData.groupbyRows).toContain(VARIABLE_AXIS_COLUMN);
+    expect(formData.groupby).toContain(VARIABLE_AXIS_COLUMN);
+  });
+
+  it('is a no-op when the flag is off', () => {
+    const props = {
+      ...chartPropsFactory('category_x'),
+      formData: {
+        ...chartPropsFactory('category_x').formData,
+        dhis2_use_variable_axis: false,
+      },
+    };
+    const result = preprocessForVariableAxis(props as any, 'category_x');
+    expect(result).toBe(props);
+  });
+
+  it('is a no-op when only one metric is selected', () => {
+    const props = {
+      formData: {
+        dhis2_use_variable_axis: true,
+        metrics: [{ label: 'alone' }],
+        groupby: ['district'],
+      },
+      queriesData: [{ data: [{ district: 'Kampala', alone: 10 }] }],
+    };
+    const result = preprocessForVariableAxis(props as any, 'category_x');
+    expect(result).toBe(props);
+  });
+
+  it('replaces metrics with a single synthetic __dhis2_value metric', () => {
+    const { formData } = preprocessForVariableAxis(
+      chartPropsFactory('category_x') as any,
+      'category_x',
+    );
+    expect(formData.metrics).toHaveLength(1);
+    expect(formData.metrics[0].label).toBe(VARIABLE_AXIS_VALUE);
+    expect(formData.metric.label).toBe(VARIABLE_AXIS_VALUE);
   });
 });
 

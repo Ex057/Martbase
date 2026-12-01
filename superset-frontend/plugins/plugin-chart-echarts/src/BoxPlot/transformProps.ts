@@ -45,9 +45,12 @@ import { getDefaultTooltip } from '../utils/tooltip';
 import { Refs } from '../types';
 import { getChartTitleOption } from '../utils/chartTitle';
 
+import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
+
 export default function transformProps(
-  chartProps: EchartsBoxPlotChartProps,
+  rawChartProps: EchartsBoxPlotChartProps,
 ): BoxPlotChartTransformedProps {
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'category_x');
   const {
     width,
     height,

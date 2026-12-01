@@ -37,7 +37,28 @@
   tab (G27).
 - Dashboard chart picker `Added` indicator reflects reachable placements.
 
-## New in the latest flexibility window
+## New in the latest Selected-variables broad-adoption window
+
+- **Selected-variables bridge wired into 18 chart families.** Any of these
+  plugins can now render the metric names as its axis/slices/rows:
+  - Cartesian: `echarts_timeseries_bar`, `echarts_timeseries_line`,
+    `echarts_timeseries_smooth`, `echarts_timeseries_step`,
+    `echarts_timeseries_scatter`, `echarts_area`, `echarts_timeseries`,
+    `mixed_timeseries`, `waterfall`.
+  - Distribution: `heatmap_v2`, `histogram_v2`, `box_plot`.
+  - Composition: `pie`, `funnel`, `treemap_v2`, `sunburst_v2`.
+  - Tables / KPI: `table`, `pivot_table_v2`, `handlebars`, `summary`,
+    `marquee_kpi`, `slideshow`, `cohort_cascade`.
+- **Opt-in:** authors set `dhis2_use_variable_axis` (new shared
+  `selectedVariablesControl` can be dropped into any control panel).
+- **Reserved columns:** `__dhis2_variable` / `__dhis2_value`; each
+  plugin's existing transform continues to work because the bridge
+  rewrites `x_axis` / `groupby` / `groupbyRows` / `metric(s)` to point
+  at those columns, preserving every other series key.
+- **Sankey unchanged** (source/target roles are required); **Radar**
+  already treats metrics as spokes natively.
+
+## Earlier flexibility window
 
 - **Every chart is now flexible by contract.** The capability registry
   auto-adds `metric_selector`, `metric_panels` and unbounded `filter`

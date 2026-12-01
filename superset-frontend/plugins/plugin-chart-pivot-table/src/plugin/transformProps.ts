@@ -37,6 +37,7 @@ import { DateFormatter } from '../types';
 import {
   TRUNCATION_KEY,
   describeTruncation,
+  preprocessForVariableAxis,
   type TruncationInfo,
 } from 'src/dhis2/chartCapability';
 
@@ -58,7 +59,10 @@ function isNumeric(key: string, data: DataRecord[] = []) {
   );
 }
 
-export default function transformProps(chartProps: ChartProps<QueryFormData>) {
+export default function transformProps(
+  rawChartProps: ChartProps<QueryFormData>,
+) {
+  const chartProps = preprocessForVariableAxis(rawChartProps as any, 'row');
   /**
    * This function is called after a successful response has been
    * received from the chart data endpoint, and is used to transform

@@ -36,9 +36,12 @@ import { getDefaultTooltip } from '../utils/tooltip';
 import { getPercentFormatter } from '../utils/formatters';
 import { getChartTitleOption } from '../utils/chartTitle';
 
+import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
+
 export default function transformProps(
-  chartProps: HistogramChartProps,
+  rawChartProps: HistogramChartProps,
 ): HistogramTransformedProps {
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'category_x');
   const refs: Refs = {};
   let focusedSeries: number | undefined;
   const {
