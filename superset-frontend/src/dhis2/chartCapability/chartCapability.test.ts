@@ -11,20 +11,27 @@
  */
 
 import {
+  activeMetric,
+  activeMetricIndex,
+  activeMetricLabel,
+  allMetricLabels,
   attachLayout,
   readLayout,
   bucketCardinality,
   detectComponentOverlap,
   emitTelemetry,
+  expandRowsByVariable,
   getCapability,
   getRole,
   isDimensionOption,
   isMeasureOption,
   normalizePeriod,
   describePeriod,
+  pivotToVariableAxis,
   registerTelemetrySink,
   resolveFactGrain,
   isMixedGrain,
+  setActiveMetric,
   summarize,
   summaryToPlainText,
   switchChart,
@@ -39,6 +46,7 @@ import {
   deriveFromResult,
   describeTruncation,
   mergeSelectedWithDiscovered,
+  usesVariableAxis,
 } from './index';
 import type { EffectiveLayout } from './types';
 
@@ -250,11 +258,74 @@ describe('chartCapability — switchChart', () => {
     expect(slices?.included).toContain('Selected variables');
   });
 
-  it('flags excess metrics as pending for single-metric targets', () => {
+  it('funnels overflow metrics into metric_selector on single-metric targets', () => {
     const result = switchChart(sampleLayout, 'big_number_total');
-    expect(result.pending.map(p => p.field)).toContain(
-      'Malaria tests positive',
+    const selector = result.layout.roles.find(
+      r => r.role === 'metric_selector',
     );
+    expect(selector?.included).toContain('Malaria tests positive');
+    // metrics list preserved end-to-end — nothing lost.
+    expect(result.layout.metrics).toEqual([
+      'Malaria tests performed',
+      'Malaria tests positive',
+    ]);
+    expect(result.pending).toHaveLength(0);
+  });
+});
+
+describe('chartCapability — active metric', () => {
+  it('reads the active metric from form data', () => {
+    const fd = setActiveMetric(
+      { metrics: [{ label: 'a' }, { label: 'b' }, { label: 'c' }] },
+      2,
+    );
+    expect(activeMetricIndex(fd)).toBe(2);
+    expect(activeMetricLabel(fd)).toBe('c');
+    expect(activeMetric(fd)).toEqual({ label: 'c' });
+  });
+
+  it('clamps an out-of-range active index', () => {
+    const fd = { metrics: [{ label: 'a' }], dhis2_active_metric: 5 };
+    expect(activeMetricIndex(fd)).toBe(0);
+    expect(activeMetricLabel(fd)).toBe('a');
+  });
+
+  it('falls back to the single metric form-data shape', () => {
+    const fd = { metric: 'singleton' };
+    expect(allMetricLabels(fd)).toEqual(['singleton']);
+    expect(activeMetricLabel(fd)).toBe('singleton');
+  });
+});
+
+describe('chartCapability — Selected variables bridge', () => {
+  it('pivots a wide row into one point per metric', () => {
+    const points = pivotToVariableAxis(
+      { metric_a: 120, metric_b: 40 },
+      ['metric_a', 'metric_b'],
+    );
+    expect(points).toEqual([
+      { variable: 'metric_a', value: 120 },
+      { variable: 'metric_b', value: 40 },
+    ]);
+  });
+
+  it('expands rows across variables while preserving series keys', () => {
+    const rows = expandRowsByVariable(
+      [
+        { period: '202601', m1: 10, m2: 20 },
+        { period: '202602', m1: 11, m2: 22 },
+      ],
+      ['m1', 'm2'],
+      ['period'],
+    );
+    expect(rows).toHaveLength(4);
+    expect(rows[0]).toEqual({ period: '202601', variable: 'm1', value: 10 });
+    expect(rows[3]).toEqual({ period: '202602', variable: 'm2', value: 22 });
+  });
+
+  it('usesVariableAxis reads the opt-in flag', () => {
+    expect(usesVariableAxis({})).toBe(false);
+    expect(usesVariableAxis({ dhis2_use_variable_axis: true })).toBe(true);
   });
 });
 

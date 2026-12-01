@@ -312,8 +312,24 @@ const config: ControlPanelConfig = {
             name: 'metric',
             config: {
               ...sharedControls.metric,
-              label: t('Metric to Display'),
-              description: t('The metric to visualize on the map'),
+              label: t('Active metric'),
+              description: t(
+                'The metric shaded on the map. Legacy single-metric control; new charts should use Metrics below.',
+              ),
+            },
+          },
+        ],
+        [
+          {
+            name: 'metrics',
+            config: {
+              ...sharedControls.metrics,
+              label: t('Metrics (selector)'),
+              description: t(
+                'Full set of metrics the author offers. When more than one is provided a selector appears above the map so the viewer can switch active metric without re-saving.',
+              ),
+              multi: true,
+              default: [],
             },
           },
         ],

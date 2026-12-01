@@ -108,16 +108,25 @@ export function switchChart(
   }
 
   // Validate measure counts against the next role's measure cardinality.
+  // Overflow is placed into the metric_selector role (flexibility contract),
+  // so the chart keeps the full selection and surfaces a UI selector for
+  // the active one — nothing is silently dropped on switch.
+  const selectorSlot = newRoles.find(role => role.role === 'metric_selector');
   for (const role of nextCap.roles) {
     if (!role.fieldKinds.includes('metric')) continue;
     if (role.cardinality.kind === 'single' && priorLayout.metrics.length > 1) {
-      pending.push(
-        ...priorLayout.metrics.slice(1).map(m => ({
-          field: m,
-          priorRole: 'size' as RoleKind,
-          reason: `${role.label} accepts one metric.`,
-        })),
-      );
+      const overflow = priorLayout.metrics.slice(1);
+      if (selectorSlot) {
+        selectorSlot.included.push(...overflow);
+      } else {
+        pending.push(
+          ...overflow.map(m => ({
+            field: m,
+            priorRole: 'size' as RoleKind,
+            reason: `${role.label} accepts one metric.`,
+          })),
+        );
+      }
     }
   }
 
@@ -126,10 +135,9 @@ export function switchChart(
       ...priorLayout,
       vizType: nextVizType,
       roles: newRoles,
-      metrics:
-        getRole(nextVizType, 'size')?.cardinality.kind === 'single'
-          ? priorLayout.metrics.slice(0, 1)
-          : priorLayout.metrics,
+      // Preserve every metric the author picked so the selector has the
+      // full set available on the next chart type.
+      metrics: priorLayout.metrics,
     },
     pending,
   };

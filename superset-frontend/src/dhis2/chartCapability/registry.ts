@@ -13,25 +13,61 @@
 import type { ChartCapability, RoleContract } from './types';
 
 /**
- * Chart capability registry (G05 / G17 / G25).
+ * Chart capability registry — flexibility-first contract.
  *
- * A single source of truth for per-viz role contracts, cardinality limits,
- * and intentional restrictions. Populated at module load time and read by:
+ * Every registered chart declares these two shared roles on top of its
+ * chart-specific ones:
  *
- *  - the chart gallery (to explain intentional limits)
- *  - the role-aware chart-switching adapter (`switchChart`)
- *  - the DHIS2 Explore capability check
- *  - cross-filter and export formatters
+ *   * ``metric_selector``: overflow metrics live here so that intentionally
+ *     single-metric charts (Big Number, Gauge, Map…) still accept a full
+ *     selection and surface a UI selector for the active one.
+ *   * ``metric_panels``:   when the chart supports a panel grid, surplus
+ *     metrics become repeated panels.
  *
- * Adding a chart: call `registerCapability()`. Removing is intentionally
- * unsupported; charts that are deprecated remain registered with an
- * `intentionalLimits` note.
+ * This matches the directive's "Every selection has a traceable outcome"
+ * target behavior: no selected field is ever silently dropped.
  */
 
 const registry = new Map<string, ChartCapability>();
 
+const UNBOUNDED_METRIC_SELECTOR: RoleContract = {
+  role: 'metric_selector',
+  label: 'Metric selector',
+  fieldKinds: ['metric'],
+  cardinality: { kind: 'unbounded' },
+  description:
+    'When several metrics are selected on a single-metric chart, one is active and the rest appear here.',
+};
+
+const UNBOUNDED_METRIC_PANELS: RoleContract = {
+  role: 'metric_panels',
+  label: 'Metric panels',
+  fieldKinds: ['metric'],
+  cardinality: { kind: 'unbounded' },
+  description:
+    'Overflow metrics render as repeated panels when the chart supports a panel grid.',
+};
+
+const UNBOUNDED_FILTER: RoleContract = {
+  role: 'filter',
+  label: 'Filters',
+  fieldKinds: ['dimension', 'temporal'],
+  cardinality: { kind: 'unbounded' },
+};
+
+function withFlexibility(capability: ChartCapability): ChartCapability {
+  const hasSelector = capability.roles.some(r => r.role === 'metric_selector');
+  const hasPanels = capability.roles.some(r => r.role === 'metric_panels');
+  const hasFilter = capability.roles.some(r => r.role === 'filter');
+  const extras: RoleContract[] = [];
+  if (!hasSelector) extras.push(UNBOUNDED_METRIC_SELECTOR);
+  if (!hasPanels) extras.push(UNBOUNDED_METRIC_PANELS);
+  if (!hasFilter) extras.push(UNBOUNDED_FILTER);
+  return { ...capability, roles: [...capability.roles, ...extras] };
+}
+
 export function registerCapability(capability: ChartCapability): void {
-  registry.set(capability.vizType, capability);
+  registry.set(capability.vizType, withFlexibility(capability));
 }
 
 export function getCapability(vizType: string): ChartCapability | undefined {
@@ -77,12 +113,6 @@ registerCapability({
       fieldKinds: ['dimension'],
       cardinality: { kind: 'range', min: 0, max: 2 },
     },
-    {
-      role: 'filter',
-      label: 'Filters',
-      fieldKinds: ['dimension', 'temporal'],
-      cardinality: { kind: 'unbounded' },
-    },
   ],
 });
 
@@ -103,20 +133,19 @@ registerCapability({
       fieldKinds: ['dimension'],
       cardinality: { kind: 'range', min: 0, max: 2 },
     },
-    {
-      role: 'filter',
-      label: 'Filters',
-      fieldKinds: ['dimension', 'temporal'],
-      cardinality: { kind: 'unbounded' },
-    },
   ],
   intentionalLimits: ['One denominator per pie.'],
 });
 
-// Specialized intentional-cardinality charts (G17).
-const singleMetric: RoleContract = {
+/**
+ * Specialized charts are now flexible:
+ *  * ``size`` still has a "single active" cardinality.
+ *  * ``metric_selector``/``metric_panels`` catch the overflow so authors
+ *    never lose the other metrics they picked.
+ */
+const singleActiveMetric: RoleContract = {
   role: 'size',
-  label: 'Metric',
+  label: 'Active metric',
   fieldKinds: ['metric'],
   cardinality: { kind: 'single' },
 };
@@ -124,15 +153,17 @@ const singleMetric: RoleContract = {
 registerCapability({
   vizType: 'big_number_total',
   displayName: 'Big Number',
-  roles: [singleMetric],
-  intentionalLimits: ['One value per card. Use Summary for multiple KPIs.'],
+  roles: [singleActiveMetric],
+  intentionalLimits: [
+    'One active value per card. Additional metrics appear in the selector; convert to Summary to show all at once.',
+  ],
 });
 
 registerCapability({
   vizType: 'big_number',
   displayName: 'Big Number with Trendline',
   roles: [
-    singleMetric,
+    singleActiveMetric,
     {
       role: 'category_x',
       label: 'Time grain',
@@ -141,7 +172,7 @@ registerCapability({
     },
   ],
   intentionalLimits: [
-    'One metric plus a time grain for trend. Non-time dimensions must be filters.',
+    'One active metric plus a time grain. Overflow metrics appear in the selector.',
   ],
 });
 
@@ -163,7 +194,7 @@ registerCapability({
     },
   ],
   intentionalLimits: [
-    'Two named metric roles — actual and target with the same unit and scope.',
+    'Actual and Target must share the same unit and scope.',
   ],
 });
 
@@ -175,7 +206,7 @@ registerCapability({
       role: 'size',
       label: 'Metrics',
       fieldKinds: ['metric'],
-      cardinality: { kind: 'range', min: 1, max: 12 },
+      cardinality: { kind: 'range', min: 1, max: 24 },
     },
   ],
   intentionalLimits: ['Values drawn from a single result row.'],
@@ -189,7 +220,7 @@ registerCapability({
       role: 'size',
       label: 'Metrics',
       fieldKinds: ['metric'],
-      cardinality: { kind: 'range', min: 1, max: 24 },
+      cardinality: { kind: 'range', min: 1, max: 48 },
     },
     {
       role: 'category_x',
@@ -242,7 +273,7 @@ registerCapability({
       role: 'stage',
       label: 'Stage metrics',
       fieldKinds: ['metric'],
-      cardinality: { kind: 'range', min: 2, max: 12 },
+      cardinality: { kind: 'range', min: 2, max: 48 },
     },
     {
       role: 'panel',
@@ -310,15 +341,10 @@ registerCapability({
       fieldKinds: ['geometry'],
       cardinality: { kind: 'single' },
     },
-    {
-      role: 'size',
-      label: 'Thematic metric',
-      fieldKinds: ['metric'],
-      cardinality: { kind: 'range', min: 0, max: 1 },
-    },
+    singleActiveMetric,
   ],
   intentionalLimits: [
-    'One active measure per layer. Add more via metric switcher or separate layers.',
+    'One active measure per layer. Additional metrics appear in the Map metric selector.',
   ],
 });
 
@@ -332,12 +358,260 @@ registerCapability({
       fieldKinds: ['geometry'],
       cardinality: { kind: 'single' },
     },
+    singleActiveMetric,
+  ],
+  intentionalLimits: [
+    'One active measure per layer. Overflow metrics appear in the selector.',
+  ],
+});
+
+registerCapability({
+  vizType: 'gauge_chart',
+  displayName: 'Gauge',
+  roles: [singleActiveMetric],
+  intentionalLimits: [
+    'One active reading per gauge. Overflow metrics appear in the selector or as multiple gauges via group.',
+  ],
+});
+
+registerCapability({
+  vizType: 'bullet',
+  displayName: 'Bullet',
+  roles: [singleActiveMetric],
+  intentionalLimits: [
+    'One observed metric. Overflow metrics appear in the selector.',
+  ],
+});
+
+registerCapability({
+  vizType: 'country_map',
+  displayName: 'Country Map',
+  roles: [
+    {
+      role: 'layer',
+      label: 'Boundary',
+      fieldKinds: ['geometry'],
+      cardinality: { kind: 'single' },
+    },
+    singleActiveMetric,
+  ],
+  intentionalLimits: ['One active measure per layer.'],
+});
+
+registerCapability({
+  vizType: 'world_map',
+  displayName: 'World Map',
+  roles: [
+    {
+      role: 'layer',
+      label: 'Country boundary',
+      fieldKinds: ['geometry'],
+      cardinality: { kind: 'single' },
+    },
+    singleActiveMetric,
+  ],
+  intentionalLimits: ['One active measure per layer.'],
+});
+
+registerCapability({
+  vizType: 'cal_heatmap',
+  displayName: 'Calendar Heatmap',
+  roles: [
+    {
+      role: 'category_x',
+      label: 'Date',
+      fieldKinds: ['temporal'],
+      cardinality: { kind: 'single' },
+    },
     {
       role: 'size',
-      label: 'Thematic metric',
+      label: 'Cell metric',
       fieldKinds: ['metric'],
+      cardinality: { kind: 'range', min: 1, max: 48 },
+    },
+  ],
+});
+
+registerCapability({
+  vizType: 'table',
+  displayName: 'Table',
+  roles: [
+    {
+      role: 'row',
+      label: 'Grouped dimensions',
+      fieldKinds: ['dimension', 'temporal'],
+      cardinality: { kind: 'unbounded' },
+    },
+    {
+      role: 'size',
+      label: 'Metrics',
+      fieldKinds: ['metric'],
+      cardinality: { kind: 'unbounded' },
+    },
+  ],
+  intentionalLimits: [
+    'Universal detail fallback — dimension and metric roles are unbounded.',
+  ],
+});
+
+registerCapability({
+  vizType: 'pivot_table_v2',
+  displayName: 'Pivot Table',
+  roles: [
+    {
+      role: 'row',
+      label: 'Rows',
+      fieldKinds: ['dimension', 'temporal'],
+      cardinality: { kind: 'unbounded' },
+    },
+    {
+      role: 'column',
+      label: 'Columns',
+      fieldKinds: ['dimension', 'temporal'],
+      cardinality: { kind: 'unbounded' },
+    },
+    {
+      role: 'size',
+      label: 'Metrics',
+      fieldKinds: ['metric'],
+      cardinality: { kind: 'unbounded' },
+    },
+  ],
+});
+
+registerCapability({
+  vizType: 'heatmap_v2',
+  displayName: 'Heatmap',
+  roles: [
+    {
+      role: 'category_x',
+      label: 'X dimension',
+      fieldKinds: ['dimension', 'temporal'],
+      cardinality: { kind: 'single' },
+    },
+    {
+      role: 'category_y',
+      label: 'Y dimension',
+      fieldKinds: ['dimension'],
+      cardinality: { kind: 'single' },
+    },
+    singleActiveMetric,
+  ],
+  intentionalLimits: [
+    'One active colour metric. Overflow metrics render per-panel.',
+  ],
+});
+
+registerCapability({
+  vizType: 'treemap_v2',
+  displayName: 'Treemap',
+  roles: [
+    {
+      role: 'row',
+      label: 'Hierarchy',
+      fieldKinds: ['dimension'],
+      cardinality: { kind: 'unbounded' },
+    },
+    singleActiveMetric,
+  ],
+});
+
+registerCapability({
+  vizType: 'sunburst_v2',
+  displayName: 'Sunburst',
+  roles: [
+    {
+      role: 'row',
+      label: 'Hierarchy',
+      fieldKinds: ['dimension'],
+      cardinality: { kind: 'unbounded' },
+    },
+    singleActiveMetric,
+  ],
+});
+
+registerCapability({
+  vizType: 'sankey_v2',
+  displayName: 'Sankey',
+  roles: [
+    {
+      role: 'row',
+      label: 'Source',
+      fieldKinds: ['dimension'],
+      cardinality: { kind: 'single' },
+      swappableWith: ['column'],
+    },
+    {
+      role: 'column',
+      label: 'Target',
+      fieldKinds: ['dimension'],
+      cardinality: { kind: 'single' },
+      swappableWith: ['row'],
+    },
+    singleActiveMetric,
+  ],
+});
+
+registerCapability({
+  vizType: 'radar',
+  displayName: 'Radar',
+  roles: [
+    {
+      role: 'spoke',
+      label: 'Spokes',
+      fieldKinds: ['metric'],
+      cardinality: { kind: 'range', min: 3, max: 24 },
+    },
+    {
+      role: 'series',
+      label: 'Profile',
+      fieldKinds: ['dimension'],
       cardinality: { kind: 'range', min: 0, max: 1 },
     },
   ],
-  intentionalLimits: ['One active measure per layer.'],
+});
+
+registerCapability({
+  vizType: 'funnel',
+  displayName: 'Funnel',
+  roles: [
+    {
+      role: 'stage',
+      label: 'Stage metrics',
+      fieldKinds: ['metric'],
+      cardinality: { kind: 'range', min: 2, max: 24 },
+      allowsSelectedVariables: true,
+    },
+  ],
+});
+
+registerCapability({
+  vizType: 'small_multiples',
+  displayName: 'Small Multiples',
+  roles: [
+    {
+      role: 'panel',
+      label: 'Split',
+      fieldKinds: ['dimension'],
+      cardinality: { kind: 'single' },
+    },
+    {
+      role: 'column',
+      label: 'Column facet',
+      fieldKinds: ['dimension'],
+      cardinality: { kind: 'range', min: 0, max: 1 },
+    },
+    {
+      role: 'category_x',
+      label: 'X axis',
+      fieldKinds: ['dimension', 'temporal'],
+      cardinality: { kind: 'single' },
+    },
+    {
+      role: 'size',
+      label: 'Metrics',
+      fieldKinds: ['metric'],
+      cardinality: { kind: 'unbounded' },
+    },
+  ],
 });

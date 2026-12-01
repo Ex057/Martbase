@@ -37,7 +37,29 @@
   tab (G27).
 - Dashboard chart picker `Added` indicator reflects reachable placements.
 
-## New in the latest engine-enhancement window
+## New in the latest flexibility window
+
+- **Every chart is now flexible by contract.** The capability registry
+  auto-adds `metric_selector`, `metric_panels` and unbounded `filter`
+  roles to every registered viz type. Intentionally single-metric
+  charts (Big Number, Gauge, Bullet, Map, Country/World/UG map) now
+  accept multiple metrics; one is active and the rest live in the
+  shared `MetricSelector` component above the canvas.
+- **Map plugins — Metric selector in production.** DHIS2 Map and UG
+  Maps authors can preselect several metrics via a new `metrics`
+  control. Viewers switch active metric through the selector without
+  re-saving. Legacy single-metric payloads keep working.
+- **Chart switching never loses a selection.** `switchChart` now
+  funnels surplus metrics into the target chart's `metric_selector`
+  slot and preserves the full metric list on the next layout.
+- **Selected variables bridge** (`dhis2_use_variable_axis` form-data
+  flag + `applySelectedVariablesBridge`) is ready for generic Bar /
+  Pie / Funnel / Radar to opt in.
+- **Table and Pivot** registered as unbounded-role flexible fallbacks
+  so a chart-switch to Table/Pivot always preserves every author
+  selection.
+
+## Earlier in this engine-enhancement window
 
 - DHIS2 Bar / Pie now compute and render the EffectiveLayout, surface a
   SelectionSummary banner, reject total+component selections at the UI

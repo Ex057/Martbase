@@ -65,6 +65,39 @@ Denominator: 27 numbered findings plus G28 (closed by G16 wrap-up).
 - **Live-mart verification** of weighted-indicator SQL and dashboard-replay
   under the shared EffectiveLayout — requires DHIS2 instance.
 
+## Flexibility pass — this execution window
+
+Every registered chart is now required to be flexible:
+
+1. **Capability contract** — `metric_selector`, `metric_panels` and
+   unbounded `filter` roles are auto-added to every registered chart by
+   `registry.withFlexibility`.
+2. **Active metric helpers** — `activeMetric`, `allMetrics`,
+   `activeMetricIndex`, `setActiveMetric` on `chartCapability/activeMetric.ts`.
+3. **Shared `MetricSelector` component** — radiogroup chip row above the
+   canvas; keyboard-accessible; no-op when fewer than two metrics.
+4. **Map wrappers (DHIS2Map, UGMaps)** — buildQuery honours the active
+   metric; transformProps exposes `availableMetricLabels` +
+   `activeMetricIndex`; wrappers render the `MetricSelector` and
+   persist choice through `window.__exploreFormData` so buildQuery
+   picks it up on next render.
+5. **Map control panels** — new `metrics` multi-select alongside the
+   legacy `metric` single control; authors preselect many and the
+   viewer flips between them.
+6. **`switchChart` funnels overflow** into `metric_selector` and
+   preserves the complete metric list on the new layout. No author
+   selection is ever lost on a chart switch.
+7. **Selected variables bridge for generic plugins** —
+   `applySelectedVariablesBridge` + `expandRowsByVariable`, opt-in via
+   `dhis2_use_variable_axis` form-data flag. Ready for generic
+   `echarts_timeseries_bar` / `pie` / `funnel` / `radar` adoption.
+8. **Registry additions** — `table`, `pivot_table_v2`, `heatmap_v2`,
+   `treemap_v2`, `sunburst_v2`, `sankey_v2`, `radar`, `funnel`,
+   `small_multiples`, `cal_heatmap`, `gauge_chart`, `bullet`,
+   `country_map`, `world_map` registered with flexible roles.
+9. **Tests** — switchChart overflow → metric_selector; active metric
+   fallbacks and clamping; Selected-variables pivot/expand.
+
 ## Engine enhancements this execution window
 
 1. **DHIS2 Bar/Pie compute and render EffectiveLayout.** `effectiveLayout.ts`

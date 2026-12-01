@@ -10,10 +10,13 @@
  *   http://www.apache.org/licenses/LICENSE-2.0
  */
 
-import { ReactElement } from 'react';
+import { ReactElement, useCallback, useState } from 'react';
 import { styled, t } from '@superset-ui/core';
-import type { MapFallbackState } from 'src/dhis2/chartCapability';
-import { ValidationBanner } from 'src/dhis2/components';
+import {
+  ACTIVE_METRIC_KEY,
+  type MapFallbackState,
+} from 'src/dhis2/chartCapability';
+import { MetricSelector, ValidationBanner } from 'src/dhis2/components';
 import DHIS2Map from './DHIS2Map';
 
 const Wrapper = styled.div`
@@ -32,17 +35,44 @@ const MapArea = styled.div`
 
 type Props = {
   metricFallbackState?: MapFallbackState;
+  availableMetricLabels?: string[];
+  activeMetricIndex?: number;
   [key: string]: unknown;
 };
 
 /**
- * Wraps the DHIS2Map renderer with the metric-fallback banner (G16 / G28).
- * transformProps now returns `metricFallbackState`; when `active` is true
- * the banner explains why the map is coloured by row counts.
+ * Wraps DHIS2Map with the metric-fallback banner (G16 / G28) and the
+ * flexibility metric selector. When the author preselected multiple
+ * metrics the selector lets them switch the active one without
+ * re-saving the chart.
  */
 export default function DHIS2MapWithBanner(props: Props): ReactElement {
   const state = props.metricFallbackState;
-  const { metricFallbackState: _ignored, ...rest } = props;
+  const labels = props.availableMetricLabels ?? [];
+  const [activeIndex, setActiveIndex] = useState<number>(
+    typeof props.activeMetricIndex === 'number' ? props.activeMetricIndex : 0,
+  );
+
+  const handleSelect = useCallback(
+    (index: number) => {
+      setActiveIndex(index);
+      // Mutate the shared form-data bridge so buildQuery (which reads
+      // ACTIVE_METRIC_KEY off the form data on the next render pass)
+      // picks up the author's choice.
+      if (typeof window !== 'undefined' && (window as any).__exploreFormData) {
+        (window as any).__exploreFormData[ACTIVE_METRIC_KEY] = index;
+      }
+    },
+    [],
+  );
+
+  const {
+    metricFallbackState: _ignored,
+    availableMetricLabels: _ignoredLabels,
+    activeMetricIndex: _ignoredIndex,
+    ...rest
+  } = props;
+
   return (
     <Wrapper>
       {state?.active && (
@@ -50,6 +80,11 @@ export default function DHIS2MapWithBanner(props: Props): ReactElement {
           {state.message || t('Map is coloured by row counts.')}
         </ValidationBanner>
       )}
+      <MetricSelector
+        labels={labels}
+        activeIndex={activeIndex}
+        onSelect={handleSelect}
+      />
       <MapArea>
         {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
         <DHIS2Map {...(rest as any)} />

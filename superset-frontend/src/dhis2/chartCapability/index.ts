@@ -25,3 +25,5 @@ export * from './truncation';
 export * from './detectOverlap';
 export * from './telemetry';
 export * from './useRoleAwareSwitch';
+export * from './activeMetric';
+export * from './selectedVariables';

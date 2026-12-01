@@ -12,3 +12,4 @@
 
 export { default as ValidationBanner } from './ValidationBanner';
 export type { ValidationLevel } from './ValidationBanner';
+export { default as MetricSelector } from './MetricSelector';

@@ -26,7 +26,16 @@ export type RoleKind =
   | 'size'
   | 'color'
   | 'tooltip'
-  | 'filter';
+  | 'filter'
+  // Flexibility roles declared on every chart.
+  // metric_selector  — when multiple metrics are selected, one is active
+  //                    and the rest appear in a UI selector. Used by
+  //                    intentionally single-metric charts (Big Number,
+  //                    Gauge, Map) so authors never lose a selection.
+  // metric_panels    — overflow metrics render as repeated panels when
+  //                    the chart supports a panel grid.
+  | 'metric_selector'
+  | 'metric_panels';
 
 export type Cardinality =
   | { kind: 'single' }

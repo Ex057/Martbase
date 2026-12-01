@@ -22,7 +22,11 @@ import { dhis2ColumnFilterClauses } from '../../explore/components/controls/DHIS
 import { sanitizeDHIS2ColumnName } from '../../features/datasets/AddDataset/DHIS2ParameterBuilder/sanitize';
 import { resolveDHIS2MetricLabel } from '../../utils/dhis2MetricLabel';
 import { getDatasourceBoundaryLevels } from './boundaryLevels';
-import { MAP_METRIC_FALLBACK_KEY } from 'src/dhis2/chartCapability';
+import {
+  MAP_METRIC_FALLBACK_KEY,
+  activeMetric,
+  allMetrics,
+} from 'src/dhis2/chartCapability';
 
 function markMetricFallback(
   formData: QueryFormData,
@@ -64,8 +68,14 @@ function parseColumnExtra(extra: unknown): Record<string, any> | undefined {
 
 export default function buildQuery(formData: QueryFormData) {
   const formDataAny = formData as any;
+  // G16 + flexibility — honour the active-metric selection when multiple
+  // metrics are supplied. The author's full selection is preserved on
+  // formData.metrics; we build the map off whichever one is currently
+  // active, so authors can switch via the MetricSelector without
+  // re-saving. Legacy single-metric payloads keep working (activeMetric
+  // falls back to the lone formData.metric).
+  const resolvedActiveMetric = activeMetric(formData) ?? formDataAny.metric;
   const {
-    metric,
     tooltip_columns = [],
     granularity_sqla,
     org_unit_column,
@@ -73,6 +83,8 @@ export default function buildQuery(formData: QueryFormData) {
     boundary_level,
     aggregation_method,
   } = formData;
+  const metric = resolvedActiveMetric;
+  formDataAny._dhis2_available_metrics = allMetrics(formData).length;
   const focusSelectedBoundaryWithChildren = Boolean(
     formDataAny?.focusSelectedBoundaryWithChildren ??
       formDataAny?.focus_selected_boundary_with_children,
