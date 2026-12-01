@@ -711,6 +711,36 @@ def test_get_serving_columns_prefers_registered_sqla_columns():
     assert serving_columns == registered_columns
 
 
+def test_refresh_serving_column_metadata_preserves_alias_punctuation():
+    from superset.dhis2 import staged_dataset_service as svc
+
+    registered_columns = [
+        {
+            "column_name": "anc_3_coverage",
+            "verbose_name": "anc_3_coverage",
+            "type": "FLOAT",
+        },
+        {"column_name": "period", "verbose_name": "period", "type": "TEXT"},
+    ]
+    manifest_columns = [
+        {
+            "column_name": "anc_3_coverage",
+            "verbose_name": "ANC <3 + Coverage",
+            "type": "FLOAT",
+        },
+        {"column_name": "period", "verbose_name": "Period", "type": "TEXT"},
+    ]
+
+    refreshed = svc._refresh_serving_column_metadata(
+        registered_columns,
+        manifest_columns,
+    )
+
+    assert refreshed[0]["column_name"] == "anc_3_coverage"
+    assert refreshed[0]["verbose_name"] == "ANC <3 + Coverage"
+    assert refreshed[1]["verbose_name"] == "Period"
+
+
 def test_query_serving_data_uses_local_serving_engine():
     from superset.dhis2 import staged_dataset_service as svc
 
@@ -1175,6 +1205,31 @@ def test_add_variable_persists_dimension_availability_for_data_elements():
             "is_filterable": True,
         }
     ]
+
+
+def test_refresh_dataset_variable_dimensions_refreshes_existing_variables():
+    import superset
+    from superset.dhis2 import staged_dataset_service as svc
+
+    variable = SimpleNamespace(id=4)
+    superset.db.session.commit = MagicMock()
+    with patch(
+        "superset.dhis2.staged_dataset_service.get_staged_dataset",
+        return_value=_dataset(id=1),
+    ), patch(
+        "superset.dhis2.staged_dataset_service.get_dataset_variables",
+        return_value=[variable],
+    ), patch(
+        "superset.dhis2.staged_dataset_service._refresh_variable_dimension_availability",
+    ) as refresh_mock, patch(
+        "superset.dhis2.staged_dataset_service._sync_compat_variable",
+    ) as compat_mock:
+        count = svc.refresh_dataset_variable_dimensions(1)
+
+    assert count == 1
+    refresh_mock.assert_called_once_with(variable)
+    compat_mock.assert_called_once_with(variable)
+    superset.db.session.commit.assert_called_once()
 
 
 def test_add_variable_rejects_instance_from_other_database():

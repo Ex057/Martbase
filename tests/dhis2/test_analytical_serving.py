@@ -188,6 +188,29 @@ def test_build_serving_manifest_uses_user_facing_dimensions_and_variables():
     ]
 
 
+def test_build_serving_manifest_preserves_alias_symbols_and_cleans_fallback_names():
+    from superset.dhis2.analytical_serving import build_serving_manifest
+
+    dataset = _make_dataset()
+    dataset.variables[0].variable_name = "anc_3_coverage <5 & 10>"
+    dataset.variables[0].alias = "ANC <3 & >"
+    dataset.variables[1].variable_name = "reporting_rate <5 & 10>"
+    dataset.variables[1].alias = None
+    payloads = _metadata_payloads()
+
+    with patch(
+        "superset.dhis2.analytical_serving.metadata_cache_service.get_cached_metadata_payload",
+        side_effect=lambda database_id, namespace, key_parts: payloads.get(
+            (namespace, key_parts["instance_id"])
+        ),
+    ):
+        manifest = build_serving_manifest(dataset)
+
+    labels = [column["verbose_name"] for column in manifest["columns"]]
+    assert "ANC <3 & >" in labels
+    assert "reporting rate <5 & 10>" in labels
+
+
 def test_build_serving_manifest_carries_staged_dhis2_legend_on_metric_columns():
     from superset.dhis2.analytical_serving import build_serving_manifest
 
@@ -1844,6 +1867,10 @@ def test_materialize_serving_rows_with_category_dimensions_resolves_coc_and_aoc_
     assert "sex" in [column["column_name"] for column in manifest["columns"]]
     assert "age_group" in [column["column_name"] for column in manifest["columns"]]
     assert "project" in [column["column_name"] for column in manifest["columns"]]
+    sex_column = next(
+        column for column in manifest["columns"] if column["column_name"] == "sex"
+    )
+    assert sex_column["extra"]["dhis2_category_variable_keys"] == ["1:de_malaria"]
     assert len(rows) == 1
     assert rows[0]["national"] == "Uganda"
     assert rows[0]["period"] == "2024"

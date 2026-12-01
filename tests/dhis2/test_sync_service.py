@@ -317,6 +317,58 @@ class TestFetchFromInstanceBatching:
         )
         assert captured_include_flags == [True]
 
+    def test_combo_dimensions_are_sent_only_for_data_elements(self):
+        """DHIS2 rejects co/ao dimensions when the dx batch contains indicators."""
+        svc = self._svc()
+        inst = _make_instance()
+        variables = [
+            _make_variable(variable_id="DE00000001", variable_type="dataElement"),
+            _make_variable(variable_id="IND0000001", variable_type="indicator"),
+        ]
+        mock_resp = {**SAMPLE_ANALYTICS_RESPONSE, "rows": []}
+        calls: list[tuple[list[str], bool]] = []
+
+        def fake_request(*args, dx_ids=None, include_combo_dimensions=False, **kwargs):
+            calls.append((list(dx_ids or []), bool(include_combo_dimensions)))
+            return mock_resp
+
+        svc._make_analytics_request = fake_request
+        svc._fetch_from_instance(
+            inst,
+            variables,
+            {
+                "periods": ["2024Q1"],
+                "org_units": ["abc"],
+                "include_disaggregation_dimension": True,
+            },
+        )
+
+        assert calls == [(["DE00000001"], True), (["IND0000001"], False)]
+
+    def test_combo_dimensions_are_not_sent_for_non_data_element_types(self):
+        svc = self._svc()
+        inst = _make_instance()
+        variables = [_make_variable(variable_id="PI00000001", variable_type="programIndicator")]
+        mock_resp = {**SAMPLE_ANALYTICS_RESPONSE, "rows": []}
+        captured: list[bool] = []
+
+        def fake_request(*args, include_combo_dimensions=False, **kwargs):
+            captured.append(bool(include_combo_dimensions))
+            return mock_resp
+
+        svc._make_analytics_request = fake_request
+        svc._fetch_from_instance(
+            inst,
+            variables,
+            {
+                "periods": ["2024Q1"],
+                "org_units": ["abc"],
+                "include_disaggregation_dimension": True,
+            },
+        )
+
+        assert captured == [False]
+
     def test_make_analytics_request_appends_co_and_ao_dimensions(self):
         from superset.dhis2 import sync_service
 

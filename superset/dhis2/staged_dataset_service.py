@@ -178,6 +178,28 @@ def _refresh_variable_dimension_availability(variable: DHIS2DatasetVariable) -> 
     variable.set_dimension_availability(availability)
 
 
+def refresh_dataset_variable_dimensions(dataset_id: int) -> int:
+    """Refresh stored DHIS2 category dimensions for every dataset variable."""
+    dataset = get_staged_dataset(dataset_id)
+    if dataset is None:
+        raise ValueError(f"DHIS2StagedDataset with id={dataset_id} not found")
+
+    variables = get_dataset_variables(dataset_id)
+    try:
+        for variable in variables:
+            _refresh_variable_dimension_availability(variable)
+            _sync_compat_variable(variable)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        logger.exception(
+            "Failed to refresh category dimensions for DHIS2StagedDataset id=%s",
+            dataset_id,
+        )
+        raise
+    return len(variables)
+
+
 def register_serving_table_as_superset_dataset(*args: Any, **kwargs: Any) -> Any:
     from superset.dhis2.superset_dataset_service import (
         register_serving_table_as_superset_dataset as _impl,
@@ -1996,6 +2018,44 @@ def get_serving_columns(dataset_id: int) -> list[dict[str, Any]]:
     return _get_manifest_serving_columns(dataset)
 
 
+def _refresh_serving_column_metadata(
+    serving_columns: list[dict[str, Any]],
+    manifest_columns: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Apply current manifest labels to the columns present in the live table.
+
+    A display-name or alias edit can leave the sanitized SQL column name
+    unchanged. In that case the physical serving table does not need a rebuild,
+    but the registered Superset column metadata still needs its new label.
+    """
+    manifest_by_name = {
+        str(column.get("column_name") or "").strip(): column
+        for column in manifest_columns
+        if str(column.get("column_name") or "").strip()
+    }
+    metadata_keys = (
+        "verbose_name",
+        "type",
+        "is_dttm",
+        "filterable",
+        "groupby",
+        "is_active",
+        "expression",
+        "extra",
+    )
+    refreshed: list[dict[str, Any]] = []
+    for serving_column in serving_columns:
+        column_name = str(serving_column.get("column_name") or "").strip()
+        current = dict(serving_column)
+        manifest_column = manifest_by_name.get(column_name)
+        if manifest_column:
+            for key in metadata_keys:
+                if key in manifest_column:
+                    current[key] = manifest_column[key]
+        refreshed.append(current)
+    return refreshed
+
+
 def _serving_table_needs_rebuild(
     engine: DHIS2StagingEngine,
     dataset: DHIS2StagedDataset,
@@ -2149,7 +2209,10 @@ def ensure_serving_table(
     manifest = build_serving_manifest(dataset)
     # serving_columns tracks the *actual* columns in the physical table.
     # When a rebuild runs, pruned columns replace the full manifest set.
-    serving_columns = get_serving_columns(dataset.id)
+    serving_columns = _refresh_serving_column_metadata(
+        get_serving_columns(dataset.id),
+        manifest["columns"],
+    )
 
     # The ds_* source is intentionally transient in some deployments.  Do
     # not try to rebuild a serving table (or its marts) from a source that has

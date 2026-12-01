@@ -1616,6 +1616,7 @@ class SqlaTable(
                 return {
                     key: sc[key]
                     for key in (
+                        "verbose_name",
                         "extra",
                         "is_dttm",
                         "python_date_format",

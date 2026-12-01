@@ -3450,8 +3450,6 @@ def get_category_option_combos_for_element(
     Queries ``/api/dataElements/<uid>.json?fields=categoryCombo[categoryOptionCombos[id,displayName]]``
     and returns a flat list of ``{"id": str, "displayName": str}`` dicts.
 
-    Results are cached in the metadata cache so repeat calls are fast.
-
     Parameters
     ----------
     instance_id:
@@ -3483,7 +3481,12 @@ def get_category_option_combos_for_element(
             "get_category_option_combos_for_element: request failed for instance=%s variable=%s: %s",
             instance_id, variable_id, exc,
         )
-        return []
+        # An empty list means the request succeeded and the variable has no
+        # assigned category options. Keep transport/API failures distinguishable
+        # so the caller can show an error instead of a misleading empty state.
+        raise RuntimeError(
+            "Unable to load disaggregation options from DHIS2."
+        ) from exc
 
     combos: list[dict[str, Any]] = []
     category_combo = data.get("categoryCombo") or {}

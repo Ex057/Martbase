@@ -753,7 +753,7 @@ def test_staged_local_runtime_repair_skips_ensure_for_existing_mart_binding(
     ensure_serving_table.assert_not_called()
 
 
-def test_staged_local_columns_payload_uses_serving_metadata_shape(
+def test_staged_local_columns_payload_uses_manifest_display_label(
     mocker: MockerFixture,
 ) -> None:
     source_database = Database(
@@ -779,13 +779,22 @@ def test_staged_local_columns_payload_uses_serving_metadata_shape(
         "superset.dhis2.staged_dataset_service.ensure_serving_table",
         return_value=("dhis2_staging.sv_4_anc_coverage", []),
     )
+    mocker.patch(
+        "superset.dhis2.staged_dataset_service.get_serving_columns",
+        return_value=[
+            {
+                "column_name": "period",
+                "verbose_name": "Period <3 + Coverage",
+            }
+        ],
+    )
     mocker.patch.object(
         sqla_table,
         "external_metadata",
         return_value=[
             {
                 "column_name": "period",
-                "verbose_name": "Period",
+                "verbose_name": "period",
                 "type": "STRING",
                 "type_generic": "STRING",
                 "is_dttm": False,
@@ -797,7 +806,7 @@ def test_staged_local_columns_payload_uses_serving_metadata_shape(
     assert sqla_table.get_staged_local_columns_payload() == [
         {
             "column_name": "period",
-            "verbose_name": "Period",
+            "verbose_name": "Period <3 + Coverage",
             "type": "STRING",
             "type_generic": "STRING",
             "is_dttm": False,

@@ -457,9 +457,62 @@ def test_update_dataset_returns_immediately_and_queues_background_sync():
         11,
         job_type="scheduled",
         prefer_immediate=True,
+        incremental=False,
     )
     assert response.status_code == 200
     assert response.get_json()["sync_schedule"]["mode"] == "thread"
+
+
+def test_metadata_only_dataset_edit_refreshes_category_metadata():
+    from superset.dhis2.staged_dataset_api import DHIS2StagedDatasetApi
+
+    app = _make_test_app()
+    dataset = SimpleNamespace(id=11)
+    with app.test_request_context(
+        "/api/v1/dhis2/staged-datasets/11",
+        method="PUT",
+        json={"name": "ANC Updated"},
+    ), patch(
+        "superset.dhis2.staged_dataset_api.svc.update_staged_dataset",
+        return_value=dataset,
+    ), patch(
+        "superset.dhis2.staged_dataset_api.svc.refresh_dataset_variable_dimensions",
+        return_value=3,
+    ) as refresh_mock, patch.object(
+        DHIS2StagedDatasetApi,
+        "_dataset_to_dict",
+        return_value={"id": 11, "name": "ANC Updated"},
+    ), patch(
+        "superset.dhis2.staged_dataset_api.schedule_staged_dataset_sync",
+        return_value={"scheduled": True, "mode": "thread", "job_id": 93},
+    ):
+        response = DHIS2StagedDatasetApi().update_dataset(11)
+
+    refresh_mock.assert_called_once_with(11)
+    assert response.status_code == 200
+
+
+def test_category_option_combo_endpoint_returns_upstream_error_not_empty_options():
+    from superset.dhis2.staged_dataset_api import DHIS2StagedDatasetApi
+
+    app = _make_test_app()
+    with app.test_request_context(
+        "/api/v1/dhis2/staged-datasets/11/variables/de_anc/category-option-combos?instance_id=3"
+    ), patch(
+        "superset.dhis2.staged_dataset_api.svc.get_staged_dataset",
+        return_value=SimpleNamespace(id=11),
+    ), patch(
+        "superset.dhis2.metadata_staging_service.get_category_option_combos_for_element",
+        side_effect=RuntimeError("Unable to load disaggregation options from DHIS2."),
+    ):
+        response = DHIS2StagedDatasetApi().variable_category_option_combos(
+            11, "de_anc"
+        )
+
+    assert response.status_code == 502
+    assert response.get_json()["message"] == (
+        "Unable to load disaggregation options from DHIS2."
+    )
 
 
 def test_query_preview_returns_filtered_local_rows():

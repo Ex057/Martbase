@@ -2964,19 +2964,26 @@ class DHIS2SyncService:
             _OU_CHUNK_SIZE_MAX,
         )
         indicator_dx: list[str] = []
-        plain_dx: list[str] = []
+        data_element_dx: list[str] = []
+        other_dx: list[str] = []
         for entry in dx_ids:
             base_uid = entry.split(".", 1)[0]
             var = variable_map.get(base_uid)
-            if var is not None and str(
+            variable_type = str(
                 getattr(var, "variable_type", "") or ""
-            ).lower() == "indicator":
+            ).lower() if var is not None else ""
+            if variable_type == "indicator":
                 indicator_dx.append(entry)
+            elif variable_type == "dataelement":
+                data_element_dx.append(entry)
             else:
-                plain_dx.append(entry)
+                other_dx.append(entry)
 
         def _fetch_group(
-            group_dx: list[str], ou_chunk_size: int, group_label: str
+            group_dx: list[str],
+            ou_chunk_size: int,
+            group_label: str,
+            include_categories: bool = False,
         ) -> None:
             """Fetch *group_dx* over all org units, chunked by *ou_chunk_size*."""
             if not group_dx:
@@ -3020,7 +3027,9 @@ class DHIS2SyncService:
                             org_units=ou_chunk,
                             variable_map=variable_map,
                             page_size=analytics_page_size,
-                            include_combo_dimensions=include_combo_dimensions,
+                            include_combo_dimensions=(
+                                include_combo_dimensions and include_categories
+                            ),
                             job_id=job_id,
                         )
                         chunk_rows.extend(batch_rows)
@@ -3067,7 +3076,13 @@ class DHIS2SyncService:
 
         # Cheap data elements first (large chunks), then heavy indicators
         # (small chunks) so a slow indicator group never delays raw data.
-        _fetch_group(plain_dx, max_ous_per_request, "data-element")
+        _fetch_group(
+            data_element_dx,
+            max_ous_per_request,
+            "data-element",
+            include_categories=True,
+        )
+        _fetch_group(other_dx, max_ous_per_request, "other")
         _fetch_group(indicator_dx, indicator_ou_chunk, "indicator")
 
         return all_rows

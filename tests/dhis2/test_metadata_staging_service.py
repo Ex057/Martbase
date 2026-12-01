@@ -80,7 +80,6 @@ def test_prepare_metadata_item_normalizes_dhis2_legend_definition() -> None:
             },
         },
     )
-
     assert prepared["legendDefinition"] == {
         "source": "dhis2",
         "setId": "legend_set_1",
@@ -105,6 +104,79 @@ def test_prepare_metadata_item_normalizes_dhis2_legend_definition() -> None:
         ],
     }
 
+
+def test_category_option_combo_lookup_returns_options(mocker) -> None:
+    from superset.dhis2 import metadata_staging_service as svc
+
+    superset.db.session.get = mocker.MagicMock(
+        return_value=SimpleNamespace(
+            id=11,
+            url="https://dhis.example.org",
+            get_auth_headers=lambda: {"Authorization": "ApiToken token"},
+        )
+    )
+    response = mocker.MagicMock()
+    response.raise_for_status.return_value = None
+    response.json.return_value = {
+        "categoryCombo": {
+            "categoryOptionCombos": [
+                {"id": "coc_male", "displayName": "Male"},
+                {"id": "coc_female", "displayName": "Female"},
+            ]
+        }
+    }
+    get_mock = mocker.patch(
+        "superset.dhis2.metadata_staging_service.requests.get",
+        return_value=response,
+    )
+
+    assert svc.get_category_option_combos_for_element(11, "de_anc") == [
+        {"id": "coc_male", "displayName": "Male"},
+        {"id": "coc_female", "displayName": "Female"},
+    ]
+    assert get_mock.call_args.args[0].endswith("/api/dataElements/de_anc.json")
+
+
+def test_category_option_combo_lookup_returns_empty_for_successful_unassigned_combo(
+    mocker,
+) -> None:
+    from superset.dhis2 import metadata_staging_service as svc
+
+    superset.db.session.get = mocker.MagicMock(
+        return_value=SimpleNamespace(
+            id=11,
+            url="https://dhis.example.org",
+            get_auth_headers=lambda: {},
+        )
+    )
+    response = mocker.MagicMock()
+    response.raise_for_status.return_value = None
+    response.json.return_value = {"categoryCombo": {"categoryOptionCombos": []}}
+    mocker.patch(
+        "superset.dhis2.metadata_staging_service.requests.get",
+        return_value=response,
+    )
+
+    assert svc.get_category_option_combos_for_element(11, "de_anc") == []
+
+
+def test_category_option_combo_lookup_does_not_hide_dhis2_errors(mocker) -> None:
+    from superset.dhis2 import metadata_staging_service as svc
+
+    superset.db.session.get = mocker.MagicMock(
+        return_value=SimpleNamespace(
+            id=11,
+            url="https://dhis.example.org",
+            get_auth_headers=lambda: {},
+        )
+    )
+    mocker.patch(
+        "superset.dhis2.metadata_staging_service.requests.get",
+        side_effect=RuntimeError("upstream secret detail"),
+    )
+
+    with pytest.raises(RuntimeError, match="Unable to load disaggregation options"):
+        svc.get_category_option_combos_for_element(11, "de_anc")
 
 def test_prepare_metadata_item_normalizes_top_level_legend_set() -> None:
     from superset.dhis2.metadata_staging_service import _prepare_metadata_item

@@ -53,6 +53,7 @@ _DHIS2_CATEGORY_DIMENSION_EXTRA_KEY = "dhis2_is_category_dimension"
 _DHIS2_CATEGORY_DIMENSION_KEY_EXTRA_KEY = "dhis2_category_dimension_key"
 _DHIS2_CATEGORY_DIMENSION_SOURCE_EXTRA_KEY = "dhis2_category_dimension_source"
 _DHIS2_CATEGORY_DIMENSION_TYPE_EXTRA_KEY = "dhis2_category_dimension_type"
+_DHIS2_CATEGORY_DIMENSION_VARIABLES_EXTRA_KEY = "dhis2_category_variable_keys"
 _DHIS2_OU_LEVEL_COLUMN_EXTRA_KEY = "dhis2_is_ou_level"
 # Bumped whenever the serving manifest structure or CASE-predicate logic changes.
 # A change here triggers a rebuild of any serving table that was materialized
@@ -927,6 +928,7 @@ def _build_category_dimension_context(
         defaultdict(list)
     )
     category_column_identities: dict[str, str] = {}
+    category_column_variable_keys: defaultdict[str, set[str]] = defaultdict(set)
     co_category_column_names: list[str] = []
     aoc_category_column_names: list[str] = []
 
@@ -977,6 +979,7 @@ def _build_category_dimension_context(
                                 dimension.get("data_dimension_type") or ""
                             ).strip()
                             or "DISAGGREGATION",
+                            _DHIS2_CATEGORY_DIMENSION_VARIABLES_EXTRA_KEY: [],
                         },
                     }
                 )
@@ -984,6 +987,10 @@ def _build_category_dimension_context(
                     co_category_column_names.append(column_name)
                 else:
                     aoc_category_column_names.append(column_name)
+
+            category_column_variable_keys[column_name].add(
+                f"{normalized_instance_id or ''}:{variable_id}"
+            )
 
             variable_dimension_lookup[(normalized_instance_id, variable_id)].append(
                 {
@@ -1005,6 +1012,11 @@ def _build_category_dimension_context(
                     ],
                 }
             )
+
+    for column in category_columns:
+        column["extra"][_DHIS2_CATEGORY_DIMENSION_VARIABLES_EXTRA_KEY] = sorted(
+            category_column_variable_keys[column["column_name"]]
+        )
 
     combo_name_lookup: dict[tuple[str, int, str], str] = {}
     combo_dimension_lookup: dict[tuple[str, int, str], dict[str, Any]] = {}
@@ -1257,7 +1269,7 @@ def build_serving_manifest(dataset: DHIS2StagedDataset) -> dict[str, Any]:
     label_counts = Counter(
         (
             variable.alias
-            or variable.variable_name
+            or (variable.variable_name or "").replace("_", " ")
             or variable.variable_id
             or "Variable"
         ).strip().lower()
@@ -1271,8 +1283,14 @@ def build_serving_manifest(dataset: DHIS2StagedDataset) -> dict[str, Any]:
     variable_lookup: dict[tuple[int | None, str, str | None], dict[str, Any]] = {}
 
     for variable in variables:
+        # Keep aliases exactly as configured (including punctuation). DHIS2's
+        # machine-style names are made readable without dropping symbols such
+        # as &, <, or >.
         base_label = (
-            variable.alias or variable.variable_name or variable.variable_id or "Variable"
+            variable.alias
+            or (variable.variable_name or "").replace("_", " ")
+            or variable.variable_id
+            or "Variable"
         ).strip()
         if label_counts[base_label.lower()] > 1 and variable.instance is not None:
             base_label = f"{base_label} ({variable.instance.name})"

@@ -790,6 +790,20 @@ class DHIS2StagedDatasetApi(BaseApi):
                         pk,
                     )
                     variable_errors.append(str(exc))
+        else:
+            # Metadata-only edits can still be an opportunity to refresh DHIS2
+            # category metadata for existing variables. The queued sync will
+            # rebuild serving fields from the refreshed dimensions.
+            try:
+                svc.refresh_dataset_variable_dimensions(pk)
+            except Exception as exc:  # pylint: disable=broad-except
+                logger.exception(
+                    "Failed to refresh category dimensions for dataset id=%s",
+                    pk,
+                )
+                variable_errors.append(
+                    f"Failed to refresh assigned categories: {exc}"
+                )
 
         payload = self._dataset_to_dict(
             dataset.id,
@@ -1851,7 +1865,10 @@ class DHIS2StagedDatasetApi(BaseApi):
                 "variable_category_option_combos: failed for dataset=%s variable=%s instance=%s",
                 pk, variable_id, instance_id,
             )
-            return self.response_500(message=str(exc))
+            return self.response(
+                502,
+                message="Unable to load disaggregation options from DHIS2.",
+            )
 
     # ------------------------------------------------------------------
     # Sync Now (manual trigger)
