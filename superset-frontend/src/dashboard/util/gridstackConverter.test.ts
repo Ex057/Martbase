@@ -119,6 +119,35 @@ describe('gridstackConverter', () => {
       expect(rebuilt.CHART_C.meta.width).toBe(12);
     });
 
+    it('keeps new rows from overwriting placements on another tab', () => {
+      const otherRow = {
+        ...baseLayout.ROW_2,
+        id: 'ROW-gs-1',
+        parents: ['ROOT_ID', 'TABS', 'TAB_B'],
+      };
+      const layout = {
+        ...baseLayout,
+        TAB_A: {
+          id: 'TAB_A',
+          children: ['ROW_1', 'CHART_NEW'],
+          parents: ['ROOT_ID', 'TABS'],
+        },
+        TAB_B: { id: 'TAB_B', children: [otherRow.id] },
+        [otherRow.id]: otherRow,
+        'ROW-gs-TAB_A-1': { id: 'ROW-gs-TAB_A-1', type: 'ROW' },
+        CHART_NEW: { id: 'CHART_NEW', type: 'CHART', meta: { chartId: 4 } },
+      };
+      const next = widgetsToLayout(layoutToWidgets(layout, 'TAB_A'), layout, 'TAB_A');
+      expect(next[otherRow.id]).toBe(otherRow);
+      expect(layoutToWidgets(next, 'TAB_B').map(widget => widget.id)).toEqual(['CHART_C']);
+      expect(layoutToWidgets(next, 'TAB_A').map(widget => widget.id)).toEqual([
+        'CHART_A',
+        'CHART_B',
+        'CHART_NEW',
+      ]);
+      expect(next.CHART_NEW.parents).toEqual(['ROOT_ID', 'TABS', 'TAB_A', 'ROW-gs-TAB_A-1-1']);
+    });
+
     it('groups widgets with overlapping y-ranges into same row', () => {
       // Widget A: y=0,h=8 and Widget B: y=0,h=4 share a row
       // Widget C: y=4,h=4 starts below B but beside A

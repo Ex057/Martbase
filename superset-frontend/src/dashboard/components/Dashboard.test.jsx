@@ -57,6 +57,7 @@ describe('Dashboard', () => {
     },
     dashboardState,
     dashboardInfo,
+    dashboardId: dashboardInfo.id,
     charts: chartQueries,
     activeFilters: {},
     ownDataCharts: {},
@@ -99,9 +100,14 @@ describe('Dashboard', () => {
 
   // eslint-disable-next-line no-restricted-globals -- TODO: Migrate from describe blocks
   describe('layout changes', () => {
+    const extraChart = newComponentFactory(CHART_TYPE, { chartId: 1001 });
     const layoutWithExtraChart = {
       ...props.layout,
-      1001: newComponentFactory(CHART_TYPE, { chartId: 1001 }),
+      GRID_ID: {
+        ...props.layout.GRID_ID,
+        children: [...props.layout.GRID_ID.children, extraChart.id],
+      },
+      [extraChart.id]: extraChart,
     };
 
     test('should call addSliceToDashboard if a new slice is added to the layout', () => {
@@ -121,8 +127,10 @@ describe('Dashboard', () => {
     test('should call removeSliceFromDashboard if a slice is removed from the layout', () => {
       const { rerender } = renderDashboard({ layout: layoutWithExtraChart });
 
-      const nextLayout = { ...layoutWithExtraChart };
-      delete nextLayout[1001];
+      const nextLayout = {
+        ...layoutWithExtraChart,
+        GRID_ID: props.layout.GRID_ID,
+      };
 
       rerender(
         <PluginContext.Provider value={{ loading: false }}>
@@ -133,6 +141,28 @@ describe('Dashboard', () => {
       );
 
       expect(mockRemoveSlice).toHaveBeenCalled();
+    });
+
+    test('reconciles a replacement with the same number of placements', () => {
+      const { rerender } = renderDashboard({ layout: layoutWithExtraChart });
+      const replacement = newComponentFactory(CHART_TYPE, { chartId: 1002 });
+      const nextLayout = {
+        ...props.layout,
+        GRID_ID: {
+          ...props.layout.GRID_ID,
+          children: [...props.layout.GRID_ID.children, replacement.id],
+        },
+        [replacement.id]: replacement,
+      };
+      rerender(
+        <PluginContext.Provider value={{ loading: false }}>
+          <Dashboard {...props} layout={nextLayout}>
+            <ChildrenComponent />
+          </Dashboard>
+        </PluginContext.Provider>,
+      );
+      expect(mockAddSlice).toHaveBeenCalledWith(1002, replacement);
+      expect(mockRemoveSlice).toHaveBeenCalledWith(1001);
     });
   });
 

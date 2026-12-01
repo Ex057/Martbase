@@ -17,6 +17,7 @@
  * under the License.
  */
 /* eslint camelcase: 0 */
+import getChartIdsFromLayout from '../util/getChartIdsFromLayout';
 import { ActionCreators as UndoActionCreators } from 'redux-undo';
 import rison from 'rison';
 import {
@@ -623,7 +624,7 @@ export function showBuilderPane() {
 
 export function addSliceToDashboard(id) {
   return (dispatch, getState) => {
-    const { sliceEntities } = getState();
+    const { sliceEntities, dashboardInfo } = getState();
     const selectedSlice = sliceEntities.slices[id];
     if (!selectedSlice) {
       return dispatch(
@@ -646,7 +647,13 @@ export function addSliceToDashboard(id) {
       dispatch(addChart(newChart, id)),
       dispatch(fetchDatasourceMetadata(form_data.datasource)),
     ]).then(() => {
-      dispatch(addSlice(selectedSlice));
+      const state = getState();
+      if (
+        state.dashboardInfo?.id === dashboardInfo?.id &&
+        getChartIdsFromLayout(state.dashboardLayout.present).includes(Number(id))
+      ) {
+        dispatch(addSlice(selectedSlice));
+      }
     });
   };
 }

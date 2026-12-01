@@ -21,21 +21,13 @@ import { connect } from 'react-redux';
 import { createSelector } from '@reduxjs/toolkit';
 import { fetchSlices, updateSlices } from '../actions/sliceEntities';
 import SliceAdder from '../components/SliceAdder';
-import { CHART_TYPE } from '../util/componentTypes';
+import getChartIdsFromLayout from '../util/getChartIdsFromLayout';
 
 export function getDashboardChartIds(dashboardLayout) {
   const layout = dashboardLayout?.present;
   if (!layout || typeof layout !== 'object') return undefined;
 
-  return Object.values(layout)
-    .filter(
-      component =>
-        component?.type === CHART_TYPE &&
-        component?.meta?.chartId !== undefined &&
-        component?.meta?.chartId !== null,
-    )
-    .map(component => Number(component.meta.chartId))
-    .filter(Number.isFinite);
+  return getChartIdsFromLayout(layout);
 }
 
 const selectDashboardChartIds = createSelector(
