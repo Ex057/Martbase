@@ -272,7 +272,11 @@ describe('chartCapability — switchChart', () => {
       'Malaria tests performed',
       'Malaria tests positive',
     ]);
-    expect(result.pending).toHaveLength(0);
+    // Non-metric roles (Selected variables, district) have no home on
+    // big_number_total — they remain pending for the author to handle.
+    expect(result.pending.map(p => p.field)).toEqual(
+      expect.arrayContaining(['Selected variables', 'district']),
+    );
   });
 });
 

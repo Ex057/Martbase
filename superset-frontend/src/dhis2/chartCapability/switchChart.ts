@@ -26,20 +26,22 @@ import type { EffectiveLayout, EffectiveRole, RoleKind } from './types';
  */
 
 const COMPATIBLE_ROLES: Record<RoleKind, RoleKind[]> = {
-  category_x: ['category_x', 'row', 'spoke', 'stage'],
+  category_x: ['category_x', 'row', 'spoke', 'stage', 'slice'],
   category_y: ['category_y', 'column', 'row'],
-  series: ['series', 'color', 'column'],
-  slice: ['slice', 'category_x', 'spoke'],
-  row: ['row', 'category_y'],
+  series: ['series', 'color', 'column', 'panel'],
+  slice: ['slice', 'category_x', 'spoke', 'stage'],
+  row: ['row', 'category_y', 'category_x', 'slice'],
   column: ['column', 'series'],
-  panel: ['panel', 'layer'],
+  panel: ['panel', 'layer', 'series'],
   layer: ['layer', 'panel'],
-  stage: ['stage', 'category_x'],
-  spoke: ['spoke', 'category_x'],
+  stage: ['stage', 'category_x', 'slice'],
+  spoke: ['spoke', 'category_x', 'slice'],
   size: ['size'],
   color: ['color', 'series'],
-  tooltip: ['tooltip'],
+  tooltip: ['tooltip', 'filter'],
   filter: ['filter'],
+  metric_selector: ['metric_selector'],
+  metric_panels: ['metric_panels', 'panel'],
 };
 
 export type SwitchResult = {
@@ -78,7 +80,7 @@ export function switchChart(
   }));
   const pending: SwitchResult['pending'] = [];
 
-  const findSlot = (role: EffectiveRole): EffectiveRole | undefined =>
+  const findSlot = (role: RoleKind): EffectiveRole | undefined =>
     newRoles.find(nr => nr.role === role);
 
   for (const priorRole of priorLayout.roles) {
@@ -86,7 +88,7 @@ export function switchChart(
     for (const field of priorRole.included) {
       let placed = false;
       for (const candidate of candidates) {
-        const slot = findSlot({ role: candidate, included: [], rejected: [] });
+        const slot = findSlot(candidate);
         const remaining = remainingByRole.get(candidate) ?? 0;
         if (slot && remaining > 0) {
           slot.included.push(field);
