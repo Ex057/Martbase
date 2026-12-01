@@ -110,15 +110,36 @@ export const densityRow = [
   },
 ];
 
+function metricLabelsFromState(state: any): string[] {
+  const metrics: unknown = state?.controls?.metrics?.value ?? [];
+  const single: unknown = state?.controls?.metric?.value;
+  const list: any[] = Array.isArray(metrics) ? [...metrics] : [];
+  if (!list.length && single) list.push(single);
+  return list
+    .map((m: any) => {
+      if (!m) return '';
+      if (typeof m === 'string') return m;
+      return (
+        m.label ||
+        m.optionName ||
+        m.sqlExpression ||
+        m.metric_name ||
+        ''
+      ) as string;
+    })
+    .filter(Boolean);
+}
+
 export const referenceLinesRow = [
   {
     name: ENHANCED_FORM_KEYS.referenceLines,
     config: {
-      type: 'HiddenControl',
+      type: 'ReferenceLinesEditor',
       label: t('Reference lines'),
       description: t(
-        'Named horizontal / vertical reference lines drawn on the chart. Set via the advanced editor.',
+        'Named horizontal / vertical reference lines drawn on the chart.',
       ),
+      renderTrigger: true,
       default: [],
     },
   },
@@ -128,12 +149,16 @@ export const perMetricFormattersRow = [
   {
     name: ENHANCED_FORM_KEYS.perMetricFormatters,
     config: {
-      type: 'HiddenControl',
+      type: 'PerMetricFormatterEditor',
       label: t('Per-metric number formats'),
       description: t(
-        'Per-metric formatter overrides. Each entry: { metricKey, numberFormat, prefix?, suffix? }.',
+        'Each row overrides the number format for one metric — format string, prefix, suffix.',
       ),
+      renderTrigger: true,
       default: [],
+      mapStateToProps: (state: any) => ({
+        availableMetrics: metricLabelsFromState(state),
+      }),
     },
   },
 ];
@@ -142,12 +167,16 @@ export const perMetricColorsRow = [
   {
     name: ENHANCED_FORM_KEYS.perMetricColors,
     config: {
-      type: 'HiddenControl',
+      type: 'PerMetricColorEditor',
       label: t('Per-metric colours'),
       description: t(
-        'Fixed colour per metric so saved charts stay recognisable across refreshes.',
+        'Pin a colour per metric so saved charts stay recognisable across refreshes.',
       ),
+      renderTrigger: true,
       default: [],
+      mapStateToProps: (state: any) => ({
+        availableMetrics: metricLabelsFromState(state),
+      }),
     },
   },
 ];

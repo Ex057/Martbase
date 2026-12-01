@@ -63,6 +63,11 @@ import MatrixifyDimensionControl from './MatrixifyDimensionControl';
 import DHIS2ColumnFilterControl from './DHIS2ColumnFilterControl';
 import DHIS2RegionSeriesControl from './DHIS2ColumnFilterControl/DHIS2RegionSeriesControl';
 import SummaryImageAssetsControl from './SummaryImageAssetsControl';
+import {
+  ReferenceLinesEditor as ReferenceLinesEditorRaw,
+  PerMetricFormatterEditor as PerMetricFormatterEditorRaw,
+  PerMetricColorEditor as PerMetricColorEditorRaw,
+} from 'src/dhis2/chartEnhancements';
 
 const extensionsRegistry = getExtensionsRegistry();
 const DateFilterControlExtension = extensionsRegistry.get(
@@ -115,6 +120,9 @@ const controlMap = {
   DHIS2ColumnFilterControl,
   DHIS2RegionSeriesControl,
   SummaryImageAssetsControl,
+  ReferenceLinesEditor: ReferenceLinesEditorRaw,
+  PerMetricFormatterEditor: PerMetricFormatterEditorRaw,
+  PerMetricColorEditor: PerMetricColorEditorRaw,
   ...sharedControlComponents,
 };
 export default controlMap;
