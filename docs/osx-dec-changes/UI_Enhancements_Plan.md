@@ -16,7 +16,7 @@
 | **Dashboards** | Dropdown + link | `/dashboard/list/` + every dashboard title (12 at audit time) |
 | **Charts** | Link | `/chart/list/` |
 | **Datasets** | Link | `/tablemodelview/list/` |
-| **Data** | Link | `/tablemodelview/list/` (duplicate of Datasets today) |
+| **Data** | Dropdown | **DHIS2 hub** — not a duplicate of Datasets. Contains: DHIS2 Health, Staged Datasets, DHIS2 SQL Workspace, Download Datasets, Local Metadata, Sync History, DHIS2 Instances (admin), Staging Engine, Database Connections, SQL Lab. |
 | **Dynamic Pages** | Dropdown | Admin Dashboard (`/superset/cms/`), Page Studio (`?tab=studio`), Menu Manager (`?tab=menus`), Portal Settings (`?tab=portal`) |
 | **AI Management** | Link | `/superset/ai-management/` (**empty route today — renders nothing**) |
 | **flask-debug** | Status chip | shown always; should hide in prod |
@@ -126,12 +126,18 @@ Every admin page MUST use these layers in this order:
 - Filter bar: **Name · Database · Type · Sort** visible.
 - **Lift:** 0.5 day. **Files:** `src/pages/DatasetList/*`
 
-### 4.5 Data — currently a duplicate of Datasets
-- Either:
-  - (A) Make it a REAL landing page for data sources with tabs: Databases · Datasets · Saved Queries · SQL Lab, OR
-  - (B) Remove it from the nav (users reach Datasets via its own entry; SQL Lab lives elsewhere).
-- My recommendation: **(A)**. The custom "Data" label is more intuitive than four separate nav entries; consolidate them.
-- **Lift:** 1 day. **Files:** new `src/pages/DataIndex/*`
+### 4.5 Data — DHIS2 hub (dropdown)
+Data is already distinct from Datasets — it hosts the DHIS2 admin surfaces plus SQL Lab. 10+ entries today.
+
+**Trim / standardise, don't replace:**
+- Group the dropdown by concern so users don't scan a 10-row list:
+  - *DHIS2 admin* — Health, Instances (admin), Staged Datasets, Local Metadata, Sync History, Download Datasets, Staging Engine
+  - *Workspace* — DHIS2 SQL Workspace, SQL Lab
+  - *Connections* — Database Connections
+- Each group gets a non-clickable header in the dropdown.
+- Standardise every landing page the dropdown points to against §3 — one page header, one filter bar, no secondary green chrome.
+- **Lift:** 1 day (dropdown grouping) + ~0.5 day per landing page × 10 pages = 6 days total. Split: dropdown grouping in Week 2; per-page polish folded into Week 2–3 as individual commits.
+- **Files:** `src/components/Menu/Menu.tsx` + each `superset/dhis2/*` view template.
 
 ### 4.6 Dynamic Pages — `/superset/cms/`
 Currently the heaviest UI debt. All four sub-tabs (Admin / Studio / Menus / Portal) share a green secondary header + their own custom tab rows.
@@ -160,9 +166,9 @@ Currently the heaviest UI debt. All four sub-tabs (Admin / Studio / Menus / Port
 
 ### 4.8 Global nav
 - Hide `flask-debug` chip unless `FLASK_DEBUG=1`.
-- If **§4.5(A)** lands (Data landing page), remove the standalone `Datasets` entry; it's inside Data.
-- Final visible top-level: **Home · Dashboards · Charts · Data · Dynamic Pages · AI Management**.
-- Prune the Dashboards dropdown to **All Dashboards + Favourites + Recent (3)** — currently lists every dashboard in the system and overflows on long lists.
+- Keep the final top-level set exactly as today: **Home · Dashboards · Charts · Datasets · Data · Dynamic Pages · AI Management**. Datasets and Data are different (per §4.4 and §4.5) and stay distinct.
+- Prune the Dashboards dropdown to **All Dashboards + Favourites (top 3) + Recent (top 3)** — currently lists every dashboard in the system and overflows on long lists.
+- Group the Data dropdown per §4.5 so its 10+ entries read as three concerns, not one long list.
 - **Lift:** 0.5 day. **Files:** `src/components/Menu/Menu.tsx`
 
 ---
@@ -228,13 +234,11 @@ Every page in §4 wraps its content in `<StandardPage>`. CMS sub-tabs pass `inhe
 
 ---
 
-## 9. Open questions for product
+## 9. Resolved product decisions (2026-12-02)
 
-1. Keep the Welcome page, or redirect `/` straight to `/dashboard/list/`?
-2. AI Management: ship the placeholder, OR hide the nav entry until the feature lands?
-3. Dashboards dropdown — truncate to top 3 or drop the dropdown entirely (make the top-nav item a plain link to the list)?
-4. Dynamic Pages: do the sub-tabs need the full flatten (§4.6), or just the standardised header (phase 1)?
-5. Is `UI_CLEAN_MODE` per-user preference or deployment-wide?
-6. Is removing the standalone `Datasets` nav entry acceptable if `Data` becomes a hub?
-
-Answer these before Week 1 kicks off.
+1. **Keep the Welcome page.** Recents + quick tiles have real value; just trim per §4.1.
+2. **AI Management → ship the placeholder.** A KPI tile grid (Insights count, Training Examples count, Evaluation Runs count) with Open links. Backend `superset/ai_insights/*` already carries the data; no new backend work required.
+3. **Dashboards dropdown → truncate.** Show `All Dashboards` + top 3 favourites + top 3 recently viewed. Overflow (12+ dashboards) hidden behind "View all".
+4. **Dynamic Pages / CMS → phase 1 only this round.** Standardise the header + outer tab strip in Weeks 1–2. Full sub-tab flatten (Studio, Menus, Portal grouping) ships as its own PR in Week 3.
+5. **`UI_CLEAN_MODE` is deployment-wide.** Boolean feature flag in `superset_config.py`. No user preference storage yet — simpler to roll out and revert.
+6. **No — Datasets and Data are different, both stay.** Datasets is the Superset table/dataset registry at `/tablemodelview/list/`. Data is the DHIS2 hub dropdown (Health, Instances, Staged Datasets, Download, Sync History, DHIS2 SQL Workspace, Local Metadata, Staging Engine, Database Connections, SQL Lab). Plan now covers tidying + grouping the Data dropdown (§4.5) rather than consolidating entries.
