@@ -567,10 +567,27 @@ export default function getFormDataWithExtraFilters({
     groupByState,
   );
 
+  // Precedence for custom per-label colors:
+  //   1. Dashboard-level label_colors (explicit overrides set on the
+  //      dashboard) win for any overlapping label.
+  //   2. Chart-level label_colors (set on the chart in Explore and
+  //      saved into chart.form_data) fill in everything the dashboard
+  //      hasn't overridden.
+  // Previously the spread overwrote chart.form_data.label_colors with
+  // dashboard's labelsColor even when the dashboard had nothing set
+  // for that label — chart-saved colors silently vanished. Merging
+  // preserves them.
+  const chartSavedLabelColors =
+    ((chart.form_data as any)?.label_colors as Record<string, string>) || {};
+  const mergedLabelColors = {
+    ...chartSavedLabelColors,
+    ...labelsColor,
+  };
+
   const formData: CachedFormDataWithExtraControls = {
     ...chart.form_data,
     chart_id: chart.id,
-    label_colors: labelsColor,
+    label_colors: mergedLabelColors,
     shared_label_colors: sharedLabelsColors,
     map_label_colors: labelsColorMap,
     ...(appliedColorScheme && { color_scheme: appliedColorScheme }),
