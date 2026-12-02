@@ -127,20 +127,22 @@ export const dhis2DataFiltersControlSetRow = [
 ];
 
 /**
- * The single "Filters" section for every chart. Hosts the DHIS2
- * column filter picker — pick a column, choose from its actual values
- * in the data. We deliberately do NOT include Superset's adhoc_filters
- * row: users asked for value-preloaded dropdowns over manual SQL/
- * operator entry. applyGlobally strips adhoc_filters out of every
- * other section so this remains the single filter UI across the Data
- * tab. Saved charts that already have adhoc_filters on their formData
- * keep working — those filters still apply at query time; only the
- * editor is hidden.
+ * The single "Filters" section for every chart — uses Superset's
+ * native adhoc_filters control, which already ships column +
+ * operator + value-dropdown (values preloaded from the dataset).
+ * That is exactly the "unified filter with operators + preloaded
+ * values" UX we want, and it works for ANY column, not just DHIS2
+ * dimensions.
+ *
+ * The DHIS2ColumnFilterControl row is no longer rendered here —
+ * dhis2ColumnFilterClauses is retained in @superset-ui/core so saved
+ * charts with legacy dhis2_column_filters still apply at query time,
+ * but new filters go through adhoc_filters.
  */
 export const dhis2DataFiltersSection = {
   label: t('Filters'),
   expanded: true,
-  controlSetRows: [dhis2DataFiltersControlSetRow],
+  controlSetRows: [['adhoc_filters']],
 };
 
 /**

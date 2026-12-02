@@ -92,37 +92,56 @@ function dropRemovedSections(config: any): any {
   return { ...config, controlPanelSections: sections };
 }
 
+/**
+ * Strip custom DHIS2 column-filter rows and duplicate adhoc_filters
+ * rows from every section OTHER than the central "Filters" section.
+ *
+ * Filters section owns the single authoritative adhoc_filters row —
+ * everywhere else we remove:
+ *   - dhis2_column_filters  (legacy DHIS2 custom picker)
+ *   - duplicate adhoc_filters (some plugins also list it inside Query)
+ */
+const NAMES_TO_DEDUPE: ReadonlySet<string> = new Set([
+  'dhis2_column_filters',
+  'adhoc_filters',
+]);
 function stripAdhocFiltersFromSections(config: any): any {
   if (!config?.controlPanelSections) return config;
-  const containsAdhocFilters = (row: unknown): boolean => {
-    if (!Array.isArray(row)) return false;
-    return row.some(entry => {
-      if (entry === 'adhoc_filters') return true;
-      if (entry && typeof entry === 'object' && (entry as any).name === 'adhoc_filters')
-        return true;
-      return false;
-    });
+  const nameOf = (entry: unknown): string | undefined => {
+    if (typeof entry === 'string') return entry;
+    if (entry && typeof entry === 'object')
+      return (entry as any).name as string | undefined;
+    return undefined;
   };
+  const containsStrippable = (row: unknown): boolean =>
+    Array.isArray(row) &&
+    row.some(entry => {
+      const n = nameOf(entry);
+      return typeof n === 'string' && NAMES_TO_DEDUPE.has(n);
+    });
   const filterRow = (row: unknown): unknown => {
     if (!Array.isArray(row)) return row;
     return row.filter(entry => {
-      if (entry === 'adhoc_filters') return false;
-      if (entry && typeof entry === 'object' && (entry as any).name === 'adhoc_filters')
-        return false;
-      return true;
+      const n = nameOf(entry);
+      return !(typeof n === 'string' && NAMES_TO_DEDUPE.has(n));
     });
   };
-  const newSections = (config.controlPanelSections as any[]).map(section => {
-    if (!section?.controlSetRows) return section;
-    const rows = (section.controlSetRows as unknown[])
-      .map(row => filterRow(row))
-      .filter((row: any) => !Array.isArray(row) || row.length > 0);
-    // Drop sections that are empty after the strip (nothing remains).
-    if (!rows.length) return null;
-    // Only replace if something actually changed.
-    const changed = (section.controlSetRows as unknown[]).some(containsAdhocFilters);
-    return changed ? { ...section, controlSetRows: rows } : section;
-  }).filter(Boolean);
+  const newSections = (config.controlPanelSections as any[])
+    .map(section => {
+      if (!section?.controlSetRows) return section;
+      // Leave the central Filters section alone — it owns adhoc_filters.
+      const label = typeof section.label === 'string' ? section.label : '';
+      if (label === 'Filters') return section;
+      const rows = (section.controlSetRows as unknown[])
+        .map(row => filterRow(row))
+        .filter((row: any) => !Array.isArray(row) || row.length > 0);
+      if (!rows.length) return null;
+      const changed = (section.controlSetRows as unknown[]).some(
+        containsStrippable,
+      );
+      return changed ? { ...section, controlSetRows: rows } : section;
+    })
+    .filter(Boolean);
   return { ...config, controlPanelSections: newSections };
 }
 

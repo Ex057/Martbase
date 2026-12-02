@@ -58,7 +58,7 @@ import {
   relativeTokenLabel,
   relativeTokenOf,
 } from '@superset-ui/core';
-import { Select, Button, Spin, Tooltip } from 'antd';
+import { Select, Button, Spin, Tooltip, Input } from 'antd';
 import { PlusOutlined, CloseOutlined } from '@ant-design/icons';
 import styled from '@emotion/styled';
 import {
@@ -69,6 +69,20 @@ import {
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
+
+export type DHIS2FilterOp =
+  | 'IN'
+  | 'NOT IN'
+  | '=='
+  | '!='
+  | '>'
+  | '>='
+  | '<'
+  | '<='
+  | 'LIKE'
+  | 'NOT LIKE'
+  | 'IS NULL'
+  | 'IS NOT NULL';
 
 export interface DHIS2ColumnFilter {
   column: string;
@@ -82,7 +96,37 @@ export interface DHIS2ColumnFilter {
    * Display-only.
    */
   relativeLabel?: string;
+  /** Operator for the filter. Defaults to IN when omitted. */
+  op?: DHIS2FilterOp;
 }
+
+/** Operators that need no value payload. */
+const VALUELESS_OPS = new Set<DHIS2FilterOp>(['IS NULL', 'IS NOT NULL']);
+/** Operators that take a single scalar value. */
+const SCALAR_OPS = new Set<DHIS2FilterOp>([
+  '==',
+  '!=',
+  '>',
+  '>=',
+  '<',
+  '<=',
+  'LIKE',
+  'NOT LIKE',
+]);
+const OPERATOR_CHOICES: { value: DHIS2FilterOp; label: string }[] = [
+  { value: 'IN', label: 'in' },
+  { value: 'NOT IN', label: 'not in' },
+  { value: '==', label: '=' },
+  { value: '!=', label: '≠' },
+  { value: '>', label: '>' },
+  { value: '>=', label: '≥' },
+  { value: '<', label: '<' },
+  { value: '<=', label: '≤' },
+  { value: 'LIKE', label: 'like' },
+  { value: 'NOT LIKE', label: 'not like' },
+  { value: 'IS NULL', label: 'is null' },
+  { value: 'IS NOT NULL', label: 'is not null' },
+];
 
 interface DatasourceColumn {
   column_name: string;
@@ -239,6 +283,7 @@ interface FilterEntryProps {
   /** When true, values are formatted using DHIS2 period labels. */
   isPeriod: boolean;
   onValuesChange: (values: string[], relativeLabel?: string) => void;
+  onOpChange?: (op: DHIS2FilterOp) => void;
   onRemove: () => void;
   /** Full column metadata for badge + verbose name display. */
   columnMeta?: DatasourceColumn;
@@ -250,9 +295,14 @@ const FilterEntry: React.FC<FilterEntryProps> = ({
   datasetId,
   isPeriod,
   onValuesChange,
+  onOpChange,
   onRemove,
   columnMeta,
 }) => {
+  const op: DHIS2FilterOp = filter.op || 'IN';
+  const isValueless = VALUELESS_OPS.has(op);
+  const isScalar = SCALAR_OPS.has(op);
+  const isNumericOp = /^(>|>=|<|<=)$/.test(op);
   const [rawOptions, setRawOptions] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const fetchedRef = useRef(false);
@@ -357,6 +407,114 @@ const FilterEntry: React.FC<FilterEntryProps> = ({
   const displayLabel =
     columnMeta?.verbose_name || columnMeta?.column_name || filter.column;
 
+  const valueInput = (() => {
+    if (isValueless) {
+      return (
+        <span style={{ fontSize: 12, color: '#999', padding: '4px 0' }}>
+          {t('No value needed for this operator.')}
+        </span>
+      );
+    }
+    if (isScalar) {
+      // Prefer the preloaded value dropdown when we have fetched values;
+      // fall back to a plain Input for numeric/LIKE where free-typing is
+      // the expected UX.
+      const scalarValue = Array.isArray(filter.values) ? filter.values[0] ?? '' : '';
+      if (op === 'LIKE' || op === 'NOT LIKE' || isNumericOp) {
+        return (
+          <Input
+            type={isNumericOp ? 'number' : 'text'}
+            value={scalarValue}
+            placeholder={
+              isNumericOp
+                ? t('Enter a number')
+                : t('Enter a pattern (use % as wildcard)')
+            }
+            onChange={e => onValuesChange(e.target.value ? [e.target.value] : [])}
+          />
+        );
+      }
+      // == / != → single Select from preloaded values
+      return (
+        <Select
+          allowClear
+          showSearch
+          style={{ width: '100%' }}
+          placeholder={loading ? t('Loading values…') : t('Pick a value')}
+          value={scalarValue || undefined}
+          onChange={v => onValuesChange(v ? [String(v)] : [])}
+          options={fixedPeriodOptions}
+          filterOption={(input, option) =>
+            String(option?.label || '')
+              .toLowerCase()
+              .includes(input.toLowerCase()) ||
+            String(option?.value || '')
+              .toLowerCase()
+              .includes(input.toLowerCase())
+          }
+        />
+      );
+    }
+    // IN / NOT IN → multi-select with preloaded + relative period groups
+    return (
+      <Select
+        mode="multiple"
+        allowClear
+        showSearch
+        style={{ width: '100%' }}
+        placeholder={
+          loading ? t('Loading values…') : t('Select values to filter by')
+        }
+        value={filter.values}
+        onChange={handleValuesChange}
+        options={options}
+        filterOption={(input, option) => {
+          const q = input.toLowerCase();
+          return (
+            String(option?.value || '')
+              .toLowerCase()
+              .includes(q) ||
+            String(option?.label || '')
+              .toLowerCase()
+              .includes(q)
+          );
+        }}
+        tagRender={
+          isPeriod
+            ? ({ value: v, closable, onClose }) => (
+                <span
+                  className="ant-select-selection-item"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    marginRight: 4,
+                  }}
+                >
+                  {periodValueLabel(String(v))}
+                  {closable && (
+                    <CloseOutlined
+                      style={{ fontSize: 10, cursor: 'pointer' }}
+                      onClick={onClose}
+                    />
+                  )}
+                </span>
+              )
+            : undefined
+        }
+        notFoundContent={
+          loading ? null : (
+            <span style={{ fontSize: 12, color: '#aaa' }}>
+              {stagedDatasetId || datasetId
+                ? t('No values found')
+                : t('No staged dataset linked')}
+            </span>
+          )
+        }
+      />
+    );
+  })();
+
   return (
     <FilterRow>
       <FilterRowHeader>
@@ -364,6 +522,28 @@ const FilterEntry: React.FC<FilterEntryProps> = ({
           {dhis2Kind && <DHIS2ColumnTag kind={dhis2Kind} />}
           {displayLabel}
         </ColumnLabel>
+        <Select
+          size="small"
+          style={{ width: 110 }}
+          value={op}
+          onChange={(nextOp: DHIS2FilterOp) => {
+            onOpChange?.(nextOp);
+            const nextFamily = VALUELESS_OPS.has(nextOp)
+              ? 'none'
+              : SCALAR_OPS.has(nextOp)
+                ? 'scalar'
+                : 'multi';
+            const currentFamily = isValueless
+              ? 'none'
+              : isScalar
+                ? 'scalar'
+                : 'multi';
+            if (nextFamily !== currentFamily) {
+              onValuesChange([]);
+            }
+          }}
+          options={OPERATOR_CHOICES}
+        />
         <Tooltip title={t('Remove filter')}>
           <Button
             type="text"
@@ -374,63 +554,7 @@ const FilterEntry: React.FC<FilterEntryProps> = ({
         </Tooltip>
       </FilterRowHeader>
       <Spin spinning={loading} size="small">
-        <Select
-          mode="multiple"
-          allowClear
-          showSearch
-          style={{ width: '100%' }}
-          placeholder={
-            loading ? t('Loading values…') : t('Select values to filter by')
-          }
-          value={filter.values}
-          onChange={handleValuesChange}
-          options={options}
-          // Search against both the formatted label and the raw code
-          filterOption={(input, option) => {
-            const q = input.toLowerCase();
-            return (
-              String(option?.value || '')
-                .toLowerCase()
-                .includes(q) ||
-              String(option?.label || '')
-                .toLowerCase()
-                .includes(q)
-            );
-          }}
-          // Render currently-selected tags with the formatted label too
-          tagRender={
-            isPeriod
-              ? ({ value: v, closable, onClose }) => (
-                  <span
-                    className="ant-select-selection-item"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 4,
-                      marginRight: 4,
-                    }}
-                  >
-                    {periodValueLabel(String(v))}
-                    {closable && (
-                      <CloseOutlined
-                        style={{ fontSize: 10, cursor: 'pointer' }}
-                        onClick={onClose}
-                      />
-                    )}
-                  </span>
-                )
-              : undefined
-          }
-          notFoundContent={
-            loading ? null : (
-              <span style={{ fontSize: 12, color: '#aaa' }}>
-                {stagedDatasetId || datasetId
-                  ? t('No values found')
-                  : t('No staged dataset linked')}
-              </span>
-            )
-          }
-        />
+        {valueInput}
       </Spin>
     </FilterRow>
   );
