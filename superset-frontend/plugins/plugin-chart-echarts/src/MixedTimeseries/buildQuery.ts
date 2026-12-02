@@ -55,15 +55,17 @@ export default function buildQuery(formData: QueryFormData) {
   const formData1 = removeFormDataSuffix(baseFormData, '_b');
   const formData2 = retainFormDataSuffix(baseFormData, '_b');
 
-  // Get DHIS2 filters from the main formData (not the split versions)
+  // Get DHIS2 filters from the main formData (not the split versions).
+  // Legacy Series breakdown contributions (dhis2RegionSeriesClause /
+  // dhis2MonthlyPeriodsClause / dhis2RegionSeriesGroupby) are retired —
+  // users filter / group explicitly through adhoc_filters and Dimensions.
   const dhis2Filters = dhis2ColumnFilterClauses(formData);
-  const monthlyPeriodsFilters = dhis2MonthlyPeriodsClause(formData);
+  void dhis2MonthlyPeriodsClause;
+  void dhis2RegionSeriesClause;
+  void dhis2RegionSeriesGroupby;
 
   const queryContexts = [formData1, formData2].map(fd => {
-    const effectiveFormData: QueryFormData = {
-      ...fd,
-      groupby: dhis2RegionSeriesGroupby(fd, fd.groupby),
-    };
+    const effectiveFormData: QueryFormData = { ...fd };
     return buildQueryContext(effectiveFormData, baseQueryObject => {
       const existingFilters = Array.isArray(baseQueryObject.filters)
         ? baseQueryObject.filters
@@ -78,12 +80,7 @@ export default function buildQuery(formData: QueryFormData) {
           ...ensureIsArray(effectiveFormData.groupby),
         ],
         series_columns: effectiveFormData.groupby,
-        filters: [
-          ...existingFilters,
-          ...dhis2Filters,
-          ...dhis2RegionSeriesClause(effectiveFormData),
-          ...monthlyPeriodsFilters,
-        ],
+        filters: [...existingFilters, ...dhis2Filters],
         ...(isXAxisSet(formData) ? {} : { is_timeseries: true }),
       };
 

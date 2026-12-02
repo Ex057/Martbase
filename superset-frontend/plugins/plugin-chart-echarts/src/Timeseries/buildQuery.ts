@@ -47,8 +47,12 @@ import {
 } from '../../../../src/explore/components/controls/DHIS2ColumnFilterControl/shared';
 
 export default function buildQuery(formData: QueryFormData) {
-  const groupby = dhis2RegionSeriesGroupby(formData, formData.groupby);
-  const effectiveFormData: QueryFormData = { ...formData, groupby };
+  // Series breakdown UI retired — groupby is whatever the user put
+  // directly into Dimensions. No implicit mutation. dhis2RegionSeriesGroupby
+  // reference kept so legacy imports still compile.
+  void dhis2RegionSeriesGroupby;
+  const groupby = formData.groupby;
+  const effectiveFormData: QueryFormData = { ...formData };
   return buildQueryContext(effectiveFormData, baseQueryObject => {
     /* the `pivotOperatorInRuntime` determines how to pivot the dataframe returned from the raw query.
        1. If it's a time compared query, there will return a pivoted dataframe that append time compared metrics. for instance:
@@ -95,9 +99,14 @@ export default function buildQuery(formData: QueryFormData) {
     const existingFilters = Array.isArray(baseQueryObject.filters)
       ? baseQueryObject.filters
       : [];
+    // Only user-authored DHIS2 column filters contribute here — no
+    // legacy per-dimension (region / period) shims. dhis2_region_series
+    // payloads on old saved charts are IGNORED; users filter via
+    // adhoc_filters and group via Dimensions, both of which are
+    // dimension-agnostic.
     const dhis2Filters = dhis2ColumnFilterClauses(formData);
-    const monthlyPeriodsFilters = dhis2MonthlyPeriodsClause(formData);
-    const regionSeriesFilters = dhis2RegionSeriesClause(formData);
+    void dhis2MonthlyPeriodsClause;
+    void dhis2RegionSeriesClause;
 
     return [
       {
@@ -109,12 +118,7 @@ export default function buildQuery(formData: QueryFormData) {
         // todo: move `normalizeOrderBy to extractQueryFields`
         orderby: normalizeOrderBy(baseQueryObject).orderby,
         time_offsets,
-        filters: [
-          ...existingFilters,
-          ...dhis2Filters,
-          ...regionSeriesFilters,
-          ...monthlyPeriodsFilters,
-        ],
+        filters: [...existingFilters, ...dhis2Filters],
         /* Note that:
           1. The resample, rolling, cum, timeCompare operators should be after pivot.
           2. the flatOperator makes multiIndex Dataframe into flat Dataframe

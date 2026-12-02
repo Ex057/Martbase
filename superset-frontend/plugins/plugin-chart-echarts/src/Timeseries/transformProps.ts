@@ -219,10 +219,11 @@ export default function transformProps(
     stackDimension,
   }: EchartsTimeseriesFormData = { ...DEFAULT_FORM_DATA, ...formData };
   const refs: Refs = {};
-  const groupBy = dhis2RegionSeriesGroupby(
-    chartProps.rawFormData,
-    ensureIsArray(groupby),
-  );
+  // Series breakdown UI retired — groupby is whatever the user put in
+  // Dimensions, no implicit region injection from legacy
+  // dhis2_region_series payloads.
+  void dhis2RegionSeriesGroupby;
+  const groupBy = ensureIsArray(groupby);
   const labelMap: { [key: string]: string[] } = Object.entries(
     label_map,
   ).reduce((acc, entry) => {
