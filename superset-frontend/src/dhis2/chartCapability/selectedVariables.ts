@@ -33,9 +33,25 @@ export function usesVariableAxis(formData: unknown): boolean {
   const fd = formData as Record<string, unknown>;
   const flag = fd[USE_VARIABLE_AXIS_KEY];
   // Tri-state: 'off' / false → never; 'on' / true → always; 'auto' /
-  // undefined → auto-trigger when multiple metrics are selected.
+  // undefined → auto-trigger ONLY when multiple metrics are selected
+  // AND the user hasn't already chosen an x-axis. Picking an x_axis
+  // is an explicit statement that "this dimension drives the
+  // horizontal axis"; firing the bridge in that case would hijack
+  // the user's choice and start showing their x-axis column as a
+  // series instead (bug reported: period appearing as a series when
+  // period was set as x_axis).
   if (flag === 'off' || flag === false) return false;
   if (flag === 'on' || flag === true) return true;
+  const xAxisSet = (() => {
+    const x = fd.x_axis;
+    if (typeof x === 'string') return x.trim().length > 0;
+    if (x && typeof x === 'object') {
+      const name = (x as Record<string, unknown>).column_name;
+      return typeof name === 'string' && name.length > 0;
+    }
+    return false;
+  })();
+  if (xAxisSet) return false;
   const metrics = Array.isArray(fd.metrics) ? fd.metrics : [];
   return metrics.length > 1;
 }
