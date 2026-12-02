@@ -83,10 +83,17 @@ const DHIS2RegionSeriesControl = ({
     const all = datasource?.columns || [];
     const isNumericLike = (col: DatasourceColumn) => {
       const extra = parseExtra(col.extra);
-      const type = String(
+      // Strip ClickHouse "Nullable(X)", "LowCardinality(X)", "Array(X)"
+      // wrappers before matching. type_generic===0 is Superset's own
+      // numeric classification (0=NUMERIC, 1=STRING, 2=TEMPORAL).
+      if ((col as any).type_generic === 0) return true;
+      const rawType = String(
         (extra as any).type ?? (col as any).type ?? (extra as any).dataType ?? '',
-      ).toUpperCase();
-      return /^(INT|BIGINT|FLOAT|DOUBLE|NUMERIC|DECIMAL|REAL|LONG|SMALLINT|TINYINT|MONEY)/.test(
+      );
+      const type = rawType
+        .replace(/^(Nullable|LowCardinality|Array)\s*\(([^)]+)\)$/i, '$2')
+        .toUpperCase();
+      return /^(INT|BIGINT|FLOAT|DOUBLE|NUMERIC|DECIMAL|REAL|LONG|SMALLINT|TINYINT|MONEY|UINT|INT8|INT16|INT32|INT64|UINT8|UINT16|UINT32|UINT64|FLOAT32|FLOAT64|NUMBER)/i.test(
         type,
       );
     };
