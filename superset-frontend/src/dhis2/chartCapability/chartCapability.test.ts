@@ -369,7 +369,7 @@ describe('chartCapability — preprocessForVariableAxis', () => {
     role,
   });
 
-  it('rewrites x_axis for category_x and keeps groupby clean of __variable', () => {
+  it('rewrites x_axis for category_x and produces WIDE shape per groupby', () => {
     const { formData, queriesData } = preprocessForVariableAxis(
       chartPropsFactory('category_x') as any,
       'category_x',
@@ -380,12 +380,24 @@ describe('chartCapability — preprocessForVariableAxis', () => {
     expect(formData.groupby).not.toContain(VARIABLE_AXIS_COLUMN);
     // The original dimension is preserved as the series key.
     expect(formData.groupby).toEqual(['district']);
-    expect(queriesData[0].data).toHaveLength(4);
+    // WIDE shape: one row per metric name, each district is a column.
+    expect(queriesData[0].data).toHaveLength(2);
     expect(queriesData[0].data[0]).toMatchObject({
-      district: 'Kampala',
       [VARIABLE_AXIS_COLUMN]: 'tests_performed',
-      [VARIABLE_AXIS_VALUE]: 120,
+      Kampala: 120,
+      Jinja: 80,
     });
+    expect(queriesData[0].data[1]).toMatchObject({
+      [VARIABLE_AXIS_COLUMN]: 'tests_positive',
+      Kampala: 40,
+      Jinja: 20,
+    });
+    // colnames reflect the WIDE shape
+    expect(queriesData[0].colnames).toEqual([
+      VARIABLE_AXIS_COLUMN,
+      'Kampala',
+      'Jinja',
+    ]);
   });
 
   it('appends __variable to groupbyRows for row role', () => {

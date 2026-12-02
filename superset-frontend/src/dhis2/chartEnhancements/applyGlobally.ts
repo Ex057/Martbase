@@ -114,10 +114,6 @@ function stripAdhocFiltersFromSections(config: any): any {
   };
   const newSections = (config.controlPanelSections as any[]).map(section => {
     if (!section?.controlSetRows) return section;
-    // Leave our own Filters section alone — it intentionally hosts
-    // adhoc_filters as the single source of truth.
-    const label = typeof section.label === 'string' ? section.label : '';
-    if (label === 'Filters') return section;
     const rows = (section.controlSetRows as unknown[])
       .map(row => filterRow(row))
       .filter((row: any) => !Array.isArray(row) || row.length > 0);

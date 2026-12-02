@@ -190,23 +190,57 @@ export function preprocessForVariableAxis<T extends { formData: any; queriesData
       ? (chartProps.queriesData[0].data as QueryRow[])
       : [];
 
-  // Series keys = every column present on an input row that is not
-  // itself a measure column. Preserved so existing group-by dimensions
-  // continue to drive colour / tooltips / cross-filter identity.
+  // Series keys = non-metric columns on each input row. These are the
+  // groupby dimensions (e.g. region, orgUnit) that split the series.
   const metricColumnSet = new Set(metricLabels);
   const seriesKeys = rawRows[0]
     ? Object.keys(rawRows[0]).filter(k => !metricColumnSet.has(k))
     : [];
 
-  const expanded = rawRows.flatMap(row => {
-    const base: QueryRow = {};
-    for (const key of seriesKeys) base[key] = row[key];
-    return metricLabels.map(label => ({
-      ...base,
-      [VARIABLE_AXIS_COLUMN]: label,
-      [VARIABLE_AXIS_VALUE]: row[label] ?? null,
-    }));
-  });
+  // Two output shapes depending on whether a groupby / series dim is
+  // present:
+  //
+  //   NO seriesKeys  → LONG shape with __dhis2_variable + __dhis2_value
+  //                    columns. Simple pie / unsplit bar case.
+  //
+  //   WITH seriesKeys → WIDE shape: one row per metric name, with each
+  //                     groupby value projected into its own column.
+  //                     This is what extractSeries expects —
+  //                     [{ __dhis2_variable: 'm1', Ankole: 323, Bukedi: 140 },
+  //                      { __dhis2_variable: 'm2', Ankole: 276, Bukedi: 99  }]
+  //                     → one series per column (region), 2 X buckets.
+  let expanded: QueryRow[];
+  if (seriesKeys.length === 0) {
+    expanded = rawRows.flatMap(row =>
+      metricLabels.map(label => ({
+        [VARIABLE_AXIS_COLUMN]: label,
+        [VARIABLE_AXIS_VALUE]: row[label] ?? null,
+      })),
+    );
+  } else {
+    // Build the group-key for each row (joined if multi-dim).
+    const groupKeyFor = (row: QueryRow) =>
+      seriesKeys.map(k => String(row[k] ?? '')).join(' - ');
+    const uniqueGroups: string[] = [];
+    const seenGroups = new Set<string>();
+    for (const row of rawRows) {
+      const k = groupKeyFor(row);
+      if (!seenGroups.has(k)) {
+        seenGroups.add(k);
+        uniqueGroups.push(k);
+      }
+    }
+    expanded = metricLabels.map(label => {
+      const out: QueryRow = { [VARIABLE_AXIS_COLUMN]: label };
+      for (const group of uniqueGroups) {
+        out[group] = null;
+      }
+      for (const row of rawRows) {
+        out[groupKeyFor(row)] = row[label] ?? null;
+      }
+      return out;
+    });
+  }
 
   const syntheticMetric = {
     expressionType: 'SQL' as const,
@@ -251,14 +285,23 @@ export function preprocessForVariableAxis<T extends { formData: any; queriesData
   // keys — producing an empty chart because the actual data rows use
   // the __dhis2_* columns instead.
   const originalQD = chartProps.queriesData[0] ?? {};
-  const strippedLabelMap: Record<string, unknown> = {
-    [VARIABLE_AXIS_VALUE]: [VARIABLE_AXIS_VALUE],
-  };
+  // Rebuild colnames + coltypes to match the actual output shape.
+  // - LONG: [variable, value]
+  // - WIDE: [variable, ...groupKey1, groupKey2, ...]  every group
+  //         column is numeric (0); variable column is string (1).
+  const outputKeys =
+    expanded[0] && typeof expanded[0] === 'object'
+      ? Object.keys(expanded[0])
+      : [VARIABLE_AXIS_COLUMN];
+  const strippedLabelMap: Record<string, unknown> = {};
+  for (const key of outputKeys) {
+    strippedLabelMap[key] = [key];
+  }
   const newQD = {
     ...originalQD,
     data: expanded,
-    colnames: [VARIABLE_AXIS_COLUMN, VARIABLE_AXIS_VALUE],
-    coltypes: [1, 0], // 1=STRING for the variable column, 0=NUMERIC for value
+    colnames: outputKeys,
+    coltypes: outputKeys.map(k => (k === VARIABLE_AXIS_COLUMN ? 1 : 0)),
     label_map: strippedLabelMap,
     rowcount: expanded.length,
   };
