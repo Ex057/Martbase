@@ -35,6 +35,11 @@ export interface DeckPathFormData extends SqlaFormData {
 }
 
 export default function buildQuery(formData: DeckPathFormData) {
+  // DHIS2 — promote NONE metric aggregates to the column's natural
+  // dhis2_default_agg so sum/avg/etc. is emitted instead of any().
+  // User-chosen aggregates flow through unchanged.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports, global-require
+  formData = require('src/dhis2/chartCapability').normalizeFormDataMetricAggregates(formData);
   const { line_column, metric, js_columns, tooltip_contents } = formData;
 
   if (!line_column) {
