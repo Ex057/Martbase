@@ -46,6 +46,11 @@ export default function buildQuery(formData: PivotTableQueryFormData) {
   // User-chosen aggregates flow through unchanged.
   // eslint-disable-next-line @typescript-eslint/no-require-imports, global-require
   formData = require('src/dhis2/chartCapability').normalizeFormDataMetricAggregates(formData);
+  // Expand REL:: relative-period tokens inside adhoc_filters so the
+  // outgoing query carries concrete codes; the stored chart keeps the
+  // tokens and follows the calendar across runs.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports, global-require
+  formData = require('src/dhis2/chartCapability').expandRelativePeriodsInAdhocFilters(formData);
   const { groupbyColumns = [], groupbyRows = [], extra_form_data } = formData;
   const time_grain_sqla =
     extra_form_data?.time_grain_sqla || formData.time_grain_sqla;
