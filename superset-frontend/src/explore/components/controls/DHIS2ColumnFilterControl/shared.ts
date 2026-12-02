@@ -92,11 +92,24 @@ export const dhis2DataFiltersControlSetRow = [
   },
 ];
 
-/** A standalone "Data Filters" section, for charts without a natural host. */
+/**
+ * The single "Filters" section for every chart. Combines:
+ *   - DHIS2ColumnFilterControl (simplified per-column dropdown filters)
+ *   - Superset's adhoc_filters (free-form SQL / temporal range)
+ *
+ * Both are kept so users can start simple and fall back to raw SQL when
+ * the simplified picker is not enough. The adhoc_filters row previously
+ * lived inside each plugin's Query section; the composer strips it from
+ * Query when this section is injected, so the Data tab only ever shows
+ * ONE Filters section.
+ */
 export const dhis2DataFiltersSection = {
-  label: t('Data Filters'),
+  label: t('Filters'),
   expanded: true,
-  controlSetRows: [dhis2DataFiltersControlSetRow],
+  controlSetRows: [
+    dhis2DataFiltersControlSetRow,
+    ['adhoc_filters'],
+  ],
 };
 
 /**

@@ -369,6 +369,52 @@ describe('chartEnhancements — options composer', () => {
     expect(dataTabs).toHaveLength(1);
   });
 
+  it('merges adhoc_filters out of Query so Filters section is the only host', () => {
+    const {
+      applyChartEnhancementsGlobally,
+    } = require('./applyGlobally');
+    // Stub the registry with a plugin that has adhoc_filters in Query
+    // AND a separate Filters section with adhoc_filters re-hosted.
+    const mock = new Map<string, any>();
+    mock.set('fake_viz', {
+      controlPanelSections: [
+        {
+          label: 'Query',
+          controlSetRows: [['x_axis'], ['metrics'], ['adhoc_filters'], ['row_limit']],
+        },
+        {
+          label: 'Filters',
+          controlSetRows: [
+            [{ name: 'dhis2_column_filters', config: { type: 'DHIS2ColumnFilterControl' } }],
+            ['adhoc_filters'],
+          ],
+        },
+      ],
+    });
+    jest.doMock('@superset-ui/core', () => ({
+      ...jest.requireActual('@superset-ui/core'),
+      getChartControlPanelRegistry: () => ({
+        keys: () => [...mock.keys()],
+        get: (k: string) => mock.get(k),
+        registerValue: (k: string, v: any) => mock.set(k, v),
+      }),
+    }));
+    jest.resetModules();
+    const {
+      applyChartEnhancementsGlobally: applyFn,
+    } = require('./applyGlobally');
+    applyFn();
+    const result = mock.get('fake_viz');
+    const query = result.controlPanelSections.find((s: any) => s.label === 'Query');
+    const flat = (rows: any[]) =>
+      rows.flat().map((e: any) => (typeof e === 'string' ? e : e?.name));
+    expect(flat(query.controlSetRows)).not.toContain('adhoc_filters');
+    const filtersSection = result.controlPanelSections.find(
+      (s: any) => s.label === 'Filters',
+    );
+    expect(flat(filtersSection.controlSetRows)).toContain('adhoc_filters');
+  });
+
   it('adapts section labels per chart family (Pie → Slices, Radar → Spokes, Sankey → Flows)', () => {
     const pieLabels = (
       getOptionsByType('pie', baseConfig).controlPanelSections as any[]
