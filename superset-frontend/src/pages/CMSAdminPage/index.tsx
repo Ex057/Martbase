@@ -24,6 +24,8 @@ import {
   styled,
   SupersetClient,
   t,
+  isFeatureEnabled,
+  FeatureFlag,
 } from '@superset-ui/core';
 import {
   AppstoreOutlined,
@@ -4779,18 +4781,26 @@ export default function CMSAdminPage() {
   return (
     <AdminShell style={SHELL_STYLE}>
       {contextHolder}
-      <TopBar>
-        <TopBarBrand>
-          <TopBarBrandIcon>
-            <LayoutOutlined />
-          </TopBarBrandIcon>
-          <div className="brand-text">
-            <span className="brand-label">{t('Portal Administration')}</span>
-            <span className="brand-title">{t('CMS Pages')}</span>
-          </div>
-        </TopBarBrand>
-        <TopBarActions>{adminActions}</TopBarActions>
-      </TopBar>
+      {/*
+        UI_CLEAN_MODE drops the green secondary TopBar entirely — the
+        CMS page title is already surfaced via the Header below, and
+        action buttons move alongside the tab bar through adminActions.
+        Non-clean mode keeps the original two-header layout.
+      */}
+      {!isFeatureEnabled(FeatureFlag.UiCleanMode) && (
+        <TopBar>
+          <TopBarBrand>
+            <TopBarBrandIcon>
+              <LayoutOutlined />
+            </TopBarBrandIcon>
+            <div className="brand-text">
+              <span className="brand-label">{t('Portal Administration')}</span>
+              <span className="brand-title">{t('CMS Pages')}</span>
+            </div>
+          </TopBarBrand>
+          <TopBarActions>{adminActions}</TopBarActions>
+        </TopBar>
+      )}
       <ShellBody>
         <TabBar>
           {adminNavItems.map(item => (
@@ -4853,14 +4863,27 @@ export default function CMSAdminPage() {
           <ContentStack>
             <Header>
               <TitleGroup>
-                <Eyebrow>{tabTitleMap[requestedTab]}</Eyebrow>
+                {/* UI_CLEAN_MODE drops the redundant Eyebrow (small gray
+                    text above the Title that just repeats the tab name)
+                    and the Subtitle (one-line description that moves
+                    into tooltips per the plan). */}
+                {!isFeatureEnabled(FeatureFlag.UiCleanMode) && (
+                  <Eyebrow>{tabTitleMap[requestedTab]}</Eyebrow>
+                )}
                 <Title>
                   {requestedTab === 'studio'
                     ? draftPage?.title || t('Page Studio')
                     : tabTitleMap[requestedTab]}
                 </Title>
-                <Subtitle>{tabSubtitleMap[requestedTab]}</Subtitle>
+                {!isFeatureEnabled(FeatureFlag.UiCleanMode) && (
+                  <Subtitle>{tabSubtitleMap[requestedTab]}</Subtitle>
+                )}
               </TitleGroup>
+              {/* In clean mode the TopBar is gone, so render the admin
+                  action buttons here next to the title. */}
+              {isFeatureEnabled(FeatureFlag.UiCleanMode) && (
+                <Space wrap>{adminActions}</Space>
+              )}
               {requestedTab === 'pages' ? (
                 <Tag color="blue">{t('%s pages', data?.pages.length || 0)}</Tag>
               ) : requestedTab === 'studio' && draftPage ? (
