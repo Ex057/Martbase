@@ -61,13 +61,6 @@ export const xAxisMixin = {
   description: (state: ControlPanelState) =>
     getAxisLabel(state?.form_data).description,
   validators: [validateNonEmpty],
-  mapStateToProps: (state: ControlPanelState) => {
-    // Skip "X-axis is required" when Data Variables will synthesise it.
-    if (isVariableAxisActive(state?.form_data as any)) {
-      return { validators: [] };
-    }
-    return { validators: [validateNonEmpty] };
-  },
   initialValue: (control: ControlState, state: ControlPanelState | null) => {
     if (
       state?.form_data?.granularity_sqla &&
@@ -79,6 +72,18 @@ export const xAxisMixin = {
     return undefined;
   },
   default: undefined,
+};
+
+/**
+ * Exported so dndXAxisControl can wrap it inside a mapStateToProps
+ * that still merges in the base control's options/savedMetrics.
+ * Used by dndXAxisControl in dndControls.tsx.
+ */
+export const xAxisValidatorsFromState = (state: ControlPanelState) => {
+  if (isVariableAxisActive(state?.form_data as any)) {
+    return [];
+  }
+  return [validateNonEmpty];
 };
 
 export const temporalColumnMixin: Pick<BaseControlConfig, 'mapStateToProps'> &

@@ -74,19 +74,37 @@ const DHIS2RegionSeriesControl = ({
   const [monthlyPeriodValues, setMonthlyPeriodValues] = useState<string[]>();
   const [loading, setLoading] = useState(false);
   const [loadingPeriods, setLoadingPeriods] = useState(false);
-  // Accept ANY categorical dimension column (not just DHIS2 org-unit
-  // hierarchies). Org-unit columns still sort first so DHIS2 users see
-  // familiar options at the top; after that, every non-numeric column
-  // from the datasource is available — programmes, data-element groups,
-  // custom dimensions, periods, status flags, etc.
+  // Series breakdown offers DIMENSION columns only — excluding numeric
+  // / measure columns ("data variables"). A column is eligible when it
+  // is groupable, non-numeric, and not flagged as a DHIS2 data element
+  // / indicator. Org-unit hierarchy columns still rank first so DHIS2
+  // users see familiar options at the top.
   const columns = useMemo(() => {
     const all = datasource?.columns || [];
     const isNumericLike = (col: DatasourceColumn) => {
       const extra = parseExtra(col.extra);
-      const type = String((extra as any).type ?? (col as any).type ?? '').toUpperCase();
-      return /^(INT|BIGINT|FLOAT|DOUBLE|NUMERIC|DECIMAL|REAL|LONG)/.test(type);
+      const type = String(
+        (extra as any).type ?? (col as any).type ?? (extra as any).dataType ?? '',
+      ).toUpperCase();
+      return /^(INT|BIGINT|FLOAT|DOUBLE|NUMERIC|DECIMAL|REAL|LONG|SMALLINT|TINYINT|MONEY)/.test(
+        type,
+      );
     };
-    const eligible = all.filter(col => !isNumericLike(col));
+    const isMetricColumn = (col: DatasourceColumn) => {
+      const extra = parseExtra(col.extra);
+      // Superset flags: groupby=false → non-dimension; is_dttm handled
+      // separately below.
+      if ((col as any).groupby === false) return true;
+      if ((col as any).filterable === false) return true;
+      if ((col as any).is_metric === true) return true;
+      if ((extra as any).dhis2_is_data_element === true) return true;
+      if ((extra as any).dhis2_is_indicator === true) return true;
+      if ((extra as any).dhis2_is_metric === true) return true;
+      return false;
+    };
+    const eligible = all.filter(
+      col => !isNumericLike(col) && !isMetricColumn(col),
+    );
     return eligible
       .map(col => ({
         col,
