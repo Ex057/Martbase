@@ -220,8 +220,14 @@ export function preprocessForVariableAxis<T extends { formData: any; queriesData
   ];
 
   if (role === 'category_x') {
+    // ``__dhis2_variable`` goes on the X axis ONLY — do not also push it
+    // into ``groupby``. Doing so makes ECharts treat (dim × metric) as a
+    // compound series dimension, which produces phantom "total" bars
+    // alongside each disaggregation. Series come from the plugin's
+    // existing groupby (e.g. orgUnit ownership); the X axis categories
+    // are the metric names.
     patch.x_axis = VARIABLE_AXIS_COLUMN;
-    patch.groupby = groupbyWithVariable;
+    patch.groupby = ensureArray((formData as Record<string, unknown>).groupby);
   } else if (role === 'category_y') {
     patch.groupby = groupbyWithVariable;
   } else if (role === 'row') {

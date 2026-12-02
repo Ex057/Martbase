@@ -369,13 +369,17 @@ describe('chartCapability — preprocessForVariableAxis', () => {
     role,
   });
 
-  it('rewrites x_axis + groupby for category_x', () => {
+  it('rewrites x_axis for category_x and keeps groupby clean of __variable', () => {
     const { formData, queriesData } = preprocessForVariableAxis(
       chartPropsFactory('category_x') as any,
       'category_x',
     );
     expect(formData.x_axis).toBe(VARIABLE_AXIS_COLUMN);
-    expect(formData.groupby).toContain(VARIABLE_AXIS_COLUMN);
+    // Must NOT be in groupby — otherwise ECharts builds (ownership ×
+    // metric) compound series and renders phantom "total" bars.
+    expect(formData.groupby).not.toContain(VARIABLE_AXIS_COLUMN);
+    // The original dimension is preserved as the series key.
+    expect(formData.groupby).toEqual(['district']);
     expect(queriesData[0].data).toHaveLength(4);
     expect(queriesData[0].data[0]).toMatchObject({
       district: 'Kampala',
