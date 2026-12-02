@@ -330,9 +330,23 @@ describe('chartCapability — Selected variables bridge', () => {
     expect(rows[3]).toEqual({ period: '202602', variable: 'm2', value: 22 });
   });
 
-  it('usesVariableAxis reads the opt-in flag', () => {
+  it('usesVariableAxis: opt-in flag still works and takes precedence', () => {
     expect(usesVariableAxis({})).toBe(false);
     expect(usesVariableAxis({ dhis2_use_variable_axis: true })).toBe(true);
+    // Explicit opt-out wins over the multi-metric auto-trigger.
+    expect(
+      usesVariableAxis({
+        dhis2_use_variable_axis: false,
+        metrics: [{ label: 'a' }, { label: 'b' }],
+      }),
+    ).toBe(false);
+  });
+
+  it('usesVariableAxis: auto-triggers when metrics.length > 1', () => {
+    expect(usesVariableAxis({ metrics: [{ label: 'only' }] })).toBe(false);
+    expect(
+      usesVariableAxis({ metrics: [{ label: 'a' }, { label: 'b' }] }),
+    ).toBe(true);
   });
 });
 
@@ -379,7 +393,7 @@ describe('chartCapability — preprocessForVariableAxis', () => {
     expect(formData.groupby).toContain(VARIABLE_AXIS_COLUMN);
   });
 
-  it('is a no-op when the flag is off', () => {
+  it('is a no-op when the flag is explicitly off', () => {
     const props = {
       ...chartPropsFactory('category_x'),
       formData: {
@@ -388,6 +402,41 @@ describe('chartCapability — preprocessForVariableAxis', () => {
       },
     };
     const result = preprocessForVariableAxis(props as any, 'category_x');
+    expect(result).toBe(props);
+  });
+
+  it('auto-triggers for multi-metric charts without the flag', () => {
+    const props = {
+      formData: {
+        // no dhis2_use_variable_axis flag — relies on auto-trigger
+        metrics: [{ label: 'tests_performed' }, { label: 'tests_positive' }],
+        groupby: ['district'],
+      },
+      queriesData: [
+        {
+          data: [{ district: 'Kampala', tests_performed: 120, tests_positive: 40 }],
+        },
+      ],
+    };
+    const { formData, queriesData } = preprocessForVariableAxis(
+      props as any,
+      'category_x',
+    );
+    expect(formData.x_axis).toBe(VARIABLE_AXIS_COLUMN);
+    expect(queriesData[0].data).toHaveLength(2);
+  });
+
+  it('respects autoTrigger=false even with multi-metric', () => {
+    const props = {
+      formData: {
+        metrics: [{ label: 'a' }, { label: 'b' }],
+        groupby: ['district'],
+      },
+      queriesData: [{ data: [{ district: 'Kampala', a: 1, b: 2 }] }],
+    };
+    const result = preprocessForVariableAxis(props as any, 'category_x', {
+      autoTrigger: false,
+    });
     expect(result).toBe(props);
   });
 

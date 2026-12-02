@@ -30,7 +30,11 @@ type QueryRow = Record<string, unknown>;
 
 export function usesVariableAxis(formData: unknown): boolean {
   if (!formData || typeof formData !== 'object') return false;
-  return Boolean((formData as Record<string, unknown>)[USE_VARIABLE_AXIS_KEY]);
+  const fd = formData as Record<string, unknown>;
+  if (fd[USE_VARIABLE_AXIS_KEY] === false) return false;
+  if (fd[USE_VARIABLE_AXIS_KEY]) return true;
+  const metrics = Array.isArray(fd.metrics) ? fd.metrics : [];
+  return metrics.length > 1;
 }
 
 /**
@@ -163,9 +167,16 @@ type FormDataPatch = {
 export function preprocessForVariableAxis<T extends { formData: any; queriesData: any[] }>(
   chartProps: T,
   role: VariableAxisRole,
+  options: { autoTrigger?: boolean } = {},
 ): T {
   const formData = chartProps.formData;
-  if (!usesVariableAxis(formData)) return chartProps;
+  const { autoTrigger = true } = options;
+  if (!autoTrigger) {
+    const explicit = (formData as Record<string, unknown>)?.[USE_VARIABLE_AXIS_KEY];
+    if (!explicit) return chartProps;
+  } else if (!usesVariableAxis(formData)) {
+    return chartProps;
+  }
 
   const metrics = extractMetrics(formData);
   if (metrics.length < 2) return chartProps;

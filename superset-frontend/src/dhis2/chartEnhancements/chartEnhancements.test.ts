@@ -13,6 +13,10 @@
 import {
   ENHANCED_FORM_KEYS,
   applyEnhancementsToECharts,
+  DATA_VARIABLES_CONTROL_NAME,
+  DATA_VARIABLES_ELIGIBLE_VIZ_TYPES,
+  DATA_VARIABLES_SECTION_LABEL,
+  dataVariablesSection,
   densityFactor,
   formatNullable,
   isDarkTheme,
@@ -252,6 +256,38 @@ describe('chartEnhancements — applyEnhancementsToECharts', () => {
   it('handles an empty option gracefully', () => {
     const out = applyEnhancementsToECharts({} as any, {});
     expect(out).toEqual({});
+  });
+});
+
+describe('chartEnhancements — Data Variables section (optional)', () => {
+  it('still exposes the shared section + control for plugins that opt in', () => {
+    // The checkbox is no longer injected globally — multi-metric auto-
+    // triggers the variable axis — but the section stays exported so a
+    // plugin author can still add a visible override toggle.
+    expect(DATA_VARIABLES_SECTION_LABEL).toBeDefined();
+    expect(DATA_VARIABLES_CONTROL_NAME).toBe('dhis2_use_variable_axis');
+    expect((dataVariablesSection as any).controlSetRows[0][0].name).toBe(
+      DATA_VARIABLES_CONTROL_NAME,
+    );
+  });
+
+  it('lists the core cartesian + composition families as eligible', () => {
+    const expected = [
+      'echarts_timeseries_bar',
+      'echarts_timeseries_line',
+      'echarts_area',
+      'mixed_timeseries',
+      'pie',
+      'funnel',
+      'treemap_v2',
+      'sunburst_v2',
+      'heatmap_v2',
+      'histogram_v2',
+      'box_plot',
+    ];
+    for (const key of expected) {
+      expect(DATA_VARIABLES_ELIGIBLE_VIZ_TYPES.has(key)).toBe(true);
+    }
   });
 });
 

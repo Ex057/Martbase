@@ -133,7 +133,9 @@ import { applyEnhancementsToECharts } from 'src/dhis2/chartEnhancements';
 export default function transformProps(
   rawChartProps: EchartsMixedTimeseriesProps,
 ): EchartsMixedTimeseriesChartTransformedProps {
-  const chartProps = preprocessForVariableAxis(rawChartProps, 'category_x');
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'category_x', {
+    autoTrigger: false,
+  });
   const {
     width,
     height,

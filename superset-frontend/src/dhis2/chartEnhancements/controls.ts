@@ -278,6 +278,46 @@ export const responsiveLegendRow = [
 ];
 
 export const ADVANCED_SECTION_LABEL = t('Advanced options');
+export const DATA_VARIABLES_SECTION_LABEL = t('Data Variables');
+
+/**
+ * "Data Variables" section — the flexibility toggle that lets any
+ * statistically-supported chart place the selected metric names on
+ * its primary dimension axis (X-axis / slices / rows / stages /
+ * spokes). Shipped as a stand-alone section so it appears prominently
+ * alongside Query, not buried in Advanced options.
+ *
+ * The transform side is handled by preprocessForVariableAxis which
+ * is already wired into every eligible plugin's transformProps.
+ */
+export const DATA_VARIABLES_CONTROL_NAME = 'dhis2_use_variable_axis';
+
+export const dataVariablesSection = {
+  label: DATA_VARIABLES_SECTION_LABEL,
+  expanded: true,
+  description: t(
+    'Group values by the selected Metrics instead of a dataset dimension. '
+      + 'Mirrors DHIS2 Visualizer — metric names become the chart\'s primary '
+      + 'axis categories, slices, rows or stages depending on the chart type.',
+  ),
+  controlSetRows: [
+    [
+      {
+        name: DATA_VARIABLES_CONTROL_NAME,
+        config: {
+          type: 'CheckboxControl',
+          label: t('Use metric names as the axis'),
+          description: t(
+            'When on, each selected Metric becomes one chart category / slice / '
+              + 'row. Any existing axis dimension carries over as Series or Panel.',
+          ),
+          renderTrigger: true,
+          default: false,
+        },
+      },
+    ],
+  ],
+};
 
 /** All advanced-options rows in the order they should appear. */
 export function advancedSectionRows() {

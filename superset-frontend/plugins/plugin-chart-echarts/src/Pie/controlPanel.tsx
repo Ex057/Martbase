@@ -67,32 +67,6 @@ const config: ControlPanelConfig = {
     },
     chartTitleSection,
     dhis2DataFiltersSection,
-    // Flexibility — let the author use metric names as slices.
-    {
-      label: t('Data Variables'),
-      expanded: true,
-      description: t(
-        'Group values by the selected Metrics instead of a slice dimension. '
-          + 'Mirrors DHIS2 Visualizer — metric names become slice labels.',
-      ),
-      controlSetRows: [
-        [
-          {
-            name: 'dhis2_use_variable_axis',
-            config: {
-              type: 'CheckboxControl',
-              label: t('Use metric names as slices'),
-              description: t(
-                'When on, each selected Metric becomes one slice. Any existing '
-                  + 'slice dimension carries over as Panel.',
-              ),
-              renderTrigger: true,
-              default: false,
-            },
-          },
-        ],
-      ],
-    },
     {
       label: t('Chart Options'),
       expanded: true,

@@ -292,35 +292,6 @@ const config: ControlPanelConfig = {
     chartTitleSection,
     dhis2DataFiltersSection,
     dhis2RegionSeriesSection,
-    // Flexibility: let the author place the Selected Data Variables
-    // (metric names) on the X axis — mirrors DHIS2 Visualizer Bar.
-    {
-      label: t('Data Variables'),
-      expanded: true,
-      description: t(
-        'Group values by the selected Metrics instead of a column dimension. '
-          + 'Mirrors DHIS2 Visualizer — the metric names become the X-axis '
-          + 'categories and the original X / Dimensions move into Series.',
-      ),
-      controlSetRows: [
-        [
-          {
-            name: 'dhis2_use_variable_axis',
-            config: {
-              type: 'CheckboxControl',
-              label: t('Use metric names as the X axis'),
-              description: t(
-                'When on, the selected Metrics become the X-axis categories. '
-                  + 'Any existing X / Dimensions carry over as Series. Leave off '
-                  + 'for the default behaviour.',
-              ),
-              renderTrigger: true,
-              default: false,
-            },
-          },
-        ],
-      ],
-    },
     {
       label: t('Chart Orientation'),
       expanded: true,

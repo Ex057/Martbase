@@ -13,24 +13,64 @@
 /**
  * ``applyChartEnhancementsGlobally`` iterates every registered chart
  * plugin and rewrites its ``controlPanel`` with the shared advanced
- * section. Call this once after plugin registration (e.g. at the end of
- * MainPreset's constructor). The control-panel registry allows overwrite,
- * so the enhanced config seamlessly replaces the original — and the HOF
- * is idempotent, so calling the installer more than once never
- * duplicates the section.
+ * section plus — for every statistically supported chart — a prominent
+ * "Data Variables" section exposing the Selected-variables toggle.
+ *
+ * Call this once after plugin registration (e.g. at the end of
+ * MainPreset's constructor). The control-panel registry allows
+ * overwrite, so the enhanced config seamlessly replaces the original —
+ * and the HOFs are idempotent, so calling the installer more than once
+ * never duplicates a section.
  */
 
 import { getChartControlPanelRegistry } from '@superset-ui/core';
 import { withEnhancedControls } from './withEnhancedControls';
 
+/**
+ * Charts whose transformProps already call preprocessForVariableAxis.
+ * Each entry is a registered viz_type key; keep in sync with the files
+ * that import preprocessForVariableAxis from src/dhis2/chartCapability.
+ */
+const DATA_VARIABLES_ELIGIBLE_VIZ_TYPES: ReadonlySet<string> = new Set([
+  // Cartesian + distribution
+  'echarts_timeseries',
+  'echarts_timeseries_bar',
+  'echarts_timeseries_line',
+  'echarts_timeseries_smooth',
+  'echarts_timeseries_step',
+  'echarts_timeseries_scatter',
+  'echarts_area',
+  'mixed_timeseries',
+  'waterfall',
+  'heatmap_v2',
+  'histogram_v2',
+  'box_plot',
+  // Composition / hierarchy
+  'pie',
+  'funnel',
+  'treemap_v2',
+  'sunburst_v2',
+  // Tables / KPI / specialised — bridge wired via DHIS2 Charts
+  'summary',
+  'marquee_kpi',
+  'slideshow',
+  'cohort_cascade',
+]);
+
+export { DATA_VARIABLES_ELIGIBLE_VIZ_TYPES };
+
 export function applyChartEnhancementsGlobally(): void {
   const registry = getChartControlPanelRegistry();
-  // The registry's keys() returns the registered viz_types.
   const keys: string[] = ((registry as any).keys?.() ?? []) as string[];
   for (const key of keys) {
     const current = registry.get(key);
     if (!current) continue;
-    const enhanced = withEnhancedControls(current as any);
+    // Multi-metric → variable axis is now auto-triggered inside the
+    // transform (see preprocessForVariableAxis). The explicit checkbox
+    // section stays available for charts whose authors opt in via their
+    // own control panel, but it is no longer injected globally.
+    const enhanced: any = withEnhancedControls(current as any);
     registry.registerValue(key, enhanced as any);
   }
 }
+
