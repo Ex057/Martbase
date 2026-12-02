@@ -223,12 +223,6 @@ export function preprocessForVariableAxis<T extends { formData: any; queriesData
   ];
 
   if (role === 'category_x') {
-    // ``__dhis2_variable`` goes on the X axis ONLY — do not also push it
-    // into ``groupby``. Doing so makes ECharts treat (dim × metric) as a
-    // compound series dimension, which produces phantom "total" bars
-    // alongside each disaggregation. Series come from the plugin's
-    // existing groupby (e.g. orgUnit ownership); the X axis categories
-    // are the metric names.
     patch.x_axis = VARIABLE_AXIS_COLUMN;
     patch.groupby = ensureArray((formData as Record<string, unknown>).groupby);
   } else if (role === 'category_y') {
@@ -249,13 +243,43 @@ export function preprocessForVariableAxis<T extends { formData: any; queriesData
   patch.metrics = [syntheticMetric];
   patch.metric = syntheticMetric;
 
+  // Rebuild queriesData[0] with the expanded rows AND strip the
+  // response's label_map (which maps SQL expressions back to the
+  // ORIGINAL metric names). If we leave label_map intact, the
+  // downstream extractSeries / verboseMap merges in those original
+  // names and ECharts ends up creating series by the pre-pivot metric
+  // keys — producing an empty chart because the actual data rows use
+  // the __dhis2_* columns instead.
+  const originalQD = chartProps.queriesData[0] ?? {};
+  const strippedLabelMap: Record<string, unknown> = {
+    [VARIABLE_AXIS_VALUE]: [VARIABLE_AXIS_VALUE],
+  };
+  const newQD = {
+    ...originalQD,
+    data: expanded,
+    colnames: [VARIABLE_AXIS_COLUMN, VARIABLE_AXIS_VALUE],
+    coltypes: [1, 0], // 1=STRING for the variable column, 0=NUMERIC for value
+    label_map: strippedLabelMap,
+    rowcount: expanded.length,
+  };
+
+  // Some downstream code (echarts_timeseries' transformProps) reads
+  // `rawFormData.x_axis` rather than the merged `formData.x_axis`, so
+  // we patch both to keep them in sync. Without this the X axis stays
+  // empty from the renderer's view and extractSeries treats every
+  // column (including __dhis2_variable) as a series, producing an
+  // apparently empty bar chart.
+  const rawFormData = (chartProps as any).rawFormData;
+  const patchedRaw =
+    rawFormData && typeof rawFormData === 'object'
+      ? { ...rawFormData, ...patch }
+      : rawFormData;
+
   return {
     ...chartProps,
     formData: { ...formData, ...patch },
-    queriesData: [
-      { ...chartProps.queriesData[0], data: expanded },
-      ...chartProps.queriesData.slice(1),
-    ],
+    rawFormData: patchedRaw,
+    queriesData: [newQD, ...chartProps.queriesData.slice(1)],
   };
 }
 
