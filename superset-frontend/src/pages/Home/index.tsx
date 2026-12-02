@@ -38,6 +38,7 @@ import {
   setItem,
 } from 'src/utils/localStorageHelpers';
 import withToasts from 'src/components/MessageToasts/withToasts';
+import StandardPage from 'src/components/StandardPage';
 import {
   CardContainer,
   createErrorHandler,
@@ -438,6 +439,17 @@ function Welcome({ user, addDangerToast }: WelcomeProps) {
   const isRecentActivityLoading =
     !activityData?.[TableTab.Other] && !activityData?.[TableTab.Viewed];
 
+  // UI_CLEAN_MODE — trim the welcome page per
+  // docs/osx-dec-changes/UI_Enhancements_Plan.md §4.1:
+  //   - wrap in the shared <StandardPage> (title "Home")
+  //   - hide Saved queries entirely when the user has none
+  //   - no secondary SubMenu row — the global nav already carries Home
+  // The legacy layout below is preserved for deployments that keep
+  // UI_CLEAN_MODE off (default).
+  const cleanMode = isFeatureEnabled(FeatureFlag.UiCleanMode);
+  const hideSavedQueries =
+    cleanMode && Array.isArray(queryData) && queryData.length === 0;
+
   const menuData: SubMenuProps = {
     activeChild: 'Home',
     name: t('Home'),
@@ -460,14 +472,8 @@ function Welcome({ user, addDangerToast }: WelcomeProps) {
     ];
   }
 
-  return (
-    <>
-      {SubmenuExtension ? (
-        <SubmenuExtension {...menuData} />
-      ) : (
-        <SubMenu {...menuData} />
-      )}
-      <WelcomeContainer>
+  const body = (
+    <WelcomeContainer>
         {WelcomeMessageExtension && <WelcomeMessageExtension />}
         {WelcomeTopExtension && <WelcomeTopExtension />}
         {WelcomeMainExtension && <WelcomeMainExtension />}
@@ -541,7 +547,7 @@ function Welcome({ user, addDangerToast }: WelcomeProps) {
                     />
                   ),
                 },
-                ...(canReadSavedQueries
+                ...(canReadSavedQueries && !hideSavedQueries
                   ? [
                       {
                         key: 'saved-queries',
@@ -563,7 +569,21 @@ function Welcome({ user, addDangerToast }: WelcomeProps) {
             />
           </>
         )}
-      </WelcomeContainer>
+    </WelcomeContainer>
+  );
+
+  if (cleanMode) {
+    return <StandardPage title={t('Home')}>{body}</StandardPage>;
+  }
+
+  return (
+    <>
+      {SubmenuExtension ? (
+        <SubmenuExtension {...menuData} />
+      ) : (
+        <SubMenu {...menuData} />
+      )}
+      {body}
     </>
   );
 }
