@@ -36,6 +36,7 @@ import {
   temporalColumnMixin,
   datePickerInAdhocFilterMixin,
   xAxisMixin,
+  xAxisValidatorsFromState,
 } from '..';
 
 type Control = {
@@ -292,4 +293,16 @@ export const dndGranularitySqlaControl: typeof dndSeriesControl = {
 export const dndXAxisControl: typeof dndGroupByControl = {
   ...dndGroupByControl,
   ...xAxisMixin,
+  // Merge the base control's mapStateToProps (which supplies the
+  // column options) with a dynamic validators swap for the DHIS2
+  // Data Variables mode. Must spread AFTER xAxisMixin so this
+  // function is the one assigned.
+  mapStateToProps(state, controlState) {
+    const base =
+      (dndGroupByControl.mapStateToProps as any)?.(state, controlState) ?? {};
+    return {
+      ...base,
+      validators: xAxisValidatorsFromState(state as any),
+    };
+  },
 };

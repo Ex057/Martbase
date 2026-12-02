@@ -27,13 +27,15 @@
  * period values to filter on.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { SupersetClient, t, periodSelectLabel } from '@superset-ui/core';
-import { Select } from '@superset-ui/core/components';
 import {
+  SupersetClient,
+  t,
+  periodSelectLabel,
   RELATIVE_PERIOD_PREFIX,
   getVisibleRelativeGroups,
   expandRelativePeriod,
-} from 'src/explore/components/controls/DHIS2ColumnFilterControl/relativePeriods';
+} from '@superset-ui/core';
+import { Select } from '@superset-ui/core/components';
 
 // Distinct period codes are stable per serving table — cache across opens.
 const distinctCache: Record<string, string[]> = {};

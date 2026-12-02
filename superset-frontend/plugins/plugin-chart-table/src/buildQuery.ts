@@ -24,6 +24,7 @@ import {
   QueryMode,
   QueryObject,
   buildQueryContext,
+  dhis2ColumnFilterClauses,
   ensureIsArray,
   getMetricLabel,
   isPhysicalColumn,
@@ -37,31 +38,6 @@ import {
 import { isEmpty } from 'lodash';
 import { TableChartFormData } from './types';
 import { updateTableOwnState } from './DataTable/utils/externalAPIs';
-
-/** Simplified DHIS2 filter clause builder for the Table plugin. */
-function dhis2ColumnFilterClauses(
-  formData: Record<string, unknown> | undefined,
-): Array<{ col: string; op: 'IN'; val: string[] }> {
-  const raw = (formData?.dhis2ColumnFilters ??
-    formData?.dhis2_column_filters) as
-    | Array<{ column: string; values: string[] }>
-    | undefined;
-  if (!Array.isArray(raw)) return [];
-
-  return raw
-    .filter(
-      filter =>
-        filter?.column &&
-        Array.isArray(filter.values) &&
-        filter.values.length > 0,
-    )
-    .map(filter => ({
-      col: filter.column,
-      op: 'IN' as const,
-      val: filter.values,
-    }))
-    .filter(clause => clause.val.length > 0);
-}
 
 /**
  * Infer query mode from form data. If `all_columns` is set, then raw records mode,
@@ -83,6 +59,11 @@ const buildQuery: BuildQuery<TableChartFormData> = (
   formData: TableChartFormData,
   options,
 ) => {
+  // DHIS2 — promote NONE metric aggregates to the column's natural
+  // dhis2_default_agg so sum/avg/etc. is emitted instead of any().
+  // User-chosen aggregates flow through unchanged.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports, global-require
+  formData = require('src/dhis2/chartCapability').normalizeFormDataMetricAggregates(formData);
   const {
     percent_metrics: percentMetrics,
     order_desc: orderDesc = false,

@@ -92,6 +92,13 @@ export interface Props {
   partitionColumn: string;
   operators?: Operators[];
   validHandler: (isValid: boolean) => void;
+  /**
+   * Other adhoc filters currently set on the chart. The value dropdown
+   * passes them to the /column/values/ endpoint as cascade parents so
+   * the suggestions narrow to only values that co-exist in the data
+   * with the user's other filter selections.
+   */
+  siblingAdhocFilters?: AdhocFilter[];
 }
 
 export interface AdvancedDataTypesState {
@@ -390,9 +397,33 @@ const AdhocFilterEditPopoverSimpleTabContent: FC<Props> = props => {
           controller.abort();
         }
         setLoadingComparatorSuggestions(true);
+        // Build cascade payload from sibling IN/NOT-IN filters so the
+        // value suggestions narrow to combinations that actually exist
+        // in the data. Empty payload → backend behaves as before.
+        const cascade: Record<string, string[]> = {};
+        const siblings = (props.siblingAdhocFilters || []) as any[];
+        for (const sib of siblings) {
+          if (!sib || sib === props.adhocFilter) continue;
+          const sibSubject: string | undefined = sib.subject;
+          const sibOp: string | undefined = sib.operator || sib.operatorId;
+          const sibVal: unknown = sib.comparator;
+          if (
+            typeof sibSubject !== 'string' ||
+            sibSubject === col ||
+            (sibOp !== 'IN' && sibOp !== undefined)
+          ) {
+            continue;
+          }
+          if (Array.isArray(sibVal) && sibVal.length > 0) {
+            cascade[sibSubject] = sibVal.map(String);
+          }
+        }
+        const qs = Object.keys(cascade).length
+          ? `?cascade=${encodeURIComponent(JSON.stringify(cascade))}`
+          : '';
         SupersetClient.get({
           signal,
-          endpoint: `/api/v1/datasource/${datasource.type}/${datasource.id}/column/${col}/values/`,
+          endpoint: `/api/v1/datasource/${datasource.type}/${datasource.id}/column/${col}/values/${qs}`,
         })
           .then(({ json }) => {
             setSuggestions(
@@ -414,7 +445,9 @@ const AdhocFilterEditPopoverSimpleTabContent: FC<Props> = props => {
     if (!datePicker) {
       refreshComparatorSuggestions();
     }
-  }, [props.adhocFilter.subject]);
+    // Re-fetch whenever the sibling filter payload changes so the
+    // cascade suggestions stay in sync with other filter rows.
+  }, [props.adhocFilter.subject, JSON.stringify(props.siblingAdhocFilters || [])]);
 
   useEffect(() => {
     if (isFeatureEnabled(FeatureFlag.EnableAdvancedDataTypes)) {

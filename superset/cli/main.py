@@ -79,10 +79,44 @@ for load, module_name, is_pkg in pkgutil.walk_packages(  # noqa: B007
 @superset.command()
 @with_appcontext
 @transaction()
-def init() -> None:
+@click.option(
+    "--skip-clickhouse",
+    is_flag=True,
+    default=False,
+    help="Skip the ClickHouse bootstrap step (for air-gapped installs).",
+)
+def init(skip_clickhouse: bool = False) -> None:
     """Inits the Superset application"""
     appbuilder.add_permissions(update_perms=True)
     security_manager.sync_role_definitions()
+    if not skip_clickhouse:
+        # Attempt to bring the local DHIS2 ClickHouse staging engine up.
+        # Silent no-op when the binary isn't installed or a server is
+        # already running on the expected port.
+        try:
+            from superset.local_staging.admin_tools import (
+                _bootstrap_clickhouse_server,
+            )
+
+            result = _bootstrap_clickhouse_server()
+            if result.get("ran"):
+                rc = result.get("returncode")
+                if rc == 0:
+                    print(Fore.GREEN + "ClickHouse staging bootstrap: ok" + Style.RESET_ALL)
+                else:
+                    print(
+                        Fore.YELLOW
+                        + f"ClickHouse staging bootstrap: skipped (rc={rc}). "
+                        "Install `clickhouse` locally or run "
+                        "scripts/bootstrap-clickhouse.sh after resolving."
+                        + Style.RESET_ALL
+                    )
+        except Exception as exc:  # pylint: disable=broad-except
+            print(
+                Fore.YELLOW
+                + f"ClickHouse staging bootstrap skipped: {exc}"
+                + Style.RESET_ALL
+            )
 
 
 @superset.command()

@@ -166,7 +166,6 @@ test('should compile query object B', () => {
     row_offset: undefined,
     series_columns: [],
     series_limit: 0,
-    series_limit_metric: undefined,
     group_others_when_limit_reached: false,
     url_params: {},
     custom_params: {},
@@ -178,8 +177,9 @@ test('should compile query object B', () => {
         operation: 'pivot',
         options: {
           aggregates: {
+            // groupby_b is empty → pivotOperator emits 'sum' (no series columns).
             count: {
-              operator: 'mean',
+              operator: 'sum',
             },
           },
           columns: [],
@@ -335,8 +335,9 @@ test("shouldn't convert a queryObject with axis", () => {
           operation: 'pivot',
           options: {
             aggregates: {
+              // groupby_b is empty → pivotOperator emits 'sum'.
               count: {
-                operator: 'mean',
+                operator: 'sum',
               },
             },
             columns: [],

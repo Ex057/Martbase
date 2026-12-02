@@ -17,7 +17,7 @@
  * under the License.
  */
 /* eslint-disable theme-colors/no-literal-colors */
-import React, { useMemo } from 'react';
+import React from 'react';
 import { styled } from '@superset-ui/core';
 import {
   ChartTitleBlock,
@@ -80,11 +80,10 @@ interface BarProps {
 }
 
 const Bar = styled.div<BarProps>`
-  width: ${({ $orientation }) => ($orientation === 'horizontal' ? '100%' : '100%')};
+  width: ${({ $orientation }) =>
+    $orientation === 'horizontal' ? '100%' : '100%'};
   height: ${({ $orientation, $heightPercent }) =>
-    $orientation === 'vertical'
-      ? '48px'
-      : `${Math.max(20, $heightPercent)}%`};
+    $orientation === 'vertical' ? '48px' : `${Math.max(20, $heightPercent)}%`};
   background: ${({ $color }) => $color};
   border-radius: ${({ $radius }) => $radius}px;
   position: relative;
@@ -130,13 +129,9 @@ const PercentBadge = styled.div<{ $type: 'retained' | 'lost' }>`
   border-radius: var(--pro-radius-chip, 999px);
   margin-top: 4px;
   background: ${({ $type }) =>
-    $type === 'retained'
-      ? 'var(--pro-success-bg)'
-      : 'var(--pro-danger-bg)'};
+    $type === 'retained' ? 'var(--pro-success-bg)' : 'var(--pro-danger-bg)'};
   color: ${({ $type }) =>
-    $type === 'retained'
-      ? 'var(--pro-success)'
-      : 'var(--pro-danger)'};
+    $type === 'retained' ? 'var(--pro-success)' : 'var(--pro-danger)'};
 `;
 
 interface ConnectorProps {
@@ -169,7 +164,7 @@ export default function CohortCascadeViz(props: CohortCascadeChartProps) {
   const {
     width,
     height,
-    stages,
+    groups,
     orientation,
     showConnectors,
     showPercentRetained,
@@ -190,7 +185,7 @@ export default function CohortCascadeViz(props: CohortCascadeChartProps) {
   const titleHeight = chartTitle ? chartTitleHeight(chartTitle) : 0;
   const contentHeight = height - titleHeight;
 
-  if (!stages || stages.length === 0) {
+  if (!groups.length) {
     return (
       <Wrapper style={{ width, height }} $densityTier={densityTier}>
         {chartTitle && <ChartTitleBlock {...chartTitle} />}
@@ -199,76 +194,99 @@ export default function CohortCascadeViz(props: CohortCascadeChartProps) {
     );
   }
 
-  const maxValue = useMemo(
-    () => Math.max(...stages.map(s => s.value), 1),
-    [stages],
+  const maxValue = Math.max(
+    1,
+    ...groups.flatMap(group => group.stages.map(stage => stage.value ?? 0)),
   );
-
   return (
-    <Wrapper style={{ width, height }} $densityTier={densityTier}>
+    <Wrapper
+      style={{ width, height, overflow: 'auto' }}
+      $densityTier={densityTier}
+    >
       {chartTitle && <ChartTitleBlock {...chartTitle} />}
-      <Container $orientation={orientation} $gap={barGap} style={{ height: contentHeight }}>
-        {stages.map((stage, idx) => (
-          <React.Fragment key={stage.label}>
-            {idx > 0 && showConnectors && connectorStyle !== 'none' && (
-              <Connector $orientation={orientation}>
-                {connectorStyle === 'line'
-                  ? (orientation === 'horizontal' ? '—' : '|')
-                  : (orientation === 'horizontal' ? '→' : '↓')}
-              </Connector>
-            )}
-            <StageBlock $orientation={orientation}>
-              {labelPlacement === 'outside' && (
-                <StageLabel $size={labelFontSize}>{stage.label}</StageLabel>
-              )}
-              <Bar
-                $heightPercent={(stage.value / maxValue) * 100}
-                $color={stage.color}
-                $radius={barBorderRadius}
-                $orientation={orientation}
-                $emphasized={showDropoffEmphasis && stage.percentLost > 20}
-              >
-                {labelPlacement === 'inside' && (
-                  <StageLabel
-                    $size={labelFontSize}
-                    style={{
-                      position: 'absolute',
-                      top: '50%',
-                      left: '50%',
-                      transform: 'translate(-50%, -50%)',
-                      color: '#fff',
-                      textShadow: '0 1px 2px rgba(0,0,0,0.5)',
-                      margin: 0,
-                    }}
-                  >
-                    {stage.label}
-                  </StageLabel>
+      {groups.map(({ id, label, stages }) => (
+        <section key={id}>
+          {label && <strong>{label}</strong>}
+          <Container
+            $orientation={orientation}
+            $gap={barGap}
+            style={{
+              height: label ? Math.max(160, contentHeight - 32) : contentHeight,
+            }}
+          >
+            {stages.map((stage, idx) => (
+              <React.Fragment key={stage.label}>
+                {idx > 0 && showConnectors && connectorStyle !== 'none' && (
+                  <Connector $orientation={orientation}>
+                    {connectorStyle === 'line'
+                      ? orientation === 'horizontal'
+                        ? '—'
+                        : '|'
+                      : orientation === 'horizontal'
+                        ? '→'
+                        : '↓'}
+                  </Connector>
                 )}
-              </Bar>
-              {labelPlacement === 'below' && (
-                <StageLabel $size={labelFontSize}>{stage.label}</StageLabel>
-              )}
-              {showValues && (
-                <StageValue $size={valueFontSize}>
-                  {stage.value === null || stage.value === undefined
-                    ? nullValueText
-                    : stage.formattedValue}
-                </StageValue>
-              )}
-              {showPercentRetained && idx > 0 && (
-                <PercentBadge $type="retained">
-                  {stage.percentRetained.toFixed(1)}% retained
-                </PercentBadge>
-              )}
-              {showPercentLost && stage.percentLost > 0 && (
-                <PercentBadge $type="lost">
-                  −{stage.percentLost.toFixed(1)}% lost
-                </PercentBadge>
-              )}
-            </StageBlock>
-          </React.Fragment>
-        ))}
-      </Container>
+                <StageBlock $orientation={orientation}>
+                  {labelPlacement === 'outside' && (
+                    <StageLabel $size={labelFontSize}>{stage.label}</StageLabel>
+                  )}
+                  <Bar
+                    $heightPercent={((stage.value ?? 0) / maxValue) * 100}
+                    $color={stage.color}
+                    $radius={barBorderRadius}
+                    $orientation={orientation}
+                    $emphasized={
+                      showDropoffEmphasis && (stage.percentLost ?? 0) > 20
+                    }
+                  >
+                    {labelPlacement === 'inside' && (
+                      <StageLabel
+                        $size={labelFontSize}
+                        style={{
+                          position: 'absolute',
+                          top: '50%',
+                          left: '50%',
+                          transform: 'translate(-50%, -50%)',
+                          color: '#fff',
+                          textShadow: '0 1px 2px rgba(0,0,0,0.5)',
+                          margin: 0,
+                        }}
+                      >
+                        {stage.label}
+                      </StageLabel>
+                    )}
+                  </Bar>
+                  {labelPlacement === 'below' && (
+                    <StageLabel $size={labelFontSize}>{stage.label}</StageLabel>
+                  )}
+                  {showValues && (
+                    <StageValue $size={valueFontSize}>
+                      {stage.value === null || stage.value === undefined
+                        ? nullValueText
+                        : stage.formattedValue}
+                    </StageValue>
+                  )}
+                  {showPercentRetained &&
+                    idx > 0 &&
+                    stage.percentRetained !== null && (
+                      <PercentBadge $type="retained">
+                        {stage.percentRetained.toFixed(1)}% retained
+                      </PercentBadge>
+                    )}
+                  {showPercentLost &&
+                    stage.percentLost !== null &&
+                    stage.percentLost > 0 && (
+                      <PercentBadge $type="lost">
+                        −{stage.percentLost.toFixed(1)}% lost
+                      </PercentBadge>
+                    )}
+                </StageBlock>
+              </React.Fragment>
+            ))}
+          </Container>
+        </section>
+      ))}
     </Wrapper>
   );
 }

@@ -22,6 +22,10 @@ import React from 'react';
 // eslint-disable-next-line no-restricted-imports
 import { configure as configureTestingLibrary } from '@testing-library/react';
 import { matchers } from '@emotion/jest';
+// Install @testing-library/jest-dom matchers (toBeInTheDocument,
+// toHaveTextContent, toHaveClass, etc.) so DHIS2 viz tests can assert
+// DOM state idiomatically.
+import '@testing-library/jest-dom';
 
 configureTestingLibrary({
   testIdAttribute: 'data-test',

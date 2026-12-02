@@ -33,14 +33,20 @@
  * The map charts (DHIS2Map, UGMaps) keep their own bespoke wiring for now; new
  * chart types should use these helpers.
  */
-import { buildQueryContext, QueryFormData, t } from '@superset-ui/core';
-import { resolveFilterValues } from './relativePeriods';
+import {
+  buildQueryContext,
+  dhis2ColumnFilterClauses,
+  isMonthlyPeriod,
+  NO_MONTHLY_PERIOD,
+  QueryFormData,
+  t,
+} from '@superset-ui/core';
 
-/** One entry stored by the control. */
+export { dhis2ColumnFilterClauses, isMonthlyPeriod };
 export interface DHIS2ColumnFilter {
   column: string;
-  values: string[];
-  relativeLabel?: string;
+  values: unknown[];
+  op?: 'IN' | 'NOT IN';
 }
 
 export interface DHIS2RegionSeries {
@@ -49,6 +55,7 @@ export interface DHIS2RegionSeries {
   monthlyPeriodsOnly?: boolean;
   periodColumn?: string;
   annualPeriodValues?: string[];
+  monthlyPeriodValues?: string[];
 }
 
 /** A standard query filter clause the query pipeline understands. */
@@ -78,23 +85,75 @@ export const dhis2DataFiltersControlSetRow = [
       label: t('Data Filters'),
       description: CONTROL_DESCRIPTION,
       default: [] as DHIS2ColumnFilter[],
-      mapStateToProps: (state: any) => ({
-        datasource: state.datasource,
-      }),
+      mapStateToProps: (state: any) => {
+        // Pull every column currently acting as a dimension on this
+        // chart (groupby + x_axis + extra Pivot columns slot). The
+        // picker boosts these to the top of the Column Filter dropdown
+        // so filtering an active dimension is a single click.
+        const fd = state?.form_data || {};
+        const toNames = (v: unknown): string[] => {
+          const list = Array.isArray(v) ? v : v == null ? [] : [v];
+          return list
+            .map(item => {
+              if (typeof item === 'string') return item;
+              if (item && typeof item === 'object') {
+                const anyItem = item as Record<string, unknown>;
+                return (
+                  (anyItem.column_name as string) ||
+                  (anyItem.label as string) ||
+                  ''
+                );
+              }
+              return '';
+            })
+            .filter(Boolean);
+        };
+        const selectedDimensions = Array.from(
+          new Set([
+            ...toNames(fd.groupby),
+            ...toNames(fd.x_axis),
+            ...toNames(fd.columns),
+            ...toNames(fd.groupbyRows),
+            ...toNames(fd.groupbyColumns),
+          ]),
+        );
+        return {
+          datasource: state.datasource,
+          selectedDimensions,
+        };
+      },
     },
   },
 ];
 
-/** A standalone "Data Filters" section, for charts without a natural host. */
+/**
+ * The single "Filters" section for every chart — uses Superset's
+ * native adhoc_filters control, which already ships column +
+ * operator + value-dropdown (values preloaded from the dataset).
+ * That is exactly the "unified filter with operators + preloaded
+ * values" UX we want, and it works for ANY column, not just DHIS2
+ * dimensions.
+ *
+ * The DHIS2ColumnFilterControl row is no longer rendered here —
+ * dhis2ColumnFilterClauses is retained in @superset-ui/core so saved
+ * charts with legacy dhis2_column_filters still apply at query time,
+ * but new filters go through adhoc_filters.
+ */
 export const dhis2DataFiltersSection = {
-  label: t('Data Filters'),
+  label: t('Filters'),
   expanded: true,
-  controlSetRows: [dhis2DataFiltersControlSetRow],
+  controlSetRows: [['adhoc_filters']],
 };
 
-/** Optional one-metric region comparison for ECharts time-series charts. */
+/**
+ * Optional dimension-as-series breakdown. Any categorical column can
+ * drive the series split — org-unit levels, programmes, data-element
+ * groups, custom dimensions, etc. Period filtering (monthly/annual) is
+ * optional and only kicks in when the control detects a DHIS2 period
+ * column; non-period columns use a plain IN filter.
+ */
 export const dhis2RegionSeriesSection = {
-  label: t('Compare regions'),
+  label: t('Series breakdown'),
   expanded: true,
   controlSetRows: [
     [
@@ -102,15 +161,13 @@ export const dhis2RegionSeriesSection = {
         name: 'dhis2_region_series',
         config: {
           type: 'DHIS2RegionSeriesControl',
-          label: t('Regions as series'),
+          label: t('Dimension as series'),
           description: t(
-            'Choose one organisation-unit level and select regions. Each selected region will be shown as a separate series over time.',
+            'Pick any categorical dimension and select the values to compare. Each selected value renders as a separate series. Works with org-unit levels, programmes, data-element groups, or any other dimension column on the dataset.',
           ),
           default: null,
           mapStateToProps: (state: any) => ({
             datasource: state.datasource,
-            metrics: state.controls?.metrics?.value || [],
-            metricsSecondary: state.controls?.metrics_b?.value || [],
           }),
         },
       },
@@ -118,57 +175,10 @@ export const dhis2RegionSeriesSection = {
   ],
 };
 
-/**
- * Read the control's value from (camelCased or snake_case) formData and turn it
- * into query filter clauses, expanding relative period tokens. Returns [] when
- * the control is unset, so it is safe to spread unconditionally.
- */
-export function dhis2ColumnFilterClauses(
-  formData: Record<string, any> | undefined,
-): QueryFilterClause[] {
-  const raw = (formData?.dhis2ColumnFilters ??
-    formData?.dhis2_column_filters) as DHIS2ColumnFilter[] | undefined;
-  if (!Array.isArray(raw)) return [];
-
-  const regionSeries = (formData?.dhis2RegionSeries ??
-    formData?.dhis2_region_series) as DHIS2RegionSeries | undefined;
-  const monthlyPeriodsOnly = regionSeries?.monthlyPeriodsOnly === true;
-
-  return raw
-    .filter(
-      filter =>
-        filter?.column &&
-        Array.isArray(filter.values) &&
-        filter.values.length > 0,
-    )
-    .map(filter => {
-      const values = resolveFilterValues(filter.values);
-      const isPeriodColumn = /period/i.test(filter.column);
-      const hasMonthlyPeriods =
-        isPeriodColumn && values.some(value => /^\d{6}$/.test(value));
-      const monthlyValues =
-        monthlyPeriodsOnly && hasMonthlyPeriods
-          ? values.filter(value => !/^\d{4}$/.test(value))
-          : values;
-      return {
-        col: filter.column,
-        op: 'IN' as const,
-        // A period range that contains only annual values has no monthly rows.
-        val:
-          monthlyPeriodsOnly && !hasMonthlyPeriods
-            ? ['__DHIS2_NO_MONTHLY_PERIOD__']
-            : monthlyValues,
-      };
-    })
-    .filter(clause => clause.val.length > 0);
-}
-
 /** Read an optional org-unit level and selected regions for chart series. */
 export function dhis2RegionSeriesConfig(
   formData: Record<string, any> | undefined,
 ): DHIS2RegionSeries | null {
-  const metrics = formData?.metrics;
-  if (Array.isArray(metrics) && metrics.length > 1) return null;
   const raw = (formData?.dhis2RegionSeries ?? formData?.dhis2_region_series) as
     | DHIS2RegionSeries
     | undefined;
@@ -194,13 +204,17 @@ export function dhis2RegionSeriesClause(
   return config ? [{ col: config.column, op: 'IN', val: config.values }] : [];
 }
 
-/** Exclude annual aggregate rows when monthly-only mode is enabled. */
+/** Match available monthly facts, with compatibility for older saved charts. */
 export function dhis2MonthlyPeriodsClause(
   formData: Record<string, any> | undefined,
 ): QueryFilterClause[] {
   const raw = (formData?.dhis2RegionSeries ?? formData?.dhis2_region_series) as
     | DHIS2RegionSeries
     | undefined;
+  if (raw?.monthlyPeriodsOnly && raw.periodColumn && Array.isArray(raw.monthlyPeriodValues)) {
+    const values = raw.monthlyPeriodValues.filter(isMonthlyPeriod);
+    return [{ col: raw.periodColumn, op: 'IN', val: values.length ? values : [NO_MONTHLY_PERIOD] }];
+  }
   const annualPeriods = Array.isArray(raw?.annualPeriodValues)
     ? raw.annualPeriodValues.filter(value => /^\d{4}$/.test(value))
     : [];

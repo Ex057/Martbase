@@ -38,6 +38,7 @@ import { DEFAULT_FORM_DATA, DEFAULT_TREE_SERIES_OPTION } from './constants';
 import { Refs } from '../types';
 import { getDefaultTooltip } from '../utils/tooltip';
 import { getChartTitleOption } from '../utils/chartTitle';
+import { applyEnhancementsToECharts } from 'src/dhis2/chartEnhancements';
 
 export function formatTooltip({
   params,
@@ -230,7 +231,7 @@ export default function transformProps(
     formData,
     width,
     height,
-    echartOptions,
+    echartOptions: applyEnhancementsToECharts(echartOptions as any, formData),
     refs,
   };
 }

@@ -105,6 +105,34 @@ def trim_command_output(output: str, *, max_chars: int = 4000) -> str:
     return f"{text[:max_chars]}…"
 
 
+def _bootstrap_clickhouse_server() -> dict[str, Any]:
+    """Run scripts/bootstrap-clickhouse.sh after installing clickhouse-connect.
+
+    Starts a local ClickHouse server, creates the staging/serving databases,
+    and provisions the ``dhis2_user`` role. Idempotent: no-ops when a
+    server already listens on CLICKHOUSE_HTTP_PORT (default 8124).
+    """
+    script = os.path.join(_project_root(), "scripts", "bootstrap-clickhouse.sh")
+    if not os.path.isfile(script):
+        return {"ran": False, "reason": "bootstrap script missing", "script": script}
+    env = {**os.environ, "SUPERSET_VENV_BIN": os.path.dirname(sys.executable)}
+    completed = subprocess.run(
+        [script],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=180,
+        env=env,
+    )
+    return {
+        "ran": True,
+        "script": script,
+        "returncode": completed.returncode,
+        "stdout": trim_command_output(completed.stdout, max_chars=1500),
+        "stderr": trim_command_output(completed.stderr, max_chars=1500),
+    }
+
+
 def install_engine_dependencies(engine_name: str) -> dict[str, Any]:
     packages = ENGINE_DEPENDENCIES.get(engine_name)
     if packages is None:
@@ -127,11 +155,18 @@ def install_engine_dependencies(engine_name: str) -> dict[str, Any]:
         check=False,
         timeout=900,
     )
+
+    # For ClickHouse, also provision the local server (config, user, dbs).
+    # Idempotent — a running server is a no-op.
+    bootstrap: dict[str, Any] | None = None
+    if engine_name == "clickhouse" and completed.returncode == 0:
+        bootstrap = _bootstrap_clickhouse_server()
+
     dependency_status = get_dependency_status().get(engine_name, {})
     stdout = trim_command_output(completed.stdout)
     stderr = trim_command_output(completed.stderr)
     ok = completed.returncode == 0 and bool(dependency_status.get("ready"))
-    return {
+    result: dict[str, Any] = {
         "ok": ok,
         "engine": engine_name,
         "packages": package_names,
@@ -146,6 +181,9 @@ def install_engine_dependencies(engine_name: str) -> dict[str, Any]:
         ),
         "dependency_status": dependency_status,
     }
+    if bootstrap is not None:
+        result["bootstrap"] = bootstrap
+    return result
 
 
 def _project_root() -> str:

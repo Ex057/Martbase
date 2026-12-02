@@ -86,9 +86,13 @@ export function parseParams({
   return [name, formattedValue, formattedPercent];
 }
 
+import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
+import { applyEnhancementsToECharts } from 'src/dhis2/chartEnhancements';
+
 export default function transformProps(
-  chartProps: EchartsFunnelChartProps,
+  rawChartProps: EchartsFunnelChartProps,
 ): FunnelChartTransformedProps {
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'stage');
   const {
     formData,
     height,
@@ -318,7 +322,7 @@ export default function transformProps(
     formData,
     width,
     height,
-    echartOptions,
+    echartOptions: applyEnhancementsToECharts(echartOptions as any, formData),
     setDataMask,
     emitCrossFilters,
     labelMap,

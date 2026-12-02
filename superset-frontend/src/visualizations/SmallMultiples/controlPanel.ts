@@ -18,6 +18,7 @@
  */
 import {
   t,
+  getMetricLabel,
   getCategoricalSchemeRegistry,
   getSequentialSchemeRegistry,
   SequentialScheme,
@@ -27,10 +28,10 @@ import {
   D3_FORMAT_OPTIONS,
   sharedControls,
 } from '@superset-ui/chart-controls';
-import { detectAvailablePresets, resolvePresetColumn } from './dhis2Presets';
-import { getDatasourceBoundaryLevels } from '../DHIS2Map/boundaryLevels';
 import { dhis2DataFiltersSection } from 'src/explore/components/controls/DHIS2ColumnFilterControl/shared';
 import { chartAutoSubtitleSection } from 'src/components/ChartTitleBlock';
+import { detectAvailablePresets, resolvePresetColumn } from './dhis2Presets';
+import { getDatasourceBoundaryLevels } from '../DHIS2Map/boundaryLevels';
 
 const categoricalSchemeRegistry = getCategoricalSchemeRegistry();
 const sequentialSchemeRegistry = getSequentialSchemeRegistry();
@@ -169,6 +170,22 @@ const config: ControlPanelConfig = {
         ],
         [
           {
+            name: 'dhis2_col_facet',
+            config: {
+              ...sharedControls.groupby,
+              label: t('Column facet (optional)'),
+              description: t(
+                'Second dimension used to arrange panels in a column. When ' +
+                  'set, panels are laid out as rows × columns. When empty the ' +
+                  'existing single-split behaviour is preserved.',
+              ),
+              multi: false,
+              default: null,
+            },
+          },
+        ],
+        [
+          {
             name: 'metrics',
             config: {
               ...sharedControls.metrics,
@@ -211,7 +228,12 @@ const config: ControlPanelConfig = {
                 }
                 return {
                   choices: [
-                    ['', t('No DHIS2 boundary levels detected in dataset metadata')],
+                    [
+                      '',
+                      t(
+                        'No DHIS2 boundary levels detected in dataset metadata',
+                      ),
+                    ],
                   ],
                   value: '',
                 };
@@ -394,6 +416,35 @@ const config: ControlPanelConfig = {
                 ['mini_map', t('Map (Choropleth)')],
               ],
               renderTrigger: true,
+            },
+          },
+        ],
+        [
+          {
+            name: 'mini_map_metric',
+            config: {
+              type: 'SelectControl',
+              label: t('Map metric'),
+              description: t(
+                'Choose the selected metric used to color each map panel.',
+              ),
+              renderTrigger: true,
+              rerender: ['metrics'],
+              visibility: ({ controls }) =>
+                controls?.mini_chart_type?.value === 'mini_map',
+              mapStateToProps: ({ controls }) => {
+                const metrics = controls?.metrics?.value;
+                const labels = Array.isArray(metrics)
+                  ? metrics.map(metric =>
+                      getMetricLabel(
+                        metric as Parameters<typeof getMetricLabel>[0],
+                      ),
+                    )
+                  : [];
+                return {
+                  choices: [...new Set(labels)].map(label => [label, label]),
+                };
+              },
             },
           },
         ],

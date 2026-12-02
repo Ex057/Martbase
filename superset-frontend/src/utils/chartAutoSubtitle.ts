@@ -38,12 +38,13 @@
  * `dhis2ColumnFilters`. The readers below accept either spelling — reading only
  * the snake_case name silently yields an empty subtitle.
  */
-import { formatDHIS2Period, t } from '@superset-ui/core';
 import {
+  formatDHIS2Period,
+  t,
   isRelativeValue,
   relativeTokenLabel,
   relativeTokenOf,
-} from 'src/explore/components/controls/DHIS2ColumnFilterControl/relativePeriods';
+} from '@superset-ui/core';
 
 /** How many values to name before collapsing into "+N more". */
 export const DEFAULT_MAX_VALUES = 3;

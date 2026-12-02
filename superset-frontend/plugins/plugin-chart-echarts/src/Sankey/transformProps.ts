@@ -32,6 +32,7 @@ import { Refs } from '../types';
 import { getDefaultTooltip } from '../utils/tooltip';
 import { getPercentFormatter } from '../utils/formatters';
 import { getChartTitleOption } from '../utils/chartTitle';
+import { applyEnhancementsToECharts } from 'src/dhis2/chartEnhancements';
 
 type Link = { source: string; target: string; value: number };
 type EChartsOption = ComposeOption<SankeySeriesOption>;
@@ -141,7 +142,7 @@ export default function transformProps(
     formData,
     width,
     height,
-    echartOptions,
+    echartOptions: applyEnhancementsToECharts(echartOptions as any, formData),
     onLegendStateChanged,
   };
 }

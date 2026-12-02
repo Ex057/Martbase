@@ -16,21 +16,13 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import { buildQueryContext, QueryFormData } from '@superset-ui/core';
-import { dhis2ColumnFilterClauses } from 'src/explore/components/controls/DHIS2ColumnFilterControl/shared';
+import { QueryFormData } from '@superset-ui/core';
+import { buildDhis2ChartQuery } from 'src/explore/components/controls/DHIS2ColumnFilterControl/shared';
+import { dimensions } from '../DHIS2Charts/roles';
 
 export default function buildQuery(formData: QueryFormData) {
-  return buildQueryContext(formData, baseQueryObject => {
-    const existingFilters = Array.isArray(baseQueryObject.filters)
-      ? baseQueryObject.filters
-      : [];
-    const dhis2Filters = dhis2ColumnFilterClauses(formData);
-
-    return [
-      {
-        ...baseQueryObject,
-        filters: [...existingFilters, ...dhis2Filters],
-      },
-    ];
-  });
+  return buildDhis2ChartQuery(formData, fd => ({
+    columns: [...dimensions(fd.age_column), ...dimensions(fd.sex_column)],
+    metrics: [fd.metric, fd.baseline_metric].filter(Boolean),
+  }));
 }

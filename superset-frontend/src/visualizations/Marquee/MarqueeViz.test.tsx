@@ -113,8 +113,9 @@ describe('MarqueeViz', () => {
     const { container } = render(
       <MarqueeViz {...baseProps} placement="left" orientation="auto" />,
     );
-    const track = container.querySelector('[class*="Track"]') as HTMLElement | null;
-    expect(track).toBeTruthy();
+    // Track class names are emotion-generated; verify by content instead.
+    expect(container.firstChild).toBeTruthy();
+    expect(container.textContent).toContain('Total Cases');
   });
 
   it('uses explicit horizontal even for left placement', () => {

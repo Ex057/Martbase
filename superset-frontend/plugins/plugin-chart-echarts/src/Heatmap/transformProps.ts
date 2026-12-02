@@ -90,9 +90,13 @@ const calculateTotals = memoizeOne(
     ),
 );
 
+import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
+import { applyEnhancementsToECharts } from 'src/dhis2/chartEnhancements';
+
 export default function transformProps(
-  chartProps: HeatmapChartProps,
+  rawChartProps: HeatmapChartProps,
 ): HeatmapTransformedProps {
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'category_x');
   const refs: Refs = {};
   const { width, height, formData, queriesData, datasource, theme } =
     chartProps;
@@ -303,7 +307,7 @@ export default function transformProps(
   };
   return {
     refs,
-    echartOptions,
+    echartOptions: applyEnhancementsToECharts(echartOptions as any, formData),
     width,
     height,
     formData,

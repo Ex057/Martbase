@@ -18,13 +18,13 @@
  */
 import { QueryFormData } from '@superset-ui/core';
 
-export type StockBand = 'stockout' | 'understock' | 'optimal' | 'overstock';
+export type StockBand = 'stockout' | 'understock' | 'optimal' | 'overstock' | 'unknown';
 
 export interface CommodityRow {
   name: string;
-  soh: number;
-  amc: number;
-  mos: number;
+  soh: number | null;
+  amc: number | null;
+  mos: number | null;
   formattedSoh: string;
   formattedAmc: string;
   formattedMos: string;

@@ -34,6 +34,12 @@ import { ColorFormatters, getColorFormatters } from '@superset-ui/chart-controls
 import { matchesBreakpoint } from 'src/explore/components/controls/ColorBreakpointsControl/colorBreakpointUtils';
 import { resolveChartTitle } from 'src/utils/chartAutoSubtitle';
 import { DateFormatter } from '../types';
+import {
+  TRUNCATION_KEY,
+  describeTruncation,
+  preprocessForVariableAxis,
+  type TruncationInfo,
+} from 'src/dhis2/chartCapability';
 
 const { DATABASE_DATETIME } = TimeFormats;
 
@@ -53,7 +59,10 @@ function isNumeric(key: string, data: DataRecord[] = []) {
   );
 }
 
-export default function transformProps(chartProps: ChartProps<QueryFormData>) {
+export default function transformProps(
+  rawChartProps: ChartProps<QueryFormData>,
+) {
+  const chartProps = preprocessForVariableAxis(rawChartProps as any, 'row');
   /**
    * This function is called after a successful response has been
    * received from the chart data endpoint, and is used to transform
@@ -294,5 +303,19 @@ export default function transformProps(chartProps: ChartProps<QueryFormData>) {
     timeGrainSqla,
     allowRenderHtml,
     chartTitle,
+    // G18 — disclosure of row ordering and truncation for the renderer.
+    pivotTruncation: (() => {
+      const info = ((formData as unknown) as Record<string, unknown>)[
+        TRUNCATION_KEY
+      ] as TruncationInfo | undefined;
+      if (!info) return null;
+      const rows = Array.isArray(data) ? data.length : 0;
+      const hit = info.rowLimit != null && rows >= info.rowLimit;
+      const finalInfo: TruncationInfo = { ...info, hit };
+      return {
+        info: finalInfo,
+        message: describeTruncation(finalInfo),
+      };
+    })(),
   };
 }

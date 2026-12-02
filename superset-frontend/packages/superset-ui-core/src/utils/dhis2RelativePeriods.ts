@@ -511,3 +511,96 @@ export function resolveFilterValues(
   });
   return Array.from(new Set(resolved));
 }
+
+export const isMonthlyPeriod = (value: string) =>
+  /^\d{4}(0[1-9]|1[0-2])$/.test(value);
+
+export const NO_MONTHLY_PERIOD = '__DHIS2_NO_MONTHLY_PERIOD__';
+
+export type DHIS2FilterOp =
+  | 'IN'
+  | 'NOT IN'
+  | '=='
+  | '!='
+  | '>'
+  | '>='
+  | '<'
+  | '<='
+  | 'LIKE'
+  | 'NOT LIKE'
+  | 'IS NULL'
+  | 'IS NOT NULL';
+
+/** One entry stored by the control. `op` defaults to IN when omitted. */
+export interface DHIS2ColumnFilter {
+  column: string;
+  values: string[];
+  relativeLabel?: string;
+  op?: DHIS2FilterOp;
+}
+
+/**
+ * Read the control's value from (camelCased or snake_case) formData and turn it
+ * into query filter clauses, expanding relative period tokens. Returns [] when
+ * the control is unset, so it is safe to spread unconditionally.
+ */
+/**
+ * Operators that don't require a value payload (IS NULL / IS NOT NULL).
+ * Everything else must come with at least one value to be emitted.
+ */
+const VALUELESS_OPS: ReadonlySet<DHIS2FilterOp> = new Set([
+  'IS NULL',
+  'IS NOT NULL',
+]);
+/** Operators that take exactly one value (scalar comparisons / patterns). */
+const SCALAR_OPS: ReadonlySet<DHIS2FilterOp> = new Set([
+  '==',
+  '!=',
+  '>',
+  '>=',
+  '<',
+  '<=',
+  'LIKE',
+  'NOT LIKE',
+]);
+
+export function dhis2ColumnFilterClauses(
+  formData: Record<string, any> | undefined,
+): any[] {
+  const raw = (formData?.dhis2ColumnFilters ??
+    formData?.dhis2_column_filters) as DHIS2ColumnFilter[] | undefined;
+  if (!Array.isArray(raw)) return [];
+
+  return raw
+    .filter(filter => {
+      if (!filter?.column) return false;
+      const op: DHIS2FilterOp = filter.op || 'IN';
+      if (VALUELESS_OPS.has(op)) return true;
+      return Array.isArray(filter.values) && filter.values.length > 0;
+    })
+    .map(filter => {
+      const op: DHIS2FilterOp = filter.op || 'IN';
+      if (VALUELESS_OPS.has(op)) {
+        return { col: filter.column, op, val: null as unknown };
+      }
+      const values = resolveFilterValues(filter.values);
+      if (SCALAR_OPS.has(op)) {
+        // Scalar ops take the first value only; coerce to number for
+        // numeric comparisons so the query layer binds the right type.
+        const first = values[0];
+        const numeric = /^(>|>=|<|<=)$/.test(op);
+        const val =
+          numeric && first != null && first !== ''
+            ? Number(first)
+            : first;
+        return { col: filter.column, op, val };
+      }
+      // Default: IN / NOT IN
+      return { col: filter.column, op, val: values };
+    })
+    .filter(clause => {
+      if (VALUELESS_OPS.has(clause.op as DHIS2FilterOp)) return true;
+      if (Array.isArray(clause.val)) return clause.val.length > 0;
+      return clause.val != null && clause.val !== '';
+    });
+}

@@ -22,7 +22,8 @@ import { resolveChartTitle } from 'src/utils/chartAutoSubtitle';
 import { AgeSexPyramidFormData, AgeSexPyramidChartProps } from './types';
 
 export default function transformProps(chartProps: any): AgeSexPyramidChartProps {
-  const { width, height, formData, queriesData } = chartProps;
+  const { width, height, queriesData } = chartProps;
+  const formData = chartProps.rawFormData ?? chartProps.formData;
   const fd = formData as AgeSexPyramidFormData;
   const data = queriesData?.[0]?.data || [];
 

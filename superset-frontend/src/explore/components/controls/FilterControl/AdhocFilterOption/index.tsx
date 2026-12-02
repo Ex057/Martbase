@@ -36,6 +36,8 @@ export interface AdhocFilterOptionProps {
   onMoveLabel: () => void;
   onDropLabel: () => void;
   index: number;
+  /** Other filters currently on the chart — drives cascade suggestions. */
+  siblingAdhocFilters?: AdhocFilter[];
 }
 
 export default function AdhocFilterOption({
@@ -50,6 +52,7 @@ export default function AdhocFilterOption({
   index,
   sections,
   operators,
+  siblingAdhocFilters,
 }: AdhocFilterOptionProps) {
   const { actualTimeRange, title } = useGetTimeRangeLabel(adhocFilter);
 
@@ -62,6 +65,7 @@ export default function AdhocFilterOption({
       datasource={datasource}
       onFilterEdit={onFilterEdit}
       partitionColumn={partitionColumn}
+      siblingAdhocFilters={siblingAdhocFilters}
     >
       <OptionControlLabel
         label={actualTimeRange ?? adhocFilter.getDefaultLabel()}

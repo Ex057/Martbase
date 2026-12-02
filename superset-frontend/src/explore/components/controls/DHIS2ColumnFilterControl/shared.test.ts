@@ -45,7 +45,8 @@ describe('dhis2ColumnFilterClauses', () => {
     expect(
       dhis2ColumnFilterClauses({
         dhis2_column_filters: [
-          { column: 'period', values: ['2026', '202605', '202606'] },
+          { column: 'period', values: ['2026', '2026Q1', '202605', '202606'] },
+          { column: 'district', values: ['Kailahun'] },
         ],
         dhis2_region_series: {
           column: 'district',
@@ -53,7 +54,10 @@ describe('dhis2ColumnFilterClauses', () => {
           monthlyPeriodsOnly: true,
         },
       }),
-    ).toEqual([{ col: 'period', op: 'IN', val: ['202605', '202606'] }]);
+    ).toEqual([
+      { col: 'period', op: 'IN', val: ['202605', '202606'] },
+      { col: 'district', op: 'IN', val: ['Kailahun'] },
+    ]);
   });
 
   test('monthly-only selection with annual-only periods returns no matches', () => {
@@ -180,7 +184,7 @@ describe('DHIS2 region series', () => {
     ).toEqual([]);
   });
 
-  test('does not apply region series when multiple metrics are selected', () => {
+  test('retains region scope and series when multiple metrics are selected', () => {
     const formData = {
       metrics: ['metric_a', 'metric_b'],
       dhis2_region_series: {
@@ -188,7 +192,9 @@ describe('DHIS2 region series', () => {
         values: ['Koinadugu', 'Kono'],
       },
     };
-    expect(dhis2RegionSeriesGroupby(formData, [])).toEqual([]);
-    expect(dhis2RegionSeriesClause(formData)).toEqual([]);
+    expect(dhis2RegionSeriesGroupby(formData, [])).toEqual(['district']);
+    expect(dhis2RegionSeriesClause(formData)).toEqual([
+      { col: 'district', op: 'IN', val: ['Koinadugu', 'Kono'] },
+    ]);
   });
 });

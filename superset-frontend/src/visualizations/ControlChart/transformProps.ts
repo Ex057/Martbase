@@ -17,9 +17,12 @@
  * under the License.
  */
 /* eslint-disable theme-colors/no-literal-colors */
-import { getMetricLabel, getNumberFormatter } from '@superset-ui/core';
+import {
+  getMetricLabel,
+  getNumberFormatter,
+  periodToRange,
+} from '@superset-ui/core';
 import { resolveChartTitle } from 'src/utils/chartAutoSubtitle';
-import { periodToRange } from 'src/explore/components/controls/DHIS2ColumnFilterControl/relativePeriods';
 import {
   ControlChartFormData,
   ControlChartChartProps,
