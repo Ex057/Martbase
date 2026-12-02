@@ -85,9 +85,43 @@ export const dhis2DataFiltersControlSetRow = [
       label: t('Data Filters'),
       description: CONTROL_DESCRIPTION,
       default: [] as DHIS2ColumnFilter[],
-      mapStateToProps: (state: any) => ({
-        datasource: state.datasource,
-      }),
+      mapStateToProps: (state: any) => {
+        // Pull every column currently acting as a dimension on this
+        // chart (groupby + x_axis + extra Pivot columns slot). The
+        // picker boosts these to the top of the Column Filter dropdown
+        // so filtering an active dimension is a single click.
+        const fd = state?.form_data || {};
+        const toNames = (v: unknown): string[] => {
+          const list = Array.isArray(v) ? v : v == null ? [] : [v];
+          return list
+            .map(item => {
+              if (typeof item === 'string') return item;
+              if (item && typeof item === 'object') {
+                const anyItem = item as Record<string, unknown>;
+                return (
+                  (anyItem.column_name as string) ||
+                  (anyItem.label as string) ||
+                  ''
+                );
+              }
+              return '';
+            })
+            .filter(Boolean);
+        };
+        const selectedDimensions = Array.from(
+          new Set([
+            ...toNames(fd.groupby),
+            ...toNames(fd.x_axis),
+            ...toNames(fd.columns),
+            ...toNames(fd.groupbyRows),
+            ...toNames(fd.groupbyColumns),
+          ]),
+        );
+        return {
+          datasource: state.datasource,
+          selectedDimensions,
+        };
+      },
     },
   },
 ];

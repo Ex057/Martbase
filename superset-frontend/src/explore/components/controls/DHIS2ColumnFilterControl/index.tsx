@@ -102,6 +102,13 @@ interface Props {
     columns?: DatasourceColumn[];
     extra?: string | Record<string, unknown>;
   };
+  /**
+   * Column names that are currently selected as dimensions on the chart
+   * (groupby / x_axis / columns). These float to the top of the Column
+   * Filter picker so filtering an active dimension is one click away.
+   * Injected via the control's mapStateToProps in shared.ts.
+   */
+  selectedDimensions?: string[];
   label?: string;
   description?: string;
 }
@@ -438,6 +445,8 @@ interface ColumnPickerProps {
   existingColumns: Set<string>;
   onSelect: (column: string) => void;
   onCancel: () => void;
+  /** Column names currently active as dimensions on the chart. */
+  selectedDimensions?: string[];
 }
 
 const ColumnPicker: React.FC<ColumnPickerProps> = ({
@@ -445,6 +454,7 @@ const ColumnPicker: React.FC<ColumnPickerProps> = ({
   existingColumns,
   onSelect,
   onCancel,
+  selectedDimensions,
 }) => {
   // G11 — the shared chartCapability eligibility helper is the single
   // source of truth for which columns can act as a dimension. We import
@@ -465,6 +475,16 @@ const ColumnPicker: React.FC<ColumnPickerProps> = ({
         type: (c as unknown as { type?: string }).type,
       }),
   );
+  // Sort: columns the user has already placed as dimensions on this
+  // chart (groupby / x_axis / columns) come first — filtering them is
+  // the most common follow-up action. Everything else follows in the
+  // column's natural order.
+  const selectedSet = new Set(selectedDimensions || []);
+  const availableSorted = [...available].sort((a, b) => {
+    const aPinned = selectedSet.has(a.column_name) ? 0 : 1;
+    const bPinned = selectedSet.has(b.column_name) ? 0 : 1;
+    return aPinned - bPinned;
+  });
   return (
     <FilterRow>
       <FilterRowHeader>
@@ -481,10 +501,11 @@ const ColumnPicker: React.FC<ColumnPickerProps> = ({
         showSearch
         style={{ width: '100%' }}
         placeholder={t('Choose column…')}
-        options={available.map(c => ({
+        options={availableSorted.map(c => ({
           label: c.verbose_name || c.column_name,
           value: c.column_name,
           extra: c.extra,
+          pinned: selectedSet.has(c.column_name),
         }))}
         onSelect={(val: string) => onSelect(val)}
         filterOption={(input, option) =>
@@ -496,10 +517,27 @@ const ColumnPicker: React.FC<ColumnPickerProps> = ({
           const kind = detectDHIS2Kind(
             (option.data as { extra?: unknown }).extra,
           );
+          const pinned = Boolean(
+            (option.data as { pinned?: boolean }).pinned,
+          );
           return (
             <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               {kind && <DHIS2ColumnTag kind={kind} />}
               {option.label}
+              {pinned && (
+                <span
+                  style={{
+                    marginLeft: 'auto',
+                    fontSize: 10,
+                    padding: '0 6px',
+                    borderRadius: 4,
+                    background: '#E6F7FF',
+                    color: '#1890FF',
+                  }}
+                >
+                  {t('in use')}
+                </span>
+              )}
             </span>
           );
         }}
@@ -521,6 +559,7 @@ const DHIS2ColumnFilterControl: React.FC<Props> = ({
   value,
   onChange,
   datasource,
+  selectedDimensions,
 }) => {
   const [addingFilter, setAddingFilter] = useState(false);
 
@@ -596,6 +635,7 @@ const DHIS2ColumnFilterControl: React.FC<Props> = ({
           existingColumns={existingColumns}
           onSelect={handleAddColumn}
           onCancel={() => setAddingFilter(false)}
+          selectedDimensions={selectedDimensions}
         />
       ) : (
         <AddButton
