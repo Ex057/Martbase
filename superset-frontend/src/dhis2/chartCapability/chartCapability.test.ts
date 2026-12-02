@@ -55,7 +55,7 @@ import type { EffectiveLayout } from './types';
 
 const sampleLayout: EffectiveLayout = {
   layoutVersion: 1,
-  vizType: 'dhis2_bar',
+  vizType: 'echarts_timeseries_bar',
   metrics: ['Malaria tests performed', 'Malaria tests positive'],
   roles: [
     {
@@ -92,13 +92,13 @@ const sampleLayout: EffectiveLayout = {
 };
 
 describe('chartCapability — registry', () => {
-  it('exposes DHIS2 Bar and Pie', () => {
-    expect(getCapability('dhis2_bar')?.displayName).toBe('DHIS2 Bar');
-    expect(getCapability('dhis2_pie')?.displayName).toBe('DHIS2 Pie');
+  it('exposes Bar and Pie core plugins with DHIS2 flexibility', () => {
+    expect(getCapability('echarts_timeseries_bar')?.displayName).toBe('Bar Chart');
+    expect(getCapability('pie')?.displayName).toBe('Pie Chart');
   });
 
   it('allows Selected variables on bar categories', () => {
-    const role = getRole('dhis2_bar', 'category_x');
+    const role = getRole('echarts_timeseries_bar', 'category_x');
     expect(role?.allowsSelectedVariables).toBe(true);
     expect(role?.swappableWith).toContain('series');
   });
@@ -112,8 +112,8 @@ describe('chartCapability — registry', () => {
 
 describe('chartCapability — layout', () => {
   it('roundtrips through attachLayout and readLayout', () => {
-    const fd = attachLayout({ viz_type: 'dhis2_bar' }, sampleLayout);
-    expect(readLayout(fd)?.vizType).toBe('dhis2_bar');
+    const fd = attachLayout({ viz_type: 'echarts_timeseries_bar' }, sampleLayout);
+    expect(readLayout(fd)?.vizType).toBe('echarts_timeseries_bar');
     expect(readLayout(fd)?.layoutVersion).toBe(1);
   });
 
@@ -256,7 +256,7 @@ describe('chartCapability — component sets', () => {
 
 describe('chartCapability — switchChart', () => {
   it('maps bar categories to pie slices on switch', () => {
-    const result = switchChart(sampleLayout, 'dhis2_pie');
+    const result = switchChart(sampleLayout, 'pie');
     const slices = result.layout.roles.find(r => r.role === 'slice');
     expect(slices?.included).toContain('Selected variables');
   });
@@ -453,7 +453,7 @@ describe('chartCapability — telemetry', () => {
     registerTelemetrySink(event => events.push(event));
     emitTelemetry({
       kind: 'rejected_combination',
-      vizType: 'dhis2_pie',
+      vizType: 'pie',
       role: 'slice',
       field: 'x',
       reason: 'test',

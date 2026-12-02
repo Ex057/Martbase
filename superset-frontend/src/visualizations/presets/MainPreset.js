@@ -83,7 +83,14 @@ import { FilterPlugins } from 'src/constants';
 import AgGridTableChartPlugin from '@superset-ui/plugin-chart-ag-grid-table';
 import TimeTableChartPlugin from '../TimeTable';
 import DHIS2MapChartPlugin from '../DHIS2Map';
-import DHIS2ChartPlugin from '../DHIS2Charts';
+// DHIS2 Bar / Pie are no longer separate viz types — their enhancements
+// (Selected variables axis, Compare regions, DHIS2 Data Filters, per-metric
+// formatter / colour editors, reference lines) are injected into the core
+// `echarts_timeseries_bar` and `pie` plugins via chartEnhancements +
+// chartCapability. Saved charts that still reference `dhis2_bar` /
+// `dhis2_pie` are migrated by the 2026_12_02_merge_dhis2_bar_pie_into_core
+// Alembic revision.
+// import DHIS2ChartPlugin from '../DHIS2Charts';
 import UGMapsChartPlugin from '../UGMaps';
 import MarqueeChartPlugin from '../Marquee';
 import SlideshowChartPlugin from '../Slideshow';
@@ -208,8 +215,8 @@ export default class MainPreset extends Preset {
           ],
         }).configure({ key: VizType.Cartodiagram }),
         new DHIS2MapChartPlugin().configure({ key: 'dhis2_map' }),
-        new DHIS2ChartPlugin('bar').configure({ key: 'dhis2_bar' }),
-        new DHIS2ChartPlugin('pie').configure({ key: 'dhis2_pie' }),
+        // DHIS2 Bar / Pie are folded into the core echarts_timeseries_bar
+        // and pie plugins — see note at the top of this file.
         new UGMapsChartPlugin().configure({ key: 'ug_maps' }),
         new MarqueeChartPlugin().configure({ key: 'marquee_kpi' }),
         new SlideshowChartPlugin().configure({ key: 'slideshow' }),

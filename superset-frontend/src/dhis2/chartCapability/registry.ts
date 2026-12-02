@@ -87,13 +87,18 @@ export function getRole(
 
 // ---- Baseline registrations -------------------------------------------------
 
+// DHIS2 Bar / Pie were folded into the core echarts_timeseries_bar and
+// pie plugins (commit 2026_12_02_merge_dhis2_bar_pie_into_core). The
+// capability entries below describe the core plugins with the DHIS2
+// flexibility — Selected variables on category/slice, atomic swap,
+// panels, filters — now that those features ship out of the box.
 registerCapability({
-  vizType: 'dhis2_bar',
-  displayName: 'DHIS2 Bar',
+  vizType: 'echarts_timeseries_bar',
+  displayName: 'Bar Chart',
   roles: [
     {
       role: 'category_x',
-      label: 'Categories',
+      label: 'Categories (X)',
       fieldKinds: ['dimension', 'temporal'],
       cardinality: { kind: 'range', min: 0, max: 4 },
       allowsSelectedVariables: true,
@@ -117,8 +122,8 @@ registerCapability({
 });
 
 registerCapability({
-  vizType: 'dhis2_pie',
-  displayName: 'DHIS2 Pie',
+  vizType: 'pie',
+  displayName: 'Pie Chart',
   roles: [
     {
       role: 'slice',
