@@ -67,6 +67,9 @@ export enum FeatureFlag {
   EnableDashboardDownloadWebDriverScreenshot = 'ENABLE_DASHBOARD_DOWNLOAD_WEBDRIVER_SCREENSHOT',
   TableV2TimeComparisonEnabled = 'TABLE_V2_TIME_COMPARISON_ENABLED',
   AgGridTableEnabled = 'AG_GRID_TABLE_ENABLED',
+  // Flatten AI-styled admin chrome and standardise layouts across every
+  // top-level nav page. See docs/osx-dec-changes/UI_Enhancements_Plan.md.
+  UiCleanMode = 'UI_CLEAN_MODE',
 }
 
 export type ScheduleQueriesProps = {
