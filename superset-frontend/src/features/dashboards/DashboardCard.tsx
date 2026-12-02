@@ -193,7 +193,11 @@ function DashboardCard({
         title={dashboard.dashboard_title}
         certifiedBy={dashboard.certified_by}
         certificationDetails={dashboard.certification_details}
-        titleRight={<PublishedLabel isPublished={dashboard.published} />}
+        titleRight={
+          isFeatureEnabled(FeatureFlag.UiCleanMode) ? null : (
+            <PublishedLabel isPublished={dashboard.published} />
+          )
+        }
         cover={
           !isFeatureEnabled(FeatureFlag.Thumbnails) || !showThumbnails ? (
             <></>
