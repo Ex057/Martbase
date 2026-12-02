@@ -34,9 +34,12 @@ import getBootstrapData from 'src/utils/getBootstrapData';
 
 const impressionId = (state = '') => state;
 
-const bootstrapData = getBootstrapData();
-const common = { ...bootstrapData.common };
-const user = { ...bootstrapData.user };
+const bootstrapData = getBootstrapData() || {};
+// Guard against test environments that stub out getBootstrapData with an
+// empty object — otherwise this top-level destructure crashes every
+// suite that transitively imports this reducer index.
+const common = { ...(bootstrapData.common || {}) };
+const user = { ...(bootstrapData.user || {}) };
 
 const noopReducer =
   <STATE = unknown>(initialState: STATE) =>

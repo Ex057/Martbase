@@ -37,9 +37,12 @@ function getDomainsConfig(): string[] {
 
   const bootstrapData = getBootstrapData();
   // this module is a little special, it may be loaded before index.jsx,
-  // where window.featureFlags get initialized
+  // where window.featureFlags get initialized. Also guard against test
+  // environments where bootstrapData is an empty stub and `common`
+  // isn't populated — otherwise this import chain crashes every suite
+  // that transitively depends on explore/controls.
   // eslint-disable-next-line camelcase
-  initFeatureFlags(bootstrapData.common.feature_flags);
+  initFeatureFlags(bootstrapData?.common?.feature_flags ?? {});
 
   if (bootstrapData?.common?.conf?.SUPERSET_WEBSERVER_DOMAINS) {
     const domains = bootstrapData.common.conf

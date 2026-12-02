@@ -368,6 +368,17 @@ export function Menu({
           return { type: 'divider' as const };
         }
         if (typeof child !== 'string') {
+          // When groupLabel is present, render a non-clickable antd
+          // `type: 'group'` header so concern-grouped dropdowns
+          // (DHIS2 admin / Workspace / Connections in Data, per §4.5)
+          // carry visible section labels, not just dividers.
+          if (child.groupLabel) {
+            return {
+              type: 'group' as const,
+              key: child.key ?? `${label}-group-${child.groupLabel}-${index1}`,
+              label: child.groupLabel,
+            };
+          }
           return {
             key: child.key ?? `${label}-${child.label}-${index1}`,
             label: child.isFrontendRoute ? (
@@ -1022,13 +1033,39 @@ export default function MenuWrapper({ data, ...rest }: MenuProps) {
       }
     : null;
 
+  // UI_CLEAN_MODE adds labelled group headers so the 10+ Data entries
+  // read as three concerns: DHIS2 admin / Workspace / Connections.
+  // Legacy layout keeps plain dividers.
+  const useGroupHeaders = isFeatureEnabled(FeatureFlag.UiCleanMode);
+  const dhis2GroupHeader: MenuObjectChildProps = {
+    label: '',
+    groupLabel: 'DHIS2 admin',
+    key: 'data-group-dhis2',
+  };
+  const workspaceGroupHeader: MenuObjectChildProps = {
+    label: '',
+    groupLabel: 'Workspace',
+    key: 'data-group-workspace',
+  };
+  const connectionsGroupHeader: MenuObjectChildProps = {
+    label: '',
+    groupLabel: 'Connections',
+    key: 'data-group-connections',
+  };
+
   normalizedDataMenu.childs = dedupeChildren([
+    ...(canViewDhis2Admin && useGroupHeaders ? [dhis2GroupHeader] : []),
     ...(canViewDhis2Admin ? dataWorkspaceChildren : []),
-    '-',
+    ...(useGroupHeaders ? [] : ['-']),
+    ...(useGroupHeaders ? [connectionsGroupHeader] : []),
     ...(databaseConnectionsChild ? [databaseConnectionsChild] : []),
     ...movedDataChildren.map(toDataChild),
     ...(normalizedDataMenu.childs || []),
-    ...(canUseSqlLab ? [sqlLabSeparator, sqlLabChild] : []),
+    ...(canUseSqlLab
+      ? useGroupHeaders
+        ? [workspaceGroupHeader, sqlLabChild]
+        : [sqlLabSeparator, sqlLabChild]
+      : []),
   ]).filter(child => {
     if (typeof child === 'string') {
       return true;
