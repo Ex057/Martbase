@@ -14,6 +14,7 @@ export * from './types';
 export * from './registry';
 export * from './flagsByVizType';
 export * from './normalizeMetricAggregate';
+export * from './expandRelativePeriods';
 export * from './layout';
 export * from './summary';
 export * from './grain';

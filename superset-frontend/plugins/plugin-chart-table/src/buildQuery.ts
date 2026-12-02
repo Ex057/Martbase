@@ -64,6 +64,11 @@ const buildQuery: BuildQuery<TableChartFormData> = (
   // User-chosen aggregates flow through unchanged.
   // eslint-disable-next-line @typescript-eslint/no-require-imports, global-require
   formData = require('src/dhis2/chartCapability').normalizeFormDataMetricAggregates(formData);
+  // Expand REL:: relative-period tokens inside adhoc_filters so the
+  // outgoing query carries concrete codes; the stored chart keeps the
+  // tokens and follows the calendar across runs.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports, global-require
+  formData = require('src/dhis2/chartCapability').expandRelativePeriodsInAdhocFilters(formData);
   const {
     percent_metrics: percentMetrics,
     order_desc: orderDesc = false,

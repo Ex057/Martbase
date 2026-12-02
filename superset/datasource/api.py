@@ -41,6 +41,55 @@ _SAFE_COLUMN_RE = re.compile(r'^[A-Za-z0-9_\- ]+$')
 _STAGING_COL_LIMIT = 2000
 
 
+# Relative-period tokens prepended to the value dropdown for period
+# columns, so users can pick "Last 12 months" / "This quarter" instead
+# of individual YYYYMM codes. Front-end expands REL:: tokens at query
+# time (see expandRelativePeriodsInAdhocFilters in src/dhis2/chartCapability).
+_DHIS2_RELATIVE_PERIOD_TOKENS: list[str] = [
+    "REL::THIS_MONTH",
+    "REL::LAST_MONTH",
+    "REL::LAST_3_MONTHS",
+    "REL::LAST_6_MONTHS",
+    "REL::LAST_12_MONTHS",
+    "REL::THIS_QUARTER",
+    "REL::LAST_QUARTER",
+    "REL::LAST_4_QUARTERS",
+    "REL::THIS_YEAR",
+    "REL::LAST_YEAR",
+    "REL::LAST_5_YEARS",
+    "REL::MONTHS_THIS_YEAR",
+    "REL::QUARTERS_THIS_YEAR",
+    "REL::MONTHS_LAST_YEAR",
+    "REL::QUARTERS_LAST_YEAR",
+]
+
+
+def _is_period_column(datasource: Any, column_name: str) -> bool:
+    """Return True when the column carries a DHIS2 period marker in its
+    ``extra`` JSON — picked up from the SqlaTable's column list.
+    """
+    try:
+        for col in getattr(datasource, "columns", []) or []:
+            if getattr(col, "column_name", None) != column_name:
+                continue
+            raw_extra = getattr(col, "extra", None)
+            if isinstance(raw_extra, str):
+                extra = json.loads(raw_extra or "{}")
+            elif isinstance(raw_extra, dict):
+                extra = raw_extra
+            else:
+                extra = {}
+            return bool(
+                extra.get("dhis2_is_period")
+                or extra.get("dhis2_period_key")
+            )
+    except Exception:  # pylint: disable=broad-except
+        pass
+    # Fallback heuristic: a column literally named "period" on any
+    # DHIS2 staging dataset.
+    return column_name.lower() == "period"
+
+
 def _get_dhis2_staged_dataset_id(datasource: Any) -> int | None:
     """Return the DHIS2 staged dataset ID if *datasource* is backed by one.
 
@@ -370,6 +419,11 @@ class DatasourceRestApi(BaseSupersetApi):
                 cascade_parent_values=parent_values,
                 cascade_many=cascade_many or None,
             )
+            # Prepend relative-period tokens for period columns so the
+            # adhoc_filters value dropdown offers "Last 12 months" etc.
+            # alongside the concrete YYYYMM codes.
+            if _is_period_column(datasource, column_name):
+                payload = list(_DHIS2_RELATIVE_PERIOD_TOKENS) + payload
             return self.response(200, result=payload)
 
         # Store cascade params in Flask g for DHIS2 dialect to access
