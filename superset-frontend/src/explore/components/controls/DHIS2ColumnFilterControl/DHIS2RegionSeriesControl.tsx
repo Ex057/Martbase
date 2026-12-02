@@ -19,13 +19,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { SupersetClient, t } from '@superset-ui/core';
 import {
-  Checkbox,
   Select,
   Space,
   Typography,
 } from '@superset-ui/core/components';
 
-import { DHIS2RegionSeries, isMonthlyPeriod } from './shared';
+import { DHIS2RegionSeries } from './shared';
 
 interface DatasourceColumn {
   column_name: string;
@@ -71,9 +70,7 @@ const DHIS2RegionSeriesControl = ({
   datasource,
 }: Props) => {
   const [regionOptions, setRegionOptions] = useState<string[]>([]);
-  const [monthlyPeriodValues, setMonthlyPeriodValues] = useState<string[]>();
   const [loading, setLoading] = useState(false);
-  const [loadingPeriods, setLoadingPeriods] = useState(false);
   // Series breakdown offers DIMENSION columns only — excluding numeric
   // / measure columns ("data variables"). A column is eligible when it
   // is groupable, non-numeric, and not flagged as a DHIS2 data element
@@ -122,24 +119,6 @@ const DHIS2RegionSeriesControl = ({
   }, [datasource?.columns]);
   const datasetId = datasource?.id;
   const stagedDatasetId = getStagedDatasetId(datasource?.extra);
-  const periodColumn = useMemo(() => {
-    const datasourceColumns = datasource?.columns || [];
-    const primary = datasourceColumns.find(column => {
-      const extra = parseExtra(column.extra);
-      return (
-        extra.dhis2_period_key === 'period' ||
-        (extra.dhis2_is_period === true &&
-          extra.dhis2_is_period_hierarchy !== true)
-      );
-    });
-    return (
-      primary?.column_name ||
-      datasourceColumns.find(
-        column => column.column_name.toLowerCase() === 'period',
-      )?.column_name ||
-      ''
-    );
-  }, [datasource?.columns]);
 
   useEffect(() => {
     let cancelled = false;
@@ -173,73 +152,12 @@ const DHIS2RegionSeriesControl = ({
     };
   }, [datasetId, stagedDatasetId, value?.column]);
 
-  useEffect(() => {
-    let cancelled = false;
-    setMonthlyPeriodValues(undefined);
-    if (!periodColumn || (!stagedDatasetId && !datasetId)) {
-      setLoadingPeriods(false);
-      return () => {
-        cancelled = true;
-      };
-    }
-
-    const endpoint = stagedDatasetId
-      ? `/api/v1/dhis2/staged-datasets/${stagedDatasetId}/column-values?column=${encodeURIComponent(periodColumn)}`
-      : `/api/v1/dhis2/staged-datasets/dataset-column-values?dataset_id=${datasetId}&column=${encodeURIComponent(periodColumn)}`;
-    setLoadingPeriods(true);
-    SupersetClient.get({ endpoint })
-      .then(response => {
-        if (!cancelled) {
-          setMonthlyPeriodValues((response.json?.result || []).filter(isMonthlyPeriod));
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setMonthlyPeriodValues(undefined);
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingPeriods(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [datasetId, stagedDatasetId, periodColumn]);
-
-  useEffect(() => {
-    if (!value?.monthlyPeriodsOnly || !periodColumn || loadingPeriods || !monthlyPeriodValues) return;
-    const currentPeriods = value.monthlyPeriodValues;
-    if (
-      value.periodColumn !== periodColumn ||
-      currentPeriods?.join('|') !== monthlyPeriodValues.join('|')
-    ) {
-      onChange?.({
-        ...value,
-        periodColumn,
-        monthlyPeriodValues,
-      });
-    }
-  }, [monthlyPeriodValues, loadingPeriods, onChange, periodColumn, value]);
-
   const columnOptions = columns.map(column => ({
     value: column.column_name,
     label: column.verbose_name || column.column_name,
   }));
-  const updateValue = (
-    column: string,
-    regions: string[],
-    monthlyPeriodsOnly = Boolean(value?.monthlyPeriodsOnly),
-  ) => {
-    onChange?.(
-      column || monthlyPeriodsOnly
-        ? {
-            column,
-            values: regions,
-            monthlyPeriodsOnly,
-            periodColumn,
-            monthlyPeriodValues,
-          }
-        : null,
-    );
+  const updateValue = (column: string, regions: string[]) => {
+    onChange?.(column ? { column, values: regions } : null);
   };
 
   return (
@@ -284,24 +202,9 @@ const DHIS2RegionSeriesControl = ({
             .includes(input.toLowerCase())
         }
       />
-      <Checkbox
-        checked={Boolean(value?.monthlyPeriodsOnly)}
-        disabled={!periodColumn || loadingPeriods || !monthlyPeriodValues}
-        onChange={event =>
-          updateValue(
-            value?.column || '',
-            value?.values || [],
-            event.target.checked,
-          )
-        }
-      >
-        {loadingPeriods
-          ? t('Loading period values…')
-          : t('Show monthly periods only')}
-      </Checkbox>
       <Typography.Text type="secondary">
         {t(
-          'Each selected metric is broken down by the picked dimension values. When the dimension is a period column, the Monthly toggle further narrows to monthly observations.',
+          'Each selected metric is broken down by the chosen dimension values — one series per value.',
         )}
       </Typography.Text>
     </Space>
