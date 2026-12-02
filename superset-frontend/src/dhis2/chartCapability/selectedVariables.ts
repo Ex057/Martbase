@@ -233,10 +233,22 @@ export function preprocessForVariableAxis<T extends { formData: any; queriesData
   //                     [{ __dhis2_variable: 'm1', Ankole: 323, Bukedi: 140 },
   //                      { __dhis2_variable: 'm2', Ankole: 276, Bukedi: 99  }]
   //                     → one series per column (region), 2 X buckets.
+  // Horizontal bar charts render category index 0 at the BOTTOM by
+  // default. If we leave the rows in user-added order (M1, M2) the
+  // visual order top-to-bottom reads M2, M1 — which users read as
+  // "distorted". Reverse the row order for horizontal orientation so
+  // the first metric appears at the top of the Y axis.
+  const isHorizontal =
+    String((formData as Record<string, unknown>).orientation ?? '')
+      .toLowerCase() === 'horizontal';
+  const orderedMetricLabels = isHorizontal
+    ? [...metricLabels].reverse()
+    : metricLabels;
+
   let expanded: QueryRow[];
   if (seriesKeys.length === 0) {
     expanded = rawRows.flatMap(row =>
-      metricLabels.map(label => ({
+      orderedMetricLabels.map(label => ({
         [VARIABLE_AXIS_COLUMN]: label,
         [VARIABLE_AXIS_VALUE]: row[label] ?? null,
       })),
@@ -254,7 +266,7 @@ export function preprocessForVariableAxis<T extends { formData: any; queriesData
         uniqueGroups.push(k);
       }
     }
-    expanded = metricLabels.map(label => {
+    expanded = orderedMetricLabels.map(label => {
       const out: QueryRow = { [VARIABLE_AXIS_COLUMN]: label };
       for (const group of uniqueGroups) {
         out[group] = null;
