@@ -43,16 +43,25 @@ const getAxisLabel = (
  * x-axis category will be synthesised from the selected metric names
  * (via preprocessForVariableAxis in src/dhis2/chartCapability), so the
  * user does not need to pick a column.
+ *
+ * NOTE: this is also the signal used to decide whether to SKIP the
+ * x_axis required-validator. We skip whenever Data Variables is not
+ * explicitly OFF, because:
+ *   - 'on'  → bridge will fire now, no x_axis needed
+ *   - 'auto' (default) → bridge will fire as soon as the user picks a
+ *     2nd metric; blocking "X-axis is required" on first load before
+ *     they've added anything is noise, not safety
+ *   - only 'off' means the user has explicitly asked for the classic
+ *     "pick an x column" Superset flow, where the validator is useful
+ * Users who want the old gate still have it via Data Variables = Off.
  */
 const isVariableAxisActive = (formData: Record<string, unknown> | undefined) => {
   if (!formData) return false;
   const flag = (formData as any).dhis2_use_variable_axis;
-  if (flag === 'off' || flag === false) return false;
-  if (flag === 'on' || flag === true) return true;
-  const metrics = Array.isArray((formData as any).metrics)
-    ? (formData as any).metrics
-    : [];
-  return metrics.length > 1;
+  // Explicit opt-out is the ONLY state that re-enables the x_axis
+  // required-validator. Any other state (on, auto, undefined) leaves
+  // the gate open so users can pick metrics first.
+  return flag !== 'off' && flag !== false;
 };
 
 export const xAxisMixin = {

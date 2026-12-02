@@ -254,6 +254,32 @@ export const hydrateDashboard =
     metadata.chart_configuration = chartConfiguration;
     metadata.global_chart_configuration = globalChartConfiguration;
 
+    // Cross-chart color consistency: aggregate every slice's
+    // form_data.label_colors into the dashboard's label_colors. A color
+    // explicitly set on a chart in Explore (e.g. "Ankole = red") now
+    // propagates to every chart on the dashboard that uses the same
+    // series label, so colors stay identical across the dashboard.
+    // Dashboard-level label_colors still win for overlapping labels.
+    const aggregatedChartLabelColors = {};
+    charts.forEach(slice => {
+      const sliceLabelColors = slice?.form_data?.label_colors;
+      if (sliceLabelColors && typeof sliceLabelColors === 'object') {
+        Object.entries(sliceLabelColors).forEach(([label, color]) => {
+          if (
+            typeof label === 'string' &&
+            typeof color === 'string' &&
+            !aggregatedChartLabelColors[label]
+          ) {
+            aggregatedChartLabelColors[label] = color;
+          }
+        });
+      }
+    });
+    metadata.label_colors = {
+      ...aggregatedChartLabelColors,
+      ...(metadata.label_colors || {}),
+    };
+
     const { roles } = user;
     const canEdit = isPublicView
       ? false
