@@ -314,6 +314,7 @@ export default class AdhocFilterEditPopover extends Component {
       theme,
       operators,
       requireSave,
+      siblingAdhocFilters,
       ...popoverProps
     } = this.props;
 
@@ -359,6 +360,7 @@ export default class AdhocFilterEditPopover extends Component {
                     partitionColumn={partitionColumn}
                     popoverRef={this.popoverContentRef.current}
                     validHandler={this.setSimpleTabIsValid}
+                    siblingAdhocFilters={siblingAdhocFilters}
                   />
                 </ErrorBoundary>
               ),

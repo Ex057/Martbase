@@ -120,10 +120,16 @@ import {
   getYAxisFormatter,
 } from '../utils/formatters';
 import { getChartTitleOption } from '../utils/chartTitle';
+import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
+import { applyEnhancementsToECharts } from 'src/dhis2/chartEnhancements';
 
 export default function transformProps(
-  chartProps: EchartsTimeseriesChartProps,
+  rawChartProps: EchartsTimeseriesChartProps,
 ): TimeseriesChartTransformedProps {
+  // Selected variables bridge — when the author opts in, rewrite the
+  // query result into one point per metric so the existing cartesian
+  // renderer treats the metric names as its X-axis categories.
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'category_x');
   const {
     width,
     height,
@@ -213,10 +219,11 @@ export default function transformProps(
     stackDimension,
   }: EchartsTimeseriesFormData = { ...DEFAULT_FORM_DATA, ...formData };
   const refs: Refs = {};
-  const groupBy = dhis2RegionSeriesGroupby(
-    chartProps.rawFormData,
-    ensureIsArray(groupby),
-  );
+  // Series breakdown UI retired — groupby is whatever the user put in
+  // Dimensions, no implicit region injection from legacy
+  // dhis2_region_series payloads.
+  void dhis2RegionSeriesGroupby;
+  const groupBy = ensureIsArray(groupby);
   const labelMap: { [key: string]: string[] } = Object.entries(
     label_map,
   ).reduce((acc, entry) => {
@@ -879,7 +886,7 @@ export default function transformProps(
     focusedSeries = seriesName;
   };
   return {
-    echartOptions,
+    echartOptions: applyEnhancementsToECharts(echartOptions as any, formData),
     emitCrossFilters,
     formData,
     groupby: groupBy,

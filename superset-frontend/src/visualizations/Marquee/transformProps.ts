@@ -80,7 +80,10 @@ function formatDelta(value: number | null | undefined): { str: string; positive:
   return { str, positive };
 }
 
-export default function transformProps(chartProps: ChartProps): MarqueeChartProps {
+import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
+
+export default function transformProps(rawChartProps: ChartProps): MarqueeChartProps {
+  const chartProps = preprocessForVariableAxis(rawChartProps as any, 'row') as ChartProps;
   const { formData, queriesData, height, width } = chartProps;
   const fd = formData as MarqueeFormData;
 

@@ -113,16 +113,20 @@ describe('StockStatus transformProps', () => {
           data: [
             { item: 'ACT', soh: 1000, amc: 500 },
             { item: 'RDTs', soh: 0, amc: 100 },
+            { item: 'No report', soh: null, amc: 100 },
+            { item: 'No consumption', soh: 100, amc: 0 },
           ],
         },
       ],
     });
-    expect(result.commodities).toHaveLength(2);
+    expect(result.commodities).toHaveLength(4);
     const act = result.commodities.find(c => c.name === 'ACT');
     expect(act?.mos).toBe(2);
     expect(act?.band).toBe('optimal');
     const rdts = result.commodities.find(c => c.name === 'RDTs');
     expect(rdts?.mos).toBe(0);
     expect(rdts?.band).toBe('stockout');
+    expect(result.commodities.find(c => c.name === 'No report')).toMatchObject({ mos: null, band: 'unknown' });
+    expect(result.commodities.find(c => c.name === 'No consumption')).toMatchObject({ mos: null, band: 'unknown' });
   });
 });

@@ -65,7 +65,7 @@ export const useDashboardCharts = (
   enabled = true,
 ) =>
   useApiV1Resource<Chart[]>(
-    enabled ? `/api/v1/chart/dashboard/${idOrSlug}/charts` : undefined,
+    enabled ? `/api/v1/dashboard/${idOrSlug}/charts` : undefined,
   );
 
 export const usePublicDashboardCharts = (

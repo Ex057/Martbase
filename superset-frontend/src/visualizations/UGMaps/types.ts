@@ -212,6 +212,14 @@ export interface DHIS2MapProps {
   compassStyle?: CompassStyle;
   ouHierarchyColumns?: string[];
   periodColumns?: string[];
+  // Flexibility + fallback banner (G16/G28 + flex contract).
+  metricFallbackState?: {
+    active: boolean;
+    reason: 'missing_metric' | 'unresolved_metric' | null;
+    message: string;
+  };
+  availableMetricLabels?: string[];
+  activeMetricIndex?: number;
 }
 
 export interface ThematicLayerConfig {

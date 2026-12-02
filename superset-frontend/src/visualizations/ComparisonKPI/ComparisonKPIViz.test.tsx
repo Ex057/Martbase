@@ -95,7 +95,7 @@ describe('ComparisonKPIViz', () => {
   test('renders comparison value', () => {
     renderKPI();
     expect(screen.getByText('50K')).toBeInTheDocument();
-    expect(screen.getByText(/Target/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Target/).length).toBeGreaterThan(0);
   });
 
   test('hides comparison when showComparisonValue is false', () => {

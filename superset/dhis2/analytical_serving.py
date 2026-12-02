@@ -64,7 +64,7 @@ _DHIS2_OU_LEVEL_COLUMN_EXTRA_KEY = "dhis2_is_ou_level"
 # v4 → v5: added dhis2_is_ou_level to ou_level column
 # v5 → v6: repository-enabled org unit groups/group sets and level filtering
 # v6 → v7: added CoC/AoC/category dimension serving columns
-_MANIFEST_BUILD_VERSION: int = 7
+_MANIFEST_BUILD_VERSION: int = 8
 _DHIS2_TERMINAL_PERIOD_KEYS = (
     "period_year",
     "period_half",
@@ -684,6 +684,9 @@ def _build_variable_column_extra(
         value_type = str(metadata_item.get("valueType") or "").strip()
         if value_type:
             extra["dhis2_value_type"] = value_type
+        aggregation_type = str(metadata_item.get("aggregationType") or "").strip().upper()
+        if aggregation_type:
+            extra["dhis2_aggregation_type"] = aggregation_type
 
         legend_definition = metadata_item.get("legendDefinition")
         if isinstance(legend_definition, dict) and list(
@@ -881,6 +884,8 @@ def _resolve_category_dimension_value(
                 option_name = _normalize_combo_display_name(option.get("display_name"))
                 if option_name:
                     return option_name
+        if ordered_options and all(option.get("category_id") for option in ordered_options):
+            return None
 
     display_order = mapping.get("display_order")
     try:
@@ -927,7 +932,7 @@ def _build_category_dimension_context(
     variable_dimension_lookup: defaultdict[tuple[int | None, str], list[dict[str, Any]]] = (
         defaultdict(list)
     )
-    category_column_identities: dict[str, str] = {}
+    category_column_identities: dict[tuple[str, int | None, str], str] = {}
     category_column_variable_keys: defaultdict[str, set[str]] = defaultdict(set)
     co_category_column_names: list[str] = []
     aoc_category_column_names: list[str] = []
@@ -956,7 +961,13 @@ def _build_category_dimension_context(
                 == "ATTRIBUTE"
                 else "co"
             )
-            identity = f"{source_kind}:{sanitize_serving_identifier(label)}"
+            category_id = str(dimension.get("category_id") or "").strip()
+            dimension_key = str(dimension.get("dimension_key") or "").strip()
+            identity = (
+                source_kind,
+                normalized_instance_id,
+                category_id or dimension_key or sanitize_serving_identifier(label),
+            )
             column_name = category_column_identities.get(identity)
             if column_name is None:
                 column_name = _dedupe_identifier(label, used_identifiers)
@@ -971,6 +982,8 @@ def _build_category_dimension_context(
                         "is_dimension": True,
                         "extra": {
                             _DHIS2_CATEGORY_DIMENSION_EXTRA_KEY: True,
+                            "dhis2_category_id": category_id or None,
+                            "dhis2_source_instance_id": normalized_instance_id,
                             _DHIS2_CATEGORY_DIMENSION_KEY_EXTRA_KEY: str(
                                 dimension.get("dimension_key") or label
                             ).strip(),
@@ -995,8 +1008,7 @@ def _build_category_dimension_context(
             variable_dimension_lookup[(normalized_instance_id, variable_id)].append(
                 {
                     "column_name": column_name,
-                    "category_id": str(dimension.get("category_id") or "").strip()
-                    or None,
+                    "category_id": category_id or None,
                     "category_combo_id": str(
                         dimension.get("category_combo_id") or ""
                     ).strip()
@@ -1013,7 +1025,13 @@ def _build_category_dimension_context(
                 }
             )
 
+    label_counts = Counter(column["verbose_name"].casefold() for column in category_columns)
     for column in category_columns:
+        if label_counts[column["verbose_name"].casefold()] > 1:
+            scope = column["extra"]["dhis2_source_instance_id"]
+            key = column["extra"]["dhis2_category_id"] or column["column_name"]
+            suffix = f"{scope}: {key}" if scope is not None else key
+            column["verbose_name"] = f'{column["verbose_name"]} ({suffix})'
         column["extra"][_DHIS2_CATEGORY_DIMENSION_VARIABLES_EXTRA_KEY] = sorted(
             category_column_variable_keys[column["column_name"]]
         )
@@ -1331,7 +1349,11 @@ def build_serving_manifest(dataset: DHIS2StagedDataset) -> dict[str, Any]:
                 "staged_dataset_id": dataset_id,
             }
             if column_extra:
-                col["extra"] = column_extra
+                col["extra"] = {
+                    **column_extra,
+                    "dhis2_coc_uid": coc_uid,
+                    "dhis2_disaggregation_mode": disagg_mode,
+                }
             return col
 
         if disagg_mode == "all":
@@ -1693,7 +1715,10 @@ def dataset_columns_payload(columns: list[dict[str, Any]]) -> list[dict[str, Any
 
         expression = None
         if is_numeric:
-            default_agg = "NONE" if is_indicator else "SUM"
+            aggregation_type = str(extra.get("dhis2_aggregation_type") or "").upper()
+            default_agg = (
+                "NONE" if is_indicator or aggregation_type not in {"", "SUM"} else "SUM"
+            )
         else:
             default_agg = None
 
@@ -1702,6 +1727,16 @@ def dataset_columns_payload(columns: list[dict[str, Any]]) -> list[dict[str, Any
         enriched_extra: dict[str, Any] = dict(extra)
         if default_agg:
             enriched_extra["dhis2_default_agg"] = default_agg
+
+        # G07 / G08 — attach the formal AggregationPolicy so the frontend
+        # can block unsafe roll-ups and label non-additive metrics.
+        # ``aggregation_policy`` is imported lazily to keep module import
+        # time flat; the module itself has no superset imports.
+        from superset.dhis2 import aggregation_policy  # noqa: WPS433
+
+        enriched_extra["dhis2_aggregation_policy"] = aggregation_policy.resolve_policy(
+            extra
+        ).to_dict()
 
         payload.append(
             {

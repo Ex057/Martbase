@@ -112,9 +112,12 @@ function resolveStatusColor(
 
 /* ── Main transform ───────────────────────────────── */
 
+import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
+
 export default function transformProps(
-  chartProps: any,
+  rawChartProps: any,
 ): SummaryTransformedProps {
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'row');
   const { width, height, formData, queriesData } = chartProps;
   const fd = formData as SummaryChartFormData;
   const data = queriesData?.[0]?.data || [];

@@ -221,6 +221,14 @@ export interface DHIS2MapProps {
   // Circle radius range (px) for bubble mode.
   bubbleLowRadius?: number;
   bubbleHighRadius?: number;
+  // Flexibility + fallback banner (G16/G28 + flex contract).
+  metricFallbackState?: {
+    active: boolean;
+    reason: 'missing_metric' | 'unresolved_metric' | null;
+    message: string;
+  };
+  availableMetricLabels?: string[];
+  activeMetricIndex?: number;
 }
 
 export interface ThematicLayerConfig {

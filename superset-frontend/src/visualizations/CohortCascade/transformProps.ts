@@ -16,57 +16,83 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import { getMetricLabel, getNumberFormatter } from '@superset-ui/core';
+import { getMetricLabel, getNumberFormatter, t } from '@superset-ui/core';
 import { resolveChartTitle } from 'src/utils/chartAutoSubtitle';
-import { CohortCascadeFormData, CohortCascadeChartProps, CascadeStage } from './types';
+import { dimensions, numericValue } from '../DHIS2Charts/roles';
+import {
+  CohortCascadeFormData,
+  CohortCascadeChartProps,
+  CascadeStage,
+} from './types';
 
 /* eslint-disable theme-colors/no-literal-colors */
 const STAGE_COLORS = [
-  '#1976D2', '#1565C0', '#0D47A1', '#0D3B66',
-  '#2E7D32', '#1B5E20', '#F9A825', '#D32F2F',
+  '#1976D2',
+  '#1565C0',
+  '#0D47A1',
+  '#0D3B66',
+  '#2E7D32',
+  '#1B5E20',
+  '#F9A825',
+  '#D32F2F',
 ];
 
-export default function transformProps(chartProps: any): CohortCascadeChartProps {
-  const { width, height, formData, queriesData } = chartProps;
+import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
+
+export default function transformProps(
+  rawChartProps: any,
+): CohortCascadeChartProps {
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'stage');
+  const { width, height, queriesData } = chartProps;
+  const formData = chartProps.rawFormData ?? chartProps.formData;
   const fd = formData as CohortCascadeFormData;
   const data = queriesData?.[0]?.data || [];
-  const lastRow = data[data.length - 1] || {};
-
   const valueFmt = getNumberFormatter(fd.value_format || 'SMART_NUMBER');
   const metrics = fd.metrics || [];
-
-  const rawValues = metrics.map((m: any) => {
-    const label = getMetricLabel(m);
-    return (lastRow[label] as number) ?? 0;
-  });
-
-  const firstValue = rawValues[0] || 1;
+  const split = dimensions(fd.groupby);
   const referenceStage = fd.reference_stage || 'first';
-
-  const stages: CascadeStage[] = metrics.map((m: any, idx: number) => {
-    const label = getMetricLabel(m);
-    const value = rawValues[idx];
-    const refValue = referenceStage === 'previous' && idx > 0
-      ? rawValues[idx - 1]
-      : firstValue;
-    const percentRetained = refValue > 0 ? (value / refValue) * 100 : 0;
-    const prevValue = idx > 0 ? rawValues[idx - 1] : value;
-    const percentLost = prevValue > 0 ? ((prevValue - value) / prevValue) * 100 : 0;
-
-    return {
-      label,
-      value,
-      formattedValue: valueFmt(value),
-      percentRetained,
-      percentLost: idx === 0 ? 0 : percentLost,
-      color: STAGE_COLORS[idx % STAGE_COLORS.length],
-    };
-  });
+  const groups = metrics.length
+    ? data.map((row: Record<string, unknown>) => {
+        const values = split.map(column => row[column] ?? null);
+        const rawValues = metrics.map(metric =>
+          numericValue(row[getMetricLabel(metric)]),
+        );
+        const stages: CascadeStage[] = metrics.map((metric, index) => {
+          const value = rawValues[index];
+          const previous = rawValues[index - 1];
+          const reference =
+            referenceStage === 'previous' && index > 0
+              ? previous
+              : rawValues[0];
+          return {
+            label: getMetricLabel(metric),
+            value,
+            formattedValue: value == null ? '' : valueFmt(value),
+            percentRetained:
+              value != null && reference != null && reference > 0
+                ? (value / reference) * 100
+                : null,
+            percentLost:
+              value != null && previous != null && previous > 0
+                ? ((previous - value) / previous) * 100
+                : null,
+            color: STAGE_COLORS[index % STAGE_COLORS.length],
+          };
+        });
+        return {
+          id: JSON.stringify(values),
+          label: values
+            .map(value => (value == null ? t('(Missing)') : String(value)))
+            .join(' / '),
+          stages,
+        };
+      })
+    : [];
 
   return {
     width,
     height,
-    stages,
+    groups,
     orientation: fd.orientation || 'vertical',
     showConnectors: fd.show_connectors ?? true,
     showPercentRetained: fd.show_percent_retained ?? true,

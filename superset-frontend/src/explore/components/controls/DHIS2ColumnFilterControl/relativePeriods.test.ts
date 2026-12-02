@@ -26,7 +26,7 @@ import {
   isRelativeValue,
   relativeTokenOf,
   resolveFilterValues,
-} from './relativePeriods';
+} from '@superset-ui/core';
 
 const MONTHS = [
   '202401',

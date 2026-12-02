@@ -16,7 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   css,
   t,
@@ -29,6 +29,11 @@ import { Icons, Modal } from '@superset-ui/core/components';
 import { noOp } from 'src/utils/common';
 import getBootstrapData from 'src/utils/getBootstrapData';
 import { FilterPlugins } from 'src/constants';
+import {
+  emitTelemetry,
+  readLayout,
+  switchChart,
+} from 'src/dhis2/chartCapability';
 import VizTypeGallery, {
   MAX_ADVISABLE_VIZ_GALLERY_WIDTH,
 } from './VizTypeGallery';
@@ -78,15 +83,57 @@ const VizTypeControl = ({
   // ensuring that the modal always opens to the correct category.
   const [modalKey, setModalKey] = useState(0);
   const [selectedViz, setSelectedViz] = useState<string | null>(initialValue);
+  const [pending, setPending] = useState<
+    { field: string; priorRole: string; reason: string }[]
+  >([]);
+
+  // G25 — intercept viz type changes with a role-aware switch so pending
+  // fields are surfaced to the author rather than dropped silently. We
+  // rely on the EffectiveLayout attached to the form data by native
+  // DHIS2 charts; for other plugins there is nothing to switch and the
+  // original onChange path runs untouched.
+  const wrappedOnChange = useMemo(() => {
+    if (onChange === noOp) return onChange;
+    return (nextVizType: string | null) => {
+      if (!nextVizType || nextVizType === initialValue) {
+        onChange(nextVizType);
+        return;
+      }
+      // formData lives on window.__exploreFormData when Explore is open —
+      // when that bridge is unavailable we fall through to the regular
+      // onChange and the pending list stays empty.
+      const formData =
+        typeof window !== 'undefined'
+          ? (window as any).__exploreFormData
+          : undefined;
+      const layout = readLayout(formData);
+      if (layout) {
+        const result = switchChart(layout, nextVizType);
+        setPending(result.pending);
+        result.pending.forEach(entry => {
+          emitTelemetry({
+            kind: 'rejected_combination',
+            vizType: nextVizType,
+            role: entry.priorRole,
+            field: entry.field,
+            reason: entry.reason,
+          });
+        });
+      } else {
+        setPending([]);
+      }
+      onChange(nextVizType);
+    };
+  }, [initialValue, onChange]);
 
   const openModal = useCallback(() => {
     setShowModal(true);
   }, []);
 
   const onSubmit = useCallback(() => {
-    onChange(selectedViz);
+    wrappedOnChange(selectedViz);
     setShowModal(false);
-  }, [selectedViz, onChange]);
+  }, [selectedViz, wrappedOnChange]);
 
   const onCancel = useCallback(() => {
     setShowModal(false);
@@ -103,8 +150,32 @@ const VizTypeControl = ({
           max-width: fit-content;
         `}
       >
-        <FastVizSwitcher onChange={onChange} currentSelection={initialValue} />
+        <FastVizSwitcher onChange={wrappedOnChange} currentSelection={initialValue} />
         {initialValue && <VizSupportValidation vizType={initialValue} />}
+        {pending.length > 0 && (
+          <div
+            role="status"
+            aria-live="polite"
+            css={(theme: SupersetTheme) => css`
+              margin-top: ${theme.sizeUnit}px;
+              padding: ${theme.sizeUnit}px ${theme.sizeUnit * 2}px;
+              background: ${theme.colorWarningBg};
+              border: 1px solid ${theme.colorWarning};
+              border-radius: ${theme.sizeUnit}px;
+              font-size: ${theme.fontSizeSM}px;
+              color: ${theme.colorText};
+            `}
+          >
+            {t('%s selection(s) remain pending after chart switch:', pending.length)}
+            <ul style={{ margin: '4px 0 0 16px' }}>
+              {pending.map(entry => (
+                <li key={`${entry.priorRole}-${entry.field}`}>
+                  <strong>{entry.field}</strong> ({entry.priorRole}) — {entry.reason}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
       <div
         css={(theme: SupersetTheme) => css`

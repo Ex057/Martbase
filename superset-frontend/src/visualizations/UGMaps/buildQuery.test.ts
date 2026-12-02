@@ -46,7 +46,7 @@ describe('DHIS2Map buildQuery', () => {
         label: 'SUM(c_105_ep01b_2019_malaria_total)',
       },
     ]);
-    expect(query.groupby).toEqual([
+    expect(query.columns).toEqual([
       'national',
       'region',
       'district_city',
@@ -77,7 +77,7 @@ describe('DHIS2Map buildQuery', () => {
 
     expect(queryContext.queries).toHaveLength(1);
     const [query] = queryContext.queries;
-    expect(query.groupby).toEqual([
+    expect(query.columns).toEqual([
       'national',
       'region',
       'district_city',
@@ -157,7 +157,7 @@ describe('DHIS2Map buildQuery', () => {
 
     const [query] = queryContext.queries;
     expect(query.metrics).toEqual([]);
-    expect(query.groupby).toEqual([
+    expect(query.columns).toEqual([
       'national',
       'region',
       'district_city',
@@ -184,7 +184,7 @@ describe('DHIS2Map buildQuery', () => {
 
     const [query] = queryContext.queries;
     expect(query.metrics).toEqual([]);
-    expect(query.groupby).toEqual([
+    expect(query.columns).toEqual([
       'national',
       'region',
       'district_city',
@@ -212,7 +212,7 @@ describe('DHIS2Map buildQuery', () => {
         label: 'SUM(c_105_ep01b_2019_malaria_total)',
       },
     ]);
-    expect(query.groupby).toEqual([
+    expect(query.columns).toEqual([
       'district_city',
     ]);
     expect(query.extras).toMatchObject({

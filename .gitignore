@@ -229,3 +229,7 @@ server_tsconfig.json
 
 docs/project-accountability-report-2026.md
 issue_20260807.md
+# Virtual environments with leading-dot names (python3.x -m venv .venv)
+.venv
+.venv*
+.venv-superset/

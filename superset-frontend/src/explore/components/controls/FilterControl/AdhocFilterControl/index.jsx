@@ -158,6 +158,9 @@ class AdhocFilterControl extends Component {
         onMoveLabel={this.moveLabel}
         onDropLabel={() => this.props.onChange(this.state.values)}
         partitionColumn={this.state.partitionColumn}
+        siblingAdhocFilters={(this.state.values || []).filter(
+          (_, i) => i !== index,
+        )}
       />
     );
     this.state = {

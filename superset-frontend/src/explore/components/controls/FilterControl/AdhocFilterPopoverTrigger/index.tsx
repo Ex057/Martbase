@@ -37,6 +37,7 @@ interface AdhocFilterPopoverTriggerProps {
   togglePopover?: (visible: boolean) => void;
   closePopover?: () => void;
   requireSave?: boolean;
+  siblingAdhocFilters?: AdhocFilter[];
 }
 
 interface AdhocFilterPopoverTriggerState {
@@ -98,6 +99,7 @@ class AdhocFilterPopoverTrigger extends PureComponent<
           operators={this.props.operators}
           onChange={this.props.onFilterEdit}
           requireSave={this.props.requireSave}
+          siblingAdhocFilters={this.props.siblingAdhocFilters}
         />
       </ExplorePopoverContent>
     );

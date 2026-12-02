@@ -83,7 +83,8 @@ function computeStats(values: number[]) {
 export default function transformProps(
   chartProps: any,
 ): ViolinDistributionChartProps {
-  const { width, height, formData, queriesData } = chartProps;
+  const { width, height, queriesData } = chartProps;
+  const formData = chartProps.rawFormData ?? chartProps.formData;
   const fd = formData as ViolinDistributionFormData;
   const data = queriesData?.[0]?.data || [];
 

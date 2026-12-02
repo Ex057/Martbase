@@ -70,6 +70,7 @@ def _column_values_from_staging(
     limit: int,
     cascade_parent_column: str | None = None,
     cascade_parent_values: Any = None,
+    cascade_many: dict[str, list[str]] | None = None,
 ) -> list[str]:
     """Query the serving table directly for distinct column values.
 
@@ -116,14 +117,36 @@ def _column_values_from_staging(
         )
         return []
 
-    quoted_col = f'"{column_name}"'
     safe_limit = max(1, min(int(limit), _STAGING_COL_LIMIT))
 
-    # Build optional cascade WHERE clause
-    cascade_clause = ""
-    cascade_params: dict[str, Any] = {}
+    # Detect dialect so we can pick the right identifier quoting + the
+    # right execution path. ClickHouse needs backticks and the
+    # clickhouse-connect client; DuckDB / Postgres staging engines use
+    # double-quote identifiers and SQLAlchemy.
+    engine_name = (
+        str(getattr(engine, "name", "") or "").lower()
+        or type(engine).__name__.lower()
+    )
+    is_clickhouse = "clickhouse" in engine_name or table_ref.startswith("`")
+    quote_char = "`" if is_clickhouse else '"'
+    quoted_col = f"{quote_char}{column_name}{quote_char}"
+
+    # Build the full cascade map — merge the legacy single-parent form
+    # into the new multi-parent form so one code path emits WHERE
+    # clauses for every sibling filter.
+    full_cascade: dict[str, list[str]] = {}
+    if cascade_many:
+        for col, vals in cascade_many.items():
+            if (
+                col
+                and col != column_name
+                and _SAFE_COLUMN_RE.match(col)
+                and vals
+            ):
+                full_cascade[col] = [str(v) for v in vals]
     if (
         cascade_parent_column
+        and cascade_parent_column != column_name
         and _SAFE_COLUMN_RE.match(cascade_parent_column)
         and cascade_parent_values
     ):
@@ -132,12 +155,27 @@ def _column_values_from_staging(
             if isinstance(cascade_parent_values, list)
             else [str(cascade_parent_values)]
         )
-        # Build parameterised IN clause — one bind var per value
-        placeholders = ", ".join(f":cv{i}" for i in range(len(parent_vals)))
-        cascade_clause = (
-            f' AND "{cascade_parent_column}" IN ({placeholders})'
-        )
-        cascade_params = {f"cv{i}": v for i, v in enumerate(parent_vals)}
+        full_cascade.setdefault(cascade_parent_column, parent_vals)
+
+    cascade_clause = ""
+    cascade_params: dict[str, Any] = {}
+    for idx, (col, vals) in enumerate(full_cascade.items()):
+        quoted_parent = f"{quote_char}{col}{quote_char}"
+        if is_clickhouse:
+            # clickhouse-connect does not accept :name placeholders; the
+            # column is regex-validated, values are string-escaped.
+            escaped = [str(v).replace("'", "''") for v in vals]
+            cascade_clause += (
+                f" AND {quoted_parent} IN ("
+                + ", ".join(f"'{v}'" for v in escaped)
+                + ")"
+            )
+        else:
+            names = [f"cv{idx}_{i}" for i in range(len(vals))]
+            placeholders = ", ".join(f":{n}" for n in names)
+            cascade_clause += f" AND {quoted_parent} IN ({placeholders})"
+            for n, v in zip(names, vals):
+                cascade_params[n] = v
 
     sql = (
         f"SELECT DISTINCT {quoted_col} FROM {table_ref}"
@@ -146,11 +184,33 @@ def _column_values_from_staging(
     )
 
     try:
-        from superset.dhis2.staging_engine import DHIS2StagingEngine  # pylint: disable=import-outside-toplevel
-        with db.engine.connect() as conn:
-            DHIS2StagingEngine.apply_connection_optimizations(
-                conn, str(getattr(db.engine.dialect, "name", "") or "")
+        # ClickHouse engines expose a clickhouse-connect client via the
+        # private `_connect()` helper (lazy). Use it directly so the
+        # query hits the serving database rather than the Superset
+        # metadata DB. For DuckDB / Postgres engines, the engine owns a
+        # SQLAlchemy engine via `_engine` or we fall back to its
+        # standard connection helper.
+        if is_clickhouse and hasattr(engine, "_connect"):
+            client = engine._connect()  # noqa: SLF001
+            result = client.query(sql)
+            rows = getattr(result, "result_rows", []) or []
+            return [str(row[0]) for row in rows if row and row[0] is not None]
+        sa_engine = getattr(engine, "_engine", None) or getattr(
+            engine, "engine", None
+        )
+        if sa_engine is None:
+            # Last resort — try to open a DB-API connection if the
+            # engine exposes one (DuckDB staging engine does).
+            if hasattr(engine, "connection"):
+                conn = engine.connection
+                rows = conn.execute(sql).fetchall()
+                return [str(row[0]) for row in rows if row and row[0] is not None]
+            logger.warning(
+                "staging column-values: no executable client on engine %s",
+                type(engine).__name__,
             )
+            return []
+        with sa_engine.connect() as conn:
             rows = conn.execute(text(sql), cascade_params).fetchall()
         return [str(row[0]) for row in rows if row[0] is not None]
     except Exception:  # pylint: disable=broad-except
@@ -263,7 +323,10 @@ class DatasourceRestApi(BaseSupersetApi):
         row_limit = apply_max_row_limit(app.config["FILTER_SELECT_ROW_LIMIT"])
         denormalize_column = not datasource.normalize_columns
 
-        # Cascade filter parameters (forwarded to both staging and dialect paths)
+        # Cascade filter parameters.
+        # Legacy single-parent form: cascade_parent_column + cascade_parent_value
+        # New multi-parent form: cascade={"colA":["v1","v2"], "colB":[...]}
+        # Both honoured so existing callers keep working.
         cascade_parent_column = request.args.get("cascade_parent_column")
         if (cascade_parent_value := request.args.get("cascade_parent_value")):
             parent_values = (
@@ -273,6 +336,23 @@ class DatasourceRestApi(BaseSupersetApi):
             )
         else:
             parent_values = None
+
+        cascade_many: dict[str, list[str]] = {}
+        cascade_raw = request.args.get("cascade")
+        if cascade_raw:
+            try:
+                import json as _json
+                parsed = _json.loads(cascade_raw)
+                if isinstance(parsed, dict):
+                    for col, vals in parsed.items():
+                        if not isinstance(col, str) or col == column_name:
+                            continue
+                        if isinstance(vals, (list, tuple)):
+                            seen = [str(v) for v in vals if v not in (None, "")]
+                            if seen:
+                                cascade_many[col] = seen
+            except Exception:  # pylint: disable=broad-except
+                logger.warning("Invalid cascade JSON; ignoring: %r", cascade_raw)
 
         # ------------------------------------------------------------------
         # DHIS2 Staging path — if this SqlaTable was registered from a DHIS2
@@ -288,6 +368,7 @@ class DatasourceRestApi(BaseSupersetApi):
                 limit=row_limit,
                 cascade_parent_column=cascade_parent_column,
                 cascade_parent_values=parent_values,
+                cascade_many=cascade_many or None,
             )
             return self.response(200, result=payload)
 

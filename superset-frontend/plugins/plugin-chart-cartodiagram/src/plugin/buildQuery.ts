@@ -19,6 +19,11 @@
 import { QueryFormData, getChartBuildQueryRegistry } from '@superset-ui/core';
 
 export default function buildQuery(formData: QueryFormData) {
+  // DHIS2 — promote NONE metric aggregates to the column's natural
+  // dhis2_default_agg so sum/avg/etc. is emitted instead of any().
+  // User-chosen aggregates flow through unchanged.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports, global-require
+  formData = require('src/dhis2/chartCapability').normalizeFormDataMetricAggregates(formData);
   const {
     selected_chart: selectedChartString,
     geom_column: geometryColumn,
@@ -36,14 +41,21 @@ export default function buildQuery(formData: QueryFormData) {
   };
 
   // adapt groupby property to ensure geometry column always exists
-  // and is always at first position
+  // and is always at first position. Deduplicate so an existing user
+  // selection equal to the geometry column does not alter query grain
+  // (G26 — auxiliary field duplication).
   let { groupby } = chartFormData;
   if (!groupby) {
     groupby = [];
   }
-  // add geometry column at the first place
-  groupby?.unshift(geometryColumn);
-  chartFormData.groupby = groupby;
+  const groupbyWithoutGeom = (groupby as any[]).filter((col: any) => {
+    if (col === geometryColumn) return false;
+    if (col && typeof col === 'object' && col.column_name === geometryColumn) {
+      return false;
+    }
+    return true;
+  });
+  chartFormData.groupby = [geometryColumn, ...groupbyWithoutGeom];
 
   // TODO: find way to import correct type "InclusiveLoaderResult"
   const buildQueryRegistry = getChartBuildQueryRegistry();

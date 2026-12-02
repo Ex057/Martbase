@@ -17,6 +17,7 @@
  * under the License.
  */
 import { QueryFormData } from '@superset-ui/core';
+import { dimensions } from '../DHIS2Charts/roles';
 import { buildDhis2ChartQuery } from 'src/explore/components/controls/DHIS2ColumnFilterControl/shared';
 
 /**
@@ -26,11 +27,8 @@ import { buildDhis2ChartQuery } from 'src/explore/components/controls/DHIS2Colum
  * data filters.
  */
 export default function buildQuery(formData: QueryFormData) {
-  return buildDhis2ChartQuery(formData, fd => {
-    const f = fd as any;
-    return {
-      columns: [f.entity_column].filter(Boolean),
-      metrics: [f.actual_metric, f.target_metric].filter(Boolean),
-    };
-  });
+  return buildDhis2ChartQuery(formData, fd => ({
+    columns: [...new Set([...dimensions(fd.entity_grouping), ...dimensions(fd.entity_column)])],
+    metrics: [fd.actual_metric, fd.target_metric].filter(Boolean),
+  }));
 }

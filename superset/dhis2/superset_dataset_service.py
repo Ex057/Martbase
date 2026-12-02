@@ -255,6 +255,8 @@ def _rewrite_dhis2_chart_structure(
         "groupby",
         "metrics",
         "dhis2_hierarchy_columns",
+        "dhis2_categories",
+        "dhis2_panels",
         "matrixify_dimension_columns",
         "matrixify_topn_value_columns",
         "matrixify_topn_order_columns",
@@ -463,11 +465,21 @@ def _collect_invalid_refs_from_query_dict(
 
     columns = query_dict.get("columns") or []
     groupby = query_dict.get("groupby") or []
+    category_columns = (
+        query_dict.get("dhis2_categories") or []
+        if query_dict.get("dhis2_category_mode") == "dimension"
+        else []
+    )
+    panel_columns = query_dict.get("dhis2_panels") or []
     metrics = query_dict.get("metrics") or []
 
-    for column in get_column_names_from_columns(columns) + get_column_names_from_columns(
-        groupby
-    ):
+    dimension_refs = (
+        get_column_names_from_columns(columns)
+        + get_column_names_from_columns(groupby)
+        + get_column_names_from_columns(category_columns)
+        + get_column_names_from_columns(panel_columns)
+    )
+    for column in dimension_refs:
         if (
             not _is_dhis2_chart_placeholder_ref(column)
             and column not in valid_columns

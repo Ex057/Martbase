@@ -34,3 +34,6 @@ export {
   type CacheStats,
   type QueryContext,
 } from './dataCache';
+
+export * as chartCapability from './chartCapability';
+export * as chartEnhancements from './chartEnhancements';

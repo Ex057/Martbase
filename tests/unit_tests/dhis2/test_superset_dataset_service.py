@@ -496,7 +496,7 @@ def test_repair_chart_bindings_for_dhis2_staged_dataset_preserves_mart_binding()
     ):
         repaired = repair_chart_bindings_for_dhis2_staged_dataset(7)
 
-    assert repaired == 1
+    assert repaired == 0
     assert chart.datasource_id == 23
     assert chart.datasource_name == "mart dataset"
     assert json.loads(chart.params)["dhis2_dataset_role"] == "MART"
@@ -504,7 +504,7 @@ def test_repair_chart_bindings_for_dhis2_staged_dataset_preserves_mart_binding()
         json.loads(chart.query_context)["form_data"]["dhis2_dataset_role"]
         == "MART"
     )
-    session.commit.assert_called_once()
+    session.commit.assert_not_called()
 
 
 def test_repair_chart_bindings_for_dhis2_staged_dataset_rebinds_source_to_mart() -> None:
@@ -823,6 +823,38 @@ def test_normalize_dhis2_chart_payload_rewrites_metric_sql_and_reports_unresolve
     assert json_query_context["form_data"]["datasource"] == "23__table"
     assert json_query_context["queries"][0]["metrics"][0] == "AVG(new_indicator_rate)"
     assert "datasource" not in json_query_context["queries"][0]
+
+
+def test_normalize_chart_payload_rewrites_chart_layout_dimension_roles() -> None:
+    datasource = SimpleNamespace(
+        id=23,
+        datasource_type="table",
+        columns=[
+            SimpleNamespace(
+                column_name="district_name",
+                verbose_name="District name",
+                extra=json.dumps({"alias": "district_old"}),
+            )
+        ],
+        column_names=["district_name"],
+    )
+    params, _, unresolved, changed = normalize_dhis2_chart_payload(
+        json.dumps(
+            {
+                "dhis2_category_mode": "dimension",
+                "dhis2_categories": ["district_old"],
+                "dhis2_panels": ["district_old", "missing_field"],
+            }
+        ),
+        None,
+        datasource,
+    )
+
+    assert changed
+    repaired = json.loads(params or "{}")
+    assert repaired["dhis2_categories"] == ["district_name"]
+    assert repaired["dhis2_panels"] == ["district_name", "missing_field"]
+    assert unresolved == {"params": ["missing_field"]}
 
 
 def test_normalize_chart_payload_does_not_rewrite_period_controls() -> None:

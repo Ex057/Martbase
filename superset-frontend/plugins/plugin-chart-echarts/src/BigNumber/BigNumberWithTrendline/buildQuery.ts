@@ -34,6 +34,11 @@ import {
 import { dhis2ColumnFilterClauses } from 'src/explore/components/controls/DHIS2ColumnFilterControl/shared';
 
 export default function buildQuery(formData: QueryFormData) {
+  // DHIS2 — promote NONE metric aggregates to the column's natural
+  // dhis2_default_agg so sum/avg/etc. is emitted instead of any().
+  // User-chosen aggregates flow through unchanged.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports, global-require
+  formData = require('src/dhis2/chartCapability').normalizeFormDataMetricAggregates(formData);
   const isRawMetric = formData.aggregation === 'raw';
 
   const timeColumn = isXAxisSet(formData)

@@ -50,6 +50,7 @@ import { getDefaultTooltip } from '../utils/tooltip';
 import { Refs } from '../types';
 import { getColtypesMapping } from '../utils/series';
 import { getChartTitleOption } from '../utils/chartTitle';
+import { applyEnhancementsToECharts } from 'src/dhis2/chartEnhancements';
 
 export const getIntervalBoundsAndColors = (
   intervals: string,
@@ -357,7 +358,7 @@ export default function transformProps(
     formData,
     width,
     height,
-    echartOptions,
+    echartOptions: applyEnhancementsToECharts(echartOptions as any, formData),
     setDataMask,
     emitCrossFilters,
     labelMap: Object.fromEntries(columnsLabelMap),

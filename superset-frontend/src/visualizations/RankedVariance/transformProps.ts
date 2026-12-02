@@ -19,6 +19,7 @@
 /* eslint-disable theme-colors/no-literal-colors */
 import { getMetricLabel, getNumberFormatter } from '@superset-ui/core';
 import { resolveChartTitle } from 'src/utils/chartAutoSubtitle';
+import { dimensions } from '../DHIS2Charts/roles';
 import {
   RankedVarianceFormData,
   RankedVarianceChartProps,
@@ -54,11 +55,13 @@ function resolveColor(absVariance: number, bands: VarianceBand[]): string {
 export default function transformProps(
   chartProps: any,
 ): RankedVarianceChartProps {
-  const { width, height, formData, queriesData } = chartProps;
+  const { width, height, queriesData } = chartProps;
+  const formData = chartProps.rawFormData ?? chartProps.formData;
   const fd = formData as RankedVarianceFormData;
   const data = queriesData?.[0]?.data || [];
 
   const entityCol = fd.entity_column;
+  const [entityGrouping] = dimensions(formData.entity_grouping);
   const actualLabel = fd.actual_metric ? getMetricLabel(fd.actual_metric) : '';
   const targetLabel = fd.target_metric ? getMetricLabel(fd.target_metric) : '';
   const valueFmt = getNumberFormatter(fd.y_axis_format || '+,.1%');
@@ -86,7 +89,9 @@ export default function transformProps(
   // undefined (see pctSeverity below).
   let entities = data
     .map((row: any) => {
-      const entity = String(row[entityCol] ?? '');
+      const entity = [entityGrouping && row[entityGrouping], row[entityCol]]
+        .filter(value => value != null && value !== false && value !== '')
+        .join(' / ');
       const actualRaw = row[actualLabel];
       const targetRaw = row[targetLabel];
       const actual = actualRaw == null ? NaN : Number(actualRaw);

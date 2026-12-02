@@ -42,31 +42,47 @@
  *   [{ column: "period", values: ["REL::LAST_12_MONTHS"] }]
  *
  * The token is stored as-is and re-resolved against the calendar on every query
- * (see resolveFilterValues in ./relativePeriods), so a saved chart follows the
+ * (see resolveFilterValues), so a saved chart follows the
  * data as it syncs instead of freezing the codes that existed when it was saved.
  *
  * buildQuery.ts translates each entry to a WHERE col IN (...) SQL filter.
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { t, SupersetClient, periodSelectLabel } from '@superset-ui/core';
-import { Select, Button, Spin, Tooltip } from 'antd';
+import {
+  t,
+  SupersetClient,
+  periodSelectLabel,
+  RELATIVE_PERIOD_PREFIX,
+  getVisibleRelativeGroups,
+  relativeTokenLabel,
+  relativeTokenOf,
+} from '@superset-ui/core';
+import { Select, Button, Spin, Tooltip, Input } from 'antd';
 import { PlusOutlined, CloseOutlined } from '@ant-design/icons';
 import styled from '@emotion/styled';
 import {
   detectDHIS2Kind,
   DHIS2ColumnTag,
 } from '@superset-ui/chart-controls/components/ColumnTypeLabel/DHIS2ColumnTag';
-import {
-  RELATIVE_PERIOD_PREFIX,
-  getVisibleRelativeGroups,
-  relativeTokenLabel,
-  relativeTokenOf,
-} from './relativePeriods';
 
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
+
+export type DHIS2FilterOp =
+  | 'IN'
+  | 'NOT IN'
+  | '=='
+  | '!='
+  | '>'
+  | '>='
+  | '<'
+  | '<='
+  | 'LIKE'
+  | 'NOT LIKE'
+  | 'IS NULL'
+  | 'IS NOT NULL';
 
 export interface DHIS2ColumnFilter {
   column: string;
@@ -80,7 +96,37 @@ export interface DHIS2ColumnFilter {
    * Display-only.
    */
   relativeLabel?: string;
+  /** Operator for the filter. Defaults to IN when omitted. */
+  op?: DHIS2FilterOp;
 }
+
+/** Operators that need no value payload. */
+const VALUELESS_OPS = new Set<DHIS2FilterOp>(['IS NULL', 'IS NOT NULL']);
+/** Operators that take a single scalar value. */
+const SCALAR_OPS = new Set<DHIS2FilterOp>([
+  '==',
+  '!=',
+  '>',
+  '>=',
+  '<',
+  '<=',
+  'LIKE',
+  'NOT LIKE',
+]);
+const OPERATOR_CHOICES: { value: DHIS2FilterOp; label: string }[] = [
+  { value: 'IN', label: 'in' },
+  { value: 'NOT IN', label: 'not in' },
+  { value: '==', label: '=' },
+  { value: '!=', label: '≠' },
+  { value: '>', label: '>' },
+  { value: '>=', label: '≥' },
+  { value: '<', label: '<' },
+  { value: '<=', label: '≤' },
+  { value: 'LIKE', label: 'like' },
+  { value: 'NOT LIKE', label: 'not like' },
+  { value: 'IS NULL', label: 'is null' },
+  { value: 'IS NOT NULL', label: 'is not null' },
+];
 
 interface DatasourceColumn {
   column_name: string;
@@ -100,6 +146,13 @@ interface Props {
     columns?: DatasourceColumn[];
     extra?: string | Record<string, unknown>;
   };
+  /**
+   * Column names that are currently selected as dimensions on the chart
+   * (groupby / x_axis / columns). These float to the top of the Column
+   * Filter picker so filtering an active dimension is one click away.
+   * Injected via the control's mapStateToProps in shared.ts.
+   */
+  selectedDimensions?: string[];
   label?: string;
   description?: string;
 }
@@ -230,6 +283,7 @@ interface FilterEntryProps {
   /** When true, values are formatted using DHIS2 period labels. */
   isPeriod: boolean;
   onValuesChange: (values: string[], relativeLabel?: string) => void;
+  onOpChange?: (op: DHIS2FilterOp) => void;
   onRemove: () => void;
   /** Full column metadata for badge + verbose name display. */
   columnMeta?: DatasourceColumn;
@@ -241,9 +295,14 @@ const FilterEntry: React.FC<FilterEntryProps> = ({
   datasetId,
   isPeriod,
   onValuesChange,
+  onOpChange,
   onRemove,
   columnMeta,
 }) => {
+  const op: DHIS2FilterOp = filter.op || 'IN';
+  const isValueless = VALUELESS_OPS.has(op);
+  const isScalar = SCALAR_OPS.has(op);
+  const isNumericOp = /^(>|>=|<|<=)$/.test(op);
   const [rawOptions, setRawOptions] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const fetchedRef = useRef(false);
@@ -348,6 +407,114 @@ const FilterEntry: React.FC<FilterEntryProps> = ({
   const displayLabel =
     columnMeta?.verbose_name || columnMeta?.column_name || filter.column;
 
+  const valueInput = (() => {
+    if (isValueless) {
+      return (
+        <span style={{ fontSize: 12, color: '#999', padding: '4px 0' }}>
+          {t('No value needed for this operator.')}
+        </span>
+      );
+    }
+    if (isScalar) {
+      // Prefer the preloaded value dropdown when we have fetched values;
+      // fall back to a plain Input for numeric/LIKE where free-typing is
+      // the expected UX.
+      const scalarValue = Array.isArray(filter.values) ? filter.values[0] ?? '' : '';
+      if (op === 'LIKE' || op === 'NOT LIKE' || isNumericOp) {
+        return (
+          <Input
+            type={isNumericOp ? 'number' : 'text'}
+            value={scalarValue}
+            placeholder={
+              isNumericOp
+                ? t('Enter a number')
+                : t('Enter a pattern (use % as wildcard)')
+            }
+            onChange={e => onValuesChange(e.target.value ? [e.target.value] : [])}
+          />
+        );
+      }
+      // == / != → single Select from preloaded values
+      return (
+        <Select
+          allowClear
+          showSearch
+          style={{ width: '100%' }}
+          placeholder={loading ? t('Loading values…') : t('Pick a value')}
+          value={scalarValue || undefined}
+          onChange={v => onValuesChange(v ? [String(v)] : [])}
+          options={fixedPeriodOptions}
+          filterOption={(input, option) =>
+            String(option?.label || '')
+              .toLowerCase()
+              .includes(input.toLowerCase()) ||
+            String(option?.value || '')
+              .toLowerCase()
+              .includes(input.toLowerCase())
+          }
+        />
+      );
+    }
+    // IN / NOT IN → multi-select with preloaded + relative period groups
+    return (
+      <Select
+        mode="multiple"
+        allowClear
+        showSearch
+        style={{ width: '100%' }}
+        placeholder={
+          loading ? t('Loading values…') : t('Select values to filter by')
+        }
+        value={filter.values}
+        onChange={handleValuesChange}
+        options={options}
+        filterOption={(input, option) => {
+          const q = input.toLowerCase();
+          return (
+            String(option?.value || '')
+              .toLowerCase()
+              .includes(q) ||
+            String(option?.label || '')
+              .toLowerCase()
+              .includes(q)
+          );
+        }}
+        tagRender={
+          isPeriod
+            ? ({ value: v, closable, onClose }) => (
+                <span
+                  className="ant-select-selection-item"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    marginRight: 4,
+                  }}
+                >
+                  {periodValueLabel(String(v))}
+                  {closable && (
+                    <CloseOutlined
+                      style={{ fontSize: 10, cursor: 'pointer' }}
+                      onClick={onClose}
+                    />
+                  )}
+                </span>
+              )
+            : undefined
+        }
+        notFoundContent={
+          loading ? null : (
+            <span style={{ fontSize: 12, color: '#aaa' }}>
+              {stagedDatasetId || datasetId
+                ? t('No values found')
+                : t('No staged dataset linked')}
+            </span>
+          )
+        }
+      />
+    );
+  })();
+
   return (
     <FilterRow>
       <FilterRowHeader>
@@ -355,6 +522,28 @@ const FilterEntry: React.FC<FilterEntryProps> = ({
           {dhis2Kind && <DHIS2ColumnTag kind={dhis2Kind} />}
           {displayLabel}
         </ColumnLabel>
+        <Select
+          size="small"
+          style={{ width: 110 }}
+          value={op}
+          onChange={(nextOp: DHIS2FilterOp) => {
+            onOpChange?.(nextOp);
+            const nextFamily = VALUELESS_OPS.has(nextOp)
+              ? 'none'
+              : SCALAR_OPS.has(nextOp)
+                ? 'scalar'
+                : 'multi';
+            const currentFamily = isValueless
+              ? 'none'
+              : isScalar
+                ? 'scalar'
+                : 'multi';
+            if (nextFamily !== currentFamily) {
+              onValuesChange([]);
+            }
+          }}
+          options={OPERATOR_CHOICES}
+        />
         <Tooltip title={t('Remove filter')}>
           <Button
             type="text"
@@ -365,63 +554,7 @@ const FilterEntry: React.FC<FilterEntryProps> = ({
         </Tooltip>
       </FilterRowHeader>
       <Spin spinning={loading} size="small">
-        <Select
-          mode="multiple"
-          allowClear
-          showSearch
-          style={{ width: '100%' }}
-          placeholder={
-            loading ? t('Loading values…') : t('Select values to filter by')
-          }
-          value={filter.values}
-          onChange={handleValuesChange}
-          options={options}
-          // Search against both the formatted label and the raw code
-          filterOption={(input, option) => {
-            const q = input.toLowerCase();
-            return (
-              String(option?.value || '')
-                .toLowerCase()
-                .includes(q) ||
-              String(option?.label || '')
-                .toLowerCase()
-                .includes(q)
-            );
-          }}
-          // Render currently-selected tags with the formatted label too
-          tagRender={
-            isPeriod
-              ? ({ value: v, closable, onClose }) => (
-                  <span
-                    className="ant-select-selection-item"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 4,
-                      marginRight: 4,
-                    }}
-                  >
-                    {periodValueLabel(String(v))}
-                    {closable && (
-                      <CloseOutlined
-                        style={{ fontSize: 10, cursor: 'pointer' }}
-                        onClick={onClose}
-                      />
-                    )}
-                  </span>
-                )
-              : undefined
-          }
-          notFoundContent={
-            loading ? null : (
-              <span style={{ fontSize: 12, color: '#aaa' }}>
-                {stagedDatasetId || datasetId
-                  ? t('No values found')
-                  : t('No staged dataset linked')}
-              </span>
-            )
-          }
-        />
+        {valueInput}
       </Spin>
     </FilterRow>
   );
@@ -436,6 +569,8 @@ interface ColumnPickerProps {
   existingColumns: Set<string>;
   onSelect: (column: string) => void;
   onCancel: () => void;
+  /** Column names currently active as dimensions on the chart. */
+  selectedDimensions?: string[];
 }
 
 const ColumnPicker: React.FC<ColumnPickerProps> = ({
@@ -443,10 +578,37 @@ const ColumnPicker: React.FC<ColumnPickerProps> = ({
   existingColumns,
   onSelect,
   onCancel,
+  selectedDimensions,
 }) => {
+  // G11 — the shared chartCapability eligibility helper is the single
+  // source of truth for which columns can act as a dimension. We import
+  // lazily to keep the dependency direction one-way (control → capability).
+  // eslint-disable-next-line @typescript-eslint/no-require-imports, global-require
+  const { isDimensionOption } = require('src/dhis2/chartCapability') as {
+    isDimensionOption: (column: {
+      extra?: unknown;
+      type?: string;
+    }) => boolean;
+  };
   const available = columns.filter(
-    c => c.column_name && !existingColumns.has(c.column_name),
+    c =>
+      c.column_name &&
+      !existingColumns.has(c.column_name) &&
+      isDimensionOption({
+        extra: c.extra,
+        type: (c as unknown as { type?: string }).type,
+      }),
   );
+  // Sort: columns the user has already placed as dimensions on this
+  // chart (groupby / x_axis / columns) come first — filtering them is
+  // the most common follow-up action. Everything else follows in the
+  // column's natural order.
+  const selectedSet = new Set(selectedDimensions || []);
+  const availableSorted = [...available].sort((a, b) => {
+    const aPinned = selectedSet.has(a.column_name) ? 0 : 1;
+    const bPinned = selectedSet.has(b.column_name) ? 0 : 1;
+    return aPinned - bPinned;
+  });
   return (
     <FilterRow>
       <FilterRowHeader>
@@ -463,10 +625,11 @@ const ColumnPicker: React.FC<ColumnPickerProps> = ({
         showSearch
         style={{ width: '100%' }}
         placeholder={t('Choose column…')}
-        options={available.map(c => ({
+        options={availableSorted.map(c => ({
           label: c.verbose_name || c.column_name,
           value: c.column_name,
           extra: c.extra,
+          pinned: selectedSet.has(c.column_name),
         }))}
         onSelect={(val: string) => onSelect(val)}
         filterOption={(input, option) =>
@@ -478,10 +641,27 @@ const ColumnPicker: React.FC<ColumnPickerProps> = ({
           const kind = detectDHIS2Kind(
             (option.data as { extra?: unknown }).extra,
           );
+          const pinned = Boolean(
+            (option.data as { pinned?: boolean }).pinned,
+          );
           return (
             <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               {kind && <DHIS2ColumnTag kind={kind} />}
               {option.label}
+              {pinned && (
+                <span
+                  style={{
+                    marginLeft: 'auto',
+                    fontSize: 10,
+                    padding: '0 6px',
+                    borderRadius: 4,
+                    background: '#E6F7FF',
+                    color: '#1890FF',
+                  }}
+                >
+                  {t('in use')}
+                </span>
+              )}
             </span>
           );
         }}
@@ -503,6 +683,7 @@ const DHIS2ColumnFilterControl: React.FC<Props> = ({
   value,
   onChange,
   datasource,
+  selectedDimensions,
 }) => {
   const [addingFilter, setAddingFilter] = useState(false);
 
@@ -578,6 +759,7 @@ const DHIS2ColumnFilterControl: React.FC<Props> = ({
           existingColumns={existingColumns}
           onSelect={handleAddColumn}
           onCancel={() => setAddingFilter(false)}
+          selectedDimensions={selectedDimensions}
         />
       ) : (
         <AddButton

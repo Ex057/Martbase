@@ -16,12 +16,15 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import { buildQueryContext, QueryFormData } from '@superset-ui/core';
+import {
+  buildQueryContext,
+  QueryFormData,
+  resolveFilterValues,
+} from '@superset-ui/core';
 import {
   dhis2ColumnFilterClauses,
   type QueryFilterClause,
 } from 'src/explore/components/controls/DHIS2ColumnFilterControl/shared';
-import { resolveFilterValues } from 'src/explore/components/controls/DHIS2ColumnFilterControl/relativePeriods';
 
 type PeriodValueFilter = {
   col?: unknown;

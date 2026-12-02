@@ -106,9 +106,13 @@ export function formatTooltip({
   return tooltipHtml([row], treePath.join(' ▸ '));
 }
 
+import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
+import { applyEnhancementsToECharts } from 'src/dhis2/chartEnhancements';
+
 export default function transformProps(
-  chartProps: EchartsTreemapChartProps,
+  rawChartProps: EchartsTreemapChartProps,
 ): TreemapTransformedProps {
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'slice');
   const {
     formData,
     height,
@@ -313,7 +317,7 @@ export default function transformProps(
     formData,
     width,
     height,
-    echartOptions,
+    echartOptions: applyEnhancementsToECharts(echartOptions as any, formData),
     setDataMask,
     emitCrossFilters,
     labelMap: Object.fromEntries(columnsLabelMap),

@@ -38,6 +38,23 @@ const getAxisLabel = (
     ? { label: t('Y-axis'), description: t('Dimension to use on y-axis.') }
     : { label: t('X-axis'), description: t('Dimension to use on x-axis.') };
 
+/**
+ * Returns true when the chart is in DHIS2 "Data Variables" mode — the
+ * x-axis category will be synthesised from the selected metric names
+ * (via preprocessForVariableAxis in src/dhis2/chartCapability), so the
+ * user does not need to pick a column.
+ */
+const isVariableAxisActive = (formData: Record<string, unknown> | undefined) => {
+  if (!formData) return false;
+  const flag = (formData as any).dhis2_use_variable_axis;
+  if (flag === 'off' || flag === false) return false;
+  if (flag === 'on' || flag === true) return true;
+  const metrics = Array.isArray((formData as any).metrics)
+    ? (formData as any).metrics
+    : [];
+  return metrics.length > 1;
+};
+
 export const xAxisMixin = {
   label: (state: ControlPanelState) => getAxisLabel(state?.form_data).label,
   multi: false,
@@ -55,6 +72,18 @@ export const xAxisMixin = {
     return undefined;
   },
   default: undefined,
+};
+
+/**
+ * Exported so dndXAxisControl can wrap it inside a mapStateToProps
+ * that still merges in the base control's options/savedMetrics.
+ * Used by dndXAxisControl in dndControls.tsx.
+ */
+export const xAxisValidatorsFromState = (state: ControlPanelState) => {
+  if (isVariableAxisActive(state?.form_data as any)) {
+    return [];
+  }
+  return [validateNonEmpty];
 };
 
 export const temporalColumnMixin: Pick<BaseControlConfig, 'mapStateToProps'> &

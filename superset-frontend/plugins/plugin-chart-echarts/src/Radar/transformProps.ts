@@ -51,6 +51,7 @@ import { Refs } from '../types';
 import { getDefaultTooltip } from '../utils/tooltip';
 import { findGlobalMax, renderNormalizedTooltip } from './utils';
 import { getChartTitleOption } from '../utils/chartTitle';
+import { applyEnhancementsToECharts } from 'src/dhis2/chartEnhancements';
 
 export function formatLabel({
   params,
@@ -398,7 +399,7 @@ export default function transformProps(
     formData,
     width,
     height,
-    echartOptions,
+    echartOptions: applyEnhancementsToECharts(echartOptions as any, formData),
     emitCrossFilters,
     setDataMask,
     labelMap: Object.fromEntries(columnsLabelMap),

@@ -38,6 +38,7 @@ import { getPadding } from '../Timeseries/transformers';
 import { getChartTitleOption } from '../utils/chartTitle';
 import { convertInteger } from '../utils/convertInteger';
 import { NULL_STRING } from '../constants';
+import { applyEnhancementsToECharts } from 'src/dhis2/chartEnhancements';
 
 const isIterable = (obj: any): obj is Iterable<any> =>
   obj != null && typeof obj[Symbol.iterator] === 'function';
@@ -267,7 +268,7 @@ export default function transformProps(chartProps: EchartsBubbleChartProps) {
     refs,
     height,
     width,
-    echartOptions,
+    echartOptions: applyEnhancementsToECharts(echartOptions as any, formData),
     onContextMenu,
     setDataMask,
     formData,

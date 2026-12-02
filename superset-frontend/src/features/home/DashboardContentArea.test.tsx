@@ -88,7 +88,7 @@ test('loads chart previews without requesting embedded configuration in legacy m
         }) as any;
       }
 
-      if (endpoint === '/api/v1/chart/dashboard/7/charts') {
+      if (endpoint === '/api/v1/dashboard/7/charts') {
         return Promise.resolve({
           json: {
             result: [
@@ -122,7 +122,7 @@ test('loads chart previews without requesting embedded configuration in legacy m
   });
 
   expect(getSpy.mock.calls.map(([request]) => request.endpoint).sort()).toEqual(
-    ['/api/v1/chart/dashboard/7/charts', '/api/v1/dashboard/7'],
+    ['/api/v1/dashboard/7/charts', '/api/v1/dashboard/7'],
   );
 });
 

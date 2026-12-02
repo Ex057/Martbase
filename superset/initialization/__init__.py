@@ -180,6 +180,9 @@ class SupersetAppInitializer:  # pylint: disable=too-many-public-methods
             local_staging_blueprint,
         )
         from superset.dhis2.boundaries import DHIS2BoundariesRestApi
+        from superset.dhis2.chart_capability_api import (
+            DHIS2ChartCapabilityRestApi,
+        )
         from superset.dhis2.data_values_api import DHIS2DataValuesRestApi
         from superset.dhis2.diagnostics_api import DHIS2DiagnosticsApi
         from superset.dhis2.instance_api import DHIS2InstanceApi
@@ -322,6 +325,7 @@ class SupersetAppInitializer:  # pylint: disable=too-many-public-methods
         appbuilder.add_api(DHIS2RestApi)
         appbuilder.add_api(DHIS2CacheApi)
         appbuilder.add_api(DHIS2BoundariesRestApi)
+        appbuilder.add_api(DHIS2ChartCapabilityRestApi)
         appbuilder.add_api(DHIS2DataValuesRestApi)
         appbuilder.add_api(DHIS2DiagnosticsApi)
         appbuilder.add_api(DHIS2InstanceApi)

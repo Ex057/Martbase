@@ -17,6 +17,7 @@
  * under the License.
  */
 /* eslint camelcase: 0 */
+import getChartIdsFromLayout from '../util/getChartIdsFromLayout';
 import { ActionCreators as UndoActionCreators } from 'redux-undo';
 import rison from 'rison';
 import {
@@ -623,7 +624,7 @@ export function showBuilderPane() {
 
 export function addSliceToDashboard(id) {
   return (dispatch, getState) => {
-    const { sliceEntities } = getState();
+    const { sliceEntities, dashboardInfo } = getState();
     const selectedSlice = sliceEntities.slices[id];
     if (!selectedSlice) {
       return dispatch(
@@ -646,7 +647,13 @@ export function addSliceToDashboard(id) {
       dispatch(addChart(newChart, id)),
       dispatch(fetchDatasourceMetadata(form_data.datasource)),
     ]).then(() => {
-      dispatch(addSlice(selectedSlice));
+      const state = getState();
+      if (
+        state.dashboardInfo?.id === dashboardInfo?.id &&
+        getChartIdsFromLayout(state.dashboardLayout.present).includes(Number(id))
+      ) {
+        dispatch(addSlice(selectedSlice));
+      }
     });
   };
 }
@@ -884,11 +891,33 @@ export const applyDashboardLabelsColorOnLoad = metadata => async dispatch => {
 
     if (shouldGoFresh) {
       hasChanged = true;
+      const freshMap = getFreshLabelsColorMapEntries(customLabelsColor);
       dispatch(
         setDashboardMetadata({
-          map_label_colors: getFreshLabelsColorMapEntries(customLabelsColor),
+          map_label_colors: freshMap,
         }),
       );
+
+      // Persist the freshly generated color map to the dashboard metadata
+      // immediately. Before this call, the map was only saved on tab
+      // unload via onBeforeUnload — which meant the first user to open
+      // a dashboard would "see" generated colors but never save them,
+      // so every subsequent viewer regenerated a different random
+      // mapping. Writing it straight away locks the mapping in so
+      // every user (and every subsequent refresh) sees identical
+      // colors for identical series labels.
+      try {
+        await storeDashboardColorConfig(id, {
+          ...metadata,
+          map_label_colors: freshMap,
+          color_scheme: updatedScheme,
+          color_scheme_domain: freshColorSchemeDomain,
+        });
+      } catch (persistErr) {
+        // Non-fatal: viewer may be read-only. The map still lives in
+        // Redux for this session; only cross-user persistence is lost.
+        logging.warn('Could not persist fresh dashboard color map:', persistErr);
+      }
     }
 
     if (hasChanged) {

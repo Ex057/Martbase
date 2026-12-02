@@ -1,0 +1,229 @@
+/**
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ */
+
+/**
+ * Pure read-side helpers for the shared enhanced options. Call these
+ * from any plugin's ``transformProps`` to honour the author's choices
+ * without having to copy the form-data keys. Safe defaults mean a
+ * plugin that never opts in sees exactly the same behaviour it did
+ * before this module landed.
+ */
+
+import {
+  ENHANCED_FORM_KEYS,
+  type Density,
+  type EnhancedOptions,
+  type InteractionMode,
+  type NullDisplay,
+  type PerMetricColor,
+  type PerMetricFormatter,
+  type ReferenceLine,
+} from './types';
+
+type FormData = Record<string, unknown> | undefined;
+
+function fd(formData: unknown): Record<string, unknown> {
+  return formData && typeof formData === 'object'
+    ? (formData as Record<string, unknown>)
+    : {};
+}
+
+export function readChartTitle(formData: FormData): {
+  title: string;
+  subtitle: string;
+  align: 'left' | 'center' | 'right';
+  colour: string | undefined;
+} {
+  const f = fd(formData);
+  return {
+    title: String(f[ENHANCED_FORM_KEYS.chartTitle] ?? '').trim(),
+    subtitle: String(f[ENHANCED_FORM_KEYS.chartSubtitle] ?? '').trim(),
+    align: (f[ENHANCED_FORM_KEYS.chartTitleAlign] as any) || 'center',
+    colour: f[ENHANCED_FORM_KEYS.chartTitleColor] as string | undefined,
+  };
+}
+
+export function readNullDisplay(formData: FormData): NullDisplay {
+  const value = fd(formData)[ENHANCED_FORM_KEYS.nullDisplay];
+  return (value as NullDisplay) || 'dash';
+}
+
+/** Render a possibly-null numeric value according to the author's choice. */
+export function formatNullable(
+  value: number | null | undefined,
+  display: NullDisplay,
+): string {
+  if (value == null || !Number.isFinite(value)) {
+    switch (display) {
+      case 'zero':
+        return '0';
+      case 'empty':
+        return '';
+      case 'na':
+        return 'N/A';
+      case 'dash':
+      default:
+        return '—';
+    }
+  }
+  return String(value);
+}
+
+export function readDensity(formData: FormData): Density {
+  const value = fd(formData)[ENHANCED_FORM_KEYS.density];
+  return (value as Density) || 'comfortable';
+}
+
+/**
+ * Density → font-size / padding scalar. Multiply chart style numbers by
+ * the returned factor to get a density-respecting value. Compact ≈ 0.85,
+ * comfortable = 1.0, spacious ≈ 1.15.
+ */
+export function densityFactor(density: Density): number {
+  switch (density) {
+    case 'compact':
+      return 0.85;
+    case 'spacious':
+      return 1.15;
+    case 'comfortable':
+    default:
+      return 1;
+  }
+}
+
+export function readReferenceLines(formData: FormData): ReferenceLine[] {
+  const raw = fd(formData)[ENHANCED_FORM_KEYS.referenceLines];
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map(entry => {
+      if (!entry || typeof entry !== 'object') return null;
+      const e = entry as Record<string, unknown>;
+      const value = Number(e.value);
+      if (!Number.isFinite(value)) return null;
+      return {
+        id:
+          typeof e.id === 'string' && e.id
+            ? e.id
+            : `ref-${value}-${e.label ?? ''}`,
+        value,
+        label: typeof e.label === 'string' ? e.label : undefined,
+        colour: typeof e.colour === 'string' ? e.colour : undefined,
+        style:
+          e.style === 'solid' || e.style === 'dashed' || e.style === 'dotted'
+            ? e.style
+            : 'dashed',
+        axis: e.axis === 'x' ? 'x' : 'y',
+      } as ReferenceLine;
+    })
+    .filter((entry): entry is ReferenceLine => entry !== null);
+}
+
+export function readPerMetricFormatters(
+  formData: FormData,
+): PerMetricFormatter[] {
+  const raw = fd(formData)[ENHANCED_FORM_KEYS.perMetricFormatters];
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(
+      (entry): entry is PerMetricFormatter =>
+        !!entry &&
+        typeof entry === 'object' &&
+        typeof (entry as any).metricKey === 'string',
+    )
+    .map(entry => ({ ...entry }));
+}
+
+/** Return the formatter overrides for a specific metric key. */
+export function perMetricFormatter(
+  formData: FormData,
+  metricKey: string,
+): PerMetricFormatter | undefined {
+  return readPerMetricFormatters(formData).find(
+    entry => entry.metricKey === metricKey,
+  );
+}
+
+export function readPerMetricColors(formData: FormData): PerMetricColor[] {
+  const raw = fd(formData)[ENHANCED_FORM_KEYS.perMetricColors];
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(
+      (entry): entry is PerMetricColor =>
+        !!entry &&
+        typeof entry === 'object' &&
+        typeof (entry as any).metricKey === 'string' &&
+        typeof (entry as any).colour === 'string',
+    )
+    .map(entry => ({ ...entry }));
+}
+
+export function perMetricColor(
+  formData: FormData,
+  metricKey: string,
+): string | undefined {
+  return readPerMetricColors(formData).find(
+    entry => entry.metricKey === metricKey,
+  )?.colour;
+}
+
+export function readEnabledInteractions(formData: FormData): InteractionMode[] {
+  const raw = fd(formData)[ENHANCED_FORM_KEYS.enabledInteractions];
+  if (!Array.isArray(raw)) return ['tooltip', 'cross_filter'];
+  const allowed: InteractionMode[] = [
+    'tooltip',
+    'click',
+    'cross_filter',
+    'drill',
+  ];
+  return raw.filter((m): m is InteractionMode =>
+    allowed.includes(m as InteractionMode),
+  );
+}
+
+export function readEnabledExports(formData: FormData): string[] {
+  const raw = fd(formData)[ENHANCED_FORM_KEYS.enabledExports];
+  if (!Array.isArray(raw)) return ['csv', 'png'];
+  return raw.filter(
+    (v): v is string => typeof v === 'string' && v.length > 0,
+  );
+}
+
+export function readEnhancedOptions(formData: FormData): EnhancedOptions {
+  const f = fd(formData);
+  const title = readChartTitle(formData);
+  return {
+    chartTitle: title.title || undefined,
+    chartSubtitle: title.subtitle || undefined,
+    chartTitleAlign: title.align,
+    chartTitleColor: title.colour,
+    nullDisplay: readNullDisplay(formData),
+    density: readDensity(formData),
+    referenceLines: readReferenceLines(formData),
+    perMetricFormatters: readPerMetricFormatters(formData),
+    perMetricColors: readPerMetricColors(formData),
+    enabledInteractions: readEnabledInteractions(formData),
+    enabledExports: readEnabledExports(formData) as any,
+    responsiveLegend:
+      f[ENHANCED_FORM_KEYS.responsiveLegend] == null
+        ? true
+        : Boolean(f[ENHANCED_FORM_KEYS.responsiveLegend]),
+    dataLabels:
+      (f[ENHANCED_FORM_KEYS.dataLabels] as any) || 'none',
+    logAxis: Boolean(f[ENHANCED_FORM_KEYS.logAxis]),
+    sortDirection:
+      (f[ENHANCED_FORM_KEYS.sortDirection] as any) || 'descending',
+    seriesLimit:
+      typeof f[ENHANCED_FORM_KEYS.seriesLimit] === 'number'
+        ? (f[ENHANCED_FORM_KEYS.seriesLimit] as number)
+        : undefined,
+  };
+}

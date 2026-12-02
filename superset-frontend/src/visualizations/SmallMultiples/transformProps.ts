@@ -96,14 +96,19 @@ function metricValueKeys(metric: any, label: string): string[] {
   ].filter(Boolean);
 }
 
-function getRowMetricValue(row: Record<string, any>, keys: string[]): number {
+function getRowMetricValue(
+  row: Record<string, any>,
+  keys: string[],
+): number | null {
   for (const key of keys) {
     if (Object.prototype.hasOwnProperty.call(row, key)) {
-      const value = Number(row[key]);
-      return Number.isFinite(value) ? value : 0;
+      const raw = row[key];
+      if (raw == null || (typeof raw === 'string' && !raw.trim())) return null;
+      const value = Number(raw);
+      return Number.isFinite(value) ? value : null;
     }
   }
-  return 0;
+  return null;
 }
 
 export default function transformProps(
@@ -234,7 +239,7 @@ export default function transformProps(
     string,
     {
       xValues: string[];
-      seriesMap: Map<string, number[]>;
+      seriesMap: Map<string, (number | null)[]>;
     }
   >();
 
@@ -298,6 +303,7 @@ export default function transformProps(
         return {
           metricLabel: ml,
           values: orderedPoints.map(point => values[point.index] ?? 0),
+          rawValues: orderedPoints.map(point => values[point.index] ?? null),
           color: metricColors[idx],
         };
       },
@@ -429,6 +435,7 @@ export default function transformProps(
       fdValue<number>(fd, 'minPanelWidth', 'min_panel_width') ?? 180,
     fixedPanelHeight: fdValue<number>(fd, 'panelHeight', 'panel_height') ?? 0,
     metricLabels,
+    miniMapMetric: fdValue<string>(fd, 'miniMapMetric', 'mini_map_metric'),
     metricColors,
     schemeColors,
     linearColors,
@@ -458,5 +465,12 @@ export default function transformProps(
       return `rgba(${c.r}, ${c.g}, ${c.b}, ${c.a ?? 1})`;
     })(),
     chartTitle: resolveChartTitle(chartProps.rawFormData),
+    // G15 — expose the column-facet column name (if any) so the viz can
+    // size its grid by distinct facet values instead of the generic max.
+    colFacetColumn: (() => {
+      const raw = (formData as any).dhis2_col_facet;
+      if (!raw) return null;
+      return Array.isArray(raw) ? String(raw[0] || '') || null : String(raw);
+    })(),
   };
 }

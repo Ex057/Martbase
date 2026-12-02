@@ -166,9 +166,15 @@ export default function MiniMapPanel({
   }, [linearColors, colorSteps, legendReverseColors]);
 
   const { bbox, values, min, max } = useMemo(() => {
-    const vals = features.map(f => Number(f.properties?.value ?? 0));
-    const mn = vals.length > 0 ? Math.min(...vals) : 0;
-    const mx = vals.length > 0 ? Math.max(...vals) : 100;
+    const vals = features.map(feature => {
+      const raw = feature.properties?.value;
+      if (feature.properties?.hasData === false || raw == null) return null;
+      const value = Number(raw);
+      return Number.isFinite(value) ? value : null;
+    });
+    const observations = vals.filter((value): value is number => value !== null);
+    const mn = observations.length > 0 ? Math.min(...observations) : 0;
+    const mx = observations.length > 0 ? Math.max(...observations) : 100;
     return {
       bbox: computeBBox(features),
       values: vals,
@@ -198,6 +204,7 @@ export default function MiniMapPanel({
     );
   }
 
+  const hoveredValue = hoveredIdx === null ? null : values[hoveredIdx];
   return (
     <div style={{ width: '100%', height: chartHeight, position: 'relative' }}>
       <svg
@@ -248,8 +255,8 @@ export default function MiniMapPanel({
         >
           <strong>{features[hoveredIdx].properties?.label || '—'}</strong>
           {': '}
-          {values[hoveredIdx] != null && Number.isFinite(values[hoveredIdx])
-            ? formatter(values[hoveredIdx])
+          {hoveredValue != null
+            ? formatter(hoveredValue)
             : nullText}
         </div>
       )}

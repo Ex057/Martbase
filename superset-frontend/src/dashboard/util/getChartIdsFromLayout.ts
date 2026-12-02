@@ -17,23 +17,29 @@
  * under the License.
  */
 import { CHART_TYPE } from './componentTypes';
+import { DASHBOARD_ROOT_ID } from './constants';
 import type { DashboardLayout } from '../types';
 
 export default function getChartIdsFromLayout(
   layout: DashboardLayout,
 ): number[] {
-  return Object.values(layout).reduce(
-    (chartIds: number[], currentComponent) => {
-      if (
-        currentComponent &&
-        currentComponent.type === CHART_TYPE &&
-        currentComponent.meta &&
-        currentComponent.meta.chartId
-      ) {
-        chartIds.push(currentComponent.meta.chartId);
-      }
-      return chartIds;
-    },
-    [],
-  );
+  const ids = new Set<number>();
+  const visited = new Set<string>();
+  const pending = layout[DASHBOARD_ROOT_ID]
+    ? [DASHBOARD_ROOT_ID]
+    : Object.keys(layout).reverse();
+
+  while (pending.length) {
+    const id = pending.pop()!;
+    if (visited.has(id)) continue;
+    visited.add(id);
+    const component = layout[id];
+    if (!component) continue;
+    if (component.type === CHART_TYPE) {
+      const chartId = Number(component.meta?.chartId);
+      if (Number.isInteger(chartId) && chartId > 0) ids.add(chartId);
+    }
+    pending.push(...(component.children || []).slice().reverse());
+  }
+  return Array.from(ids);
 }

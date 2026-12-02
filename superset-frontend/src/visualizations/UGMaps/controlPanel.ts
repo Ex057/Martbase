@@ -275,6 +275,7 @@ const config: ControlPanelConfig = {
           },
         ],
         ['metric'],
+        ['metrics'],
         ['adhoc_filters'],
       ],
     },
@@ -1068,8 +1069,16 @@ const config: ControlPanelConfig = {
       ),
     },
     metric: {
-      label: t('Metric'),
-      description: t('Metric to color the map.'),
+      label: t('Active metric'),
+      description: t(
+        'Metric currently shaded on the map. Legacy single-metric control; use Metrics for a selector.',
+      ),
+    },
+    metrics: {
+      label: t('Metrics (selector)'),
+      description: t(
+        'Full set of metrics offered to the viewer. When more than one is supplied a selector appears above the map.',
+      ),
     },
   },
 };

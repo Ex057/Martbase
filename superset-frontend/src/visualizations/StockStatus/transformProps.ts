@@ -17,11 +17,18 @@
  * under the License.
  */
 /* eslint-disable theme-colors/no-literal-colors */
-import { getMetricLabel, getNumberFormatter } from '@superset-ui/core';
+import { getMetricLabel, getNumberFormatter, t } from '@superset-ui/core';
 import { resolveChartTitle } from 'src/utils/chartAutoSubtitle';
-import { StockStatusFormData, StockStatusChartProps, CommodityRow, StockBand } from './types';
+import { dimensions, numericValue } from '../DHIS2Charts/roles';
+import {
+  StockStatusFormData,
+  StockStatusChartProps,
+  CommodityRow,
+  StockBand,
+} from './types';
 
 const BAND_CONFIG: Record<StockBand, { color: string; label: string }> = {
+  unknown: { color: 'var(--pro-text-muted)', label: t('Insufficient data') },
   stockout: { color: 'var(--pro-danger)', label: 'Stockout' },
   understock: { color: 'var(--pro-danger)', label: 'Understock' },
   optimal: { color: 'var(--pro-success)', label: 'Optimal' },
@@ -29,7 +36,8 @@ const BAND_CONFIG: Record<StockBand, { color: string; label: string }> = {
 };
 
 export default function transformProps(chartProps: any): StockStatusChartProps {
-  const { width, height, formData, queriesData } = chartProps;
+  const { width, height, queriesData } = chartProps;
+  const formData = chartProps.rawFormData ?? chartProps.formData;
   const fd = formData as StockStatusFormData;
   const data = queriesData?.[0]?.data || [];
 
@@ -38,7 +46,9 @@ export default function transformProps(chartProps: any): StockStatusChartProps {
     : fd.commodity_column;
   const sohLabel = fd.soh_metric ? getMetricLabel(fd.soh_metric) : '';
   const amcLabel = fd.amc_metric ? getMetricLabel(fd.amc_metric) : '';
-  const incomingLabel = fd.incoming_metric ? getMetricLabel(fd.incoming_metric) : '';
+  const incomingLabel = fd.incoming_metric
+    ? getMetricLabel(fd.incoming_metric)
+    : '';
   const showIncoming = fd.show_incoming ?? false;
   const nullValueText = fd.null_value_text ?? '–';
   const densityTier = fd.density_tier ?? 'compact';
@@ -48,34 +58,42 @@ export default function transformProps(chartProps: any): StockStatusChartProps {
   const overstockThreshold = fd.overstock_threshold ?? 6;
   const maxMos = fd.max_mos_display ?? 12;
 
-  let commodities: CommodityRow[] = data.map((row: any) => {
-    const name = String(row[commodityCol] ?? '');
-    const soh = (row[sohLabel] as number) ?? 0;
-    const amc = (row[amcLabel] as number) ?? 0;
-    const mos = amc > 0 ? soh / amc : 0;
+  const groups = dimensions(formData.groupby);
+  const commodities: CommodityRow[] = data.map((row: any) => {
+    const name = [row[commodityCol], ...groups.map(column => row[column])]
+      .filter(value => value != null)
+      .join(' / ');
+    const soh = numericValue(row[sohLabel]);
+    const amc = numericValue(row[amcLabel]);
+    const mos =
+      soh != null && soh >= 0 && amc != null && amc > 0 ? soh / amc : null;
 
     let band: StockBand;
-    if (soh === 0 || mos === 0) band = 'stockout';
+    if (soh === 0) band = 'stockout';
+    else if (mos == null) band = 'unknown';
     else if (mos < understockThreshold) band = 'understock';
     else if (mos > overstockThreshold) band = 'overstock';
     else band = 'optimal';
 
     const cfg = BAND_CONFIG[band];
 
-    const incoming = incomingLabel ? (row[incomingLabel] as number) ?? undefined : undefined;
+    const incoming = incomingLabel
+      ? ((row[incomingLabel] as number) ?? undefined)
+      : undefined;
 
     return {
       name,
       soh,
       amc,
       mos,
-      formattedSoh: valueFmt(soh),
-      formattedAmc: valueFmt(amc),
-      formattedMos: mos.toFixed(1),
+      formattedSoh: soh == null ? nullValueText : valueFmt(soh),
+      formattedAmc: amc == null ? nullValueText : valueFmt(amc),
+      formattedMos: mos == null ? nullValueText : mos.toFixed(1),
       band,
       bandColor: cfg.color,
       bandLabel: cfg.label,
-      barPercent: Math.min(100, (mos / maxMos) * 100),
+      barPercent:
+        mos == null || maxMos <= 0 ? 0 : Math.min(100, (mos / maxMos) * 100),
       incomingQuantity: incoming,
       formattedIncoming: incoming != null ? valueFmt(incoming) : undefined,
     };
@@ -84,18 +102,17 @@ export default function transformProps(chartProps: any): StockStatusChartProps {
   // Sort
   const sortBy = fd.sort_by || 'mos-asc';
   if (sortBy === 'mos-asc') {
-    commodities.sort((a, b) => a.mos - b.mos);
+    commodities.sort((a, b) => (a.mos ?? Infinity) - (b.mos ?? Infinity));
   } else if (sortBy === 'mos-desc') {
-    commodities.sort((a, b) => b.mos - a.mos);
+    commodities.sort((a, b) => (b.mos ?? -Infinity) - (a.mos ?? -Infinity));
   } else {
     commodities.sort((a, b) => a.name.localeCompare(b.name));
   }
 
   // Apply density tier to row height
   const baseRowHeight = fd.row_height ?? 32;
-  const rowHeight = densityTier === 'compact'
-    ? Math.min(baseRowHeight, 28)
-    : baseRowHeight;
+  const rowHeight =
+    densityTier === 'compact' ? Math.min(baseRowHeight, 28) : baseRowHeight;
 
   return {
     width,

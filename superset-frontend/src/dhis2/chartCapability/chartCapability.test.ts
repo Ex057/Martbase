@@ -1,0 +1,549 @@
+/**
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ */
+
+import {
+  activeMetric,
+  activeMetricIndex,
+  activeMetricLabel,
+  allMetricLabels,
+  attachLayout,
+  readLayout,
+  bucketCardinality,
+  detectComponentOverlap,
+  emitTelemetry,
+  expandRowsByVariable,
+  getCapability,
+  getRole,
+  isDimensionOption,
+  isMeasureOption,
+  normalizePeriod,
+  describePeriod,
+  pivotToVariableAxis,
+  preprocessForVariableAxis,
+  registerTelemetrySink,
+  resolveFactGrain,
+  isMixedGrain,
+  setActiveMetric,
+  summarize,
+  summaryToPlainText,
+  switchChart,
+  emitMapFallbackFlag,
+  readMapFallbackState,
+  componentSetStableId,
+  addComponentSet,
+  readComponentSets,
+  findComponentSetForSelection,
+  emitTruncation,
+  readTruncation,
+  deriveFromResult,
+  describeTruncation,
+  mergeSelectedWithDiscovered,
+  usesVariableAxis,
+  VARIABLE_AXIS_COLUMN,
+  VARIABLE_AXIS_VALUE,
+} from './index';
+import type { EffectiveLayout } from './types';
+
+const sampleLayout: EffectiveLayout = {
+  layoutVersion: 1,
+  vizType: 'echarts_timeseries_bar',
+  metrics: ['Malaria tests performed', 'Malaria tests positive'],
+  roles: [
+    {
+      role: 'category_x',
+      included: ['Selected variables'],
+      rejected: [],
+    },
+    {
+      role: 'series',
+      included: ['district'],
+      rejected: [],
+    },
+    { role: 'panel', included: [], rejected: [] },
+    { role: 'filter', included: [], rejected: [] },
+  ],
+  filters: [{ field: 'period', op: 'IN', value: ['202601'] }],
+  factGrain: {
+    periodGrain: 'month',
+    ouLevel: 3,
+    dimensions: ['district', 'period'],
+  },
+  aggregationPolicies: {
+    'Malaria tests performed': {
+      method: 'sum',
+      additive: true,
+      rationale: 'Count metric is additive.',
+    },
+    'Malaria tests positive': {
+      method: 'sum',
+      additive: true,
+      rationale: 'Count metric is additive.',
+    },
+  },
+};
+
+describe('chartCapability — registry', () => {
+  it('exposes Bar and Pie core plugins with DHIS2 flexibility', () => {
+    expect(getCapability('echarts_timeseries_bar')?.displayName).toBe('Bar Chart');
+    expect(getCapability('pie')?.displayName).toBe('Pie Chart');
+  });
+
+  it('allows Selected variables on bar categories', () => {
+    const role = getRole('echarts_timeseries_bar', 'category_x');
+    expect(role?.allowsSelectedVariables).toBe(true);
+    expect(role?.swappableWith).toContain('series');
+  });
+
+  it('declares Big Number as single-metric', () => {
+    expect(getRole('big_number_total', 'size')?.cardinality).toEqual({
+      kind: 'single',
+    });
+  });
+});
+
+describe('chartCapability — layout', () => {
+  it('roundtrips through attachLayout and readLayout', () => {
+    const fd = attachLayout({ viz_type: 'echarts_timeseries_bar' }, sampleLayout);
+    expect(readLayout(fd)?.vizType).toBe('echarts_timeseries_bar');
+    expect(readLayout(fd)?.layoutVersion).toBe(1);
+  });
+
+  it('returns null on missing layout', () => {
+    expect(readLayout({ viz_type: 'bar' })).toBeNull();
+  });
+});
+
+describe('chartCapability — summary', () => {
+  it('summarizes an effective layout', () => {
+    const summary = summarize(sampleLayout);
+    expect(summary.included.length).toBe(2);
+    expect(summary.filters[0]).toContain('period');
+    expect(summary.grainLine).toContain('month');
+  });
+
+  it('renders plain text', () => {
+    const text = summaryToPlainText(summarize(sampleLayout));
+    expect(text).toContain('Included:');
+    expect(text).toContain('Grain:');
+    expect(text).toContain('Aggregation:');
+  });
+});
+
+describe('chartCapability — grain', () => {
+  it('resolves a single period grain', () => {
+    const grain = resolveFactGrain({
+      periodColumns: [{ extra: { dhis2_period_grain: 'MONTHLY' } }],
+      ouColumns: [{ extra: { dhis2_ou_level: 3 } }],
+      dimensionColumns: [{ column_name: 'district' }],
+    });
+    expect(grain.periodGrain).toBe('month');
+    expect(grain.ouLevel).toBe(3);
+    expect(grain.dimensions).toContain('district');
+    expect(isMixedGrain(grain)).toBe(false);
+  });
+
+  it('detects mixed period grain', () => {
+    const grain = resolveFactGrain({
+      periodColumns: [
+        { extra: { dhis2_period_grain: 'MONTHLY' } },
+        { extra: { dhis2_period_grain: 'YEARLY' } },
+      ],
+      ouColumns: [],
+      dimensionColumns: [],
+    });
+    expect(grain.periodGrain).toBe('mixed');
+    expect(isMixedGrain(grain)).toBe(true);
+  });
+});
+
+describe('chartCapability — eligibility', () => {
+  it('rejects a numeric variable from dimension picker', () => {
+    expect(
+      isDimensionOption({
+        type: 'FLOAT',
+        extra: { dhis2_variable_id: 'abc' },
+      }),
+    ).toBe(false);
+  });
+
+  it('accepts a non-DHIS2 numeric column as dimension', () => {
+    expect(isDimensionOption({ type: 'INTEGER' })).toBe(true);
+  });
+
+  it('identifies a DHIS2 variable as measure', () => {
+    expect(
+      isMeasureOption({
+        type: 'FLOAT',
+        extra: { dhis2_variable_id: 'abc' },
+      }),
+    ).toBe(true);
+  });
+});
+
+describe('chartCapability — relative period', () => {
+  it('parses a LAST_N_MONTHS token', () => {
+    const norm = normalizePeriod(['LAST_6_MONTHS']);
+    expect(norm.kind).toBe('relative');
+    if (norm.kind === 'relative') {
+      expect(norm.token).toBe('LAST_N_MONTHS');
+      expect(norm.count).toBe(6);
+    }
+  });
+
+  it('falls back to fixed for literal periods', () => {
+    const norm = normalizePeriod(['202601', '202602']);
+    expect(norm.kind).toBe('fixed');
+    if (norm.kind === 'fixed') {
+      expect(norm.values).toEqual(['202601', '202602']);
+    }
+  });
+
+  it('describes periods', () => {
+    expect(describePeriod(normalizePeriod('LAST_MONTH'))).toContain('last');
+    expect(describePeriod(normalizePeriod([]))).toBe('All periods');
+  });
+});
+
+describe('chartCapability — map banner', () => {
+  it('reads an emitted fallback state', () => {
+    const fd = emitMapFallbackFlag({}, 'missing_metric', 'no metric selected');
+    const state = readMapFallbackState(fd);
+    expect(state.active).toBe(true);
+    expect(state.reason).toBe('missing_metric');
+  });
+
+  it('returns a safe default when the flag is absent', () => {
+    expect(readMapFallbackState({}).active).toBe(false);
+  });
+});
+
+describe('chartCapability — truncation', () => {
+  it('reads an emitted truncation marker', () => {
+    const info = deriveFromResult(1000, 1000, 0, undefined, 'metric_a');
+    const fd = emitTruncation({}, info);
+    expect(readTruncation(fd)?.hit).toBe(true);
+    expect(describeTruncation(info)).toContain('1000 rows');
+  });
+});
+
+describe('chartCapability — component sets', () => {
+  it('finds an author-confirmed set by metric list', () => {
+    const fd = addComponentSet(
+      {},
+      {
+        id: componentSetStableId(['a', 'b']),
+        label: 'Delivery components',
+        metricIds: ['a', 'b'],
+        relation: 'partition',
+        source: 'author',
+      },
+    );
+    const sets = readComponentSets(fd);
+    expect(findComponentSetForSelection(sets, ['b', 'a'])?.label).toBe(
+      'Delivery components',
+    );
+  });
+});
+
+describe('chartCapability — switchChart', () => {
+  it('maps bar categories to pie slices on switch', () => {
+    const result = switchChart(sampleLayout, 'pie');
+    const slices = result.layout.roles.find(r => r.role === 'slice');
+    expect(slices?.included).toContain('Selected variables');
+  });
+
+  it('funnels overflow metrics into metric_selector on single-metric targets', () => {
+    const result = switchChart(sampleLayout, 'big_number_total');
+    const selector = result.layout.roles.find(
+      r => r.role === 'metric_selector',
+    );
+    expect(selector?.included).toContain('Malaria tests positive');
+    // metrics list preserved end-to-end — nothing lost.
+    expect(result.layout.metrics).toEqual([
+      'Malaria tests performed',
+      'Malaria tests positive',
+    ]);
+    // Non-metric roles (Selected variables, district) have no home on
+    // big_number_total — they remain pending for the author to handle.
+    expect(result.pending.map(p => p.field)).toEqual(
+      expect.arrayContaining(['Selected variables', 'district']),
+    );
+  });
+});
+
+describe('chartCapability — active metric', () => {
+  it('reads the active metric from form data', () => {
+    const fd = setActiveMetric(
+      { metrics: [{ label: 'a' }, { label: 'b' }, { label: 'c' }] },
+      2,
+    );
+    expect(activeMetricIndex(fd)).toBe(2);
+    expect(activeMetricLabel(fd)).toBe('c');
+    expect(activeMetric(fd)).toEqual({ label: 'c' });
+  });
+
+  it('clamps an out-of-range active index', () => {
+    const fd = { metrics: [{ label: 'a' }], dhis2_active_metric: 5 };
+    expect(activeMetricIndex(fd)).toBe(0);
+    expect(activeMetricLabel(fd)).toBe('a');
+  });
+
+  it('falls back to the single metric form-data shape', () => {
+    const fd = { metric: 'singleton' };
+    expect(allMetricLabels(fd)).toEqual(['singleton']);
+    expect(activeMetricLabel(fd)).toBe('singleton');
+  });
+});
+
+describe('chartCapability — Selected variables bridge', () => {
+  it('pivots a wide row into one point per metric', () => {
+    const points = pivotToVariableAxis(
+      { metric_a: 120, metric_b: 40 },
+      ['metric_a', 'metric_b'],
+    );
+    expect(points).toEqual([
+      { variable: 'metric_a', value: 120 },
+      { variable: 'metric_b', value: 40 },
+    ]);
+  });
+
+  it('expands rows across variables while preserving series keys', () => {
+    const rows = expandRowsByVariable(
+      [
+        { period: '202601', m1: 10, m2: 20 },
+        { period: '202602', m1: 11, m2: 22 },
+      ],
+      ['m1', 'm2'],
+      ['period'],
+    );
+    expect(rows).toHaveLength(4);
+    expect(rows[0]).toEqual({ period: '202601', variable: 'm1', value: 10 });
+    expect(rows[3]).toEqual({ period: '202602', variable: 'm2', value: 22 });
+  });
+
+  it('usesVariableAxis: opt-in flag still works and takes precedence', () => {
+    expect(usesVariableAxis({})).toBe(false);
+    expect(usesVariableAxis({ dhis2_use_variable_axis: true })).toBe(true);
+    // Explicit opt-out wins over the multi-metric auto-trigger.
+    expect(
+      usesVariableAxis({
+        dhis2_use_variable_axis: false,
+        metrics: [{ label: 'a' }, { label: 'b' }],
+      }),
+    ).toBe(false);
+  });
+
+  it('usesVariableAxis: auto-triggers when metrics.length > 1', () => {
+    expect(usesVariableAxis({ metrics: [{ label: 'only' }] })).toBe(false);
+    expect(
+      usesVariableAxis({ metrics: [{ label: 'a' }, { label: 'b' }] }),
+    ).toBe(true);
+  });
+});
+
+describe('chartCapability — preprocessForVariableAxis', () => {
+  const chartPropsFactory = (role: 'category_x' | 'row' | 'slice' | 'stage') => ({
+    formData: {
+      dhis2_use_variable_axis: true,
+      metrics: [{ label: 'tests_performed' }, { label: 'tests_positive' }],
+      groupby: ['district'],
+      x_axis: 'period',
+    },
+    queriesData: [
+      {
+        data: [
+          { district: 'Kampala', tests_performed: 120, tests_positive: 40 },
+          { district: 'Jinja', tests_performed: 80, tests_positive: 20 },
+        ],
+      },
+    ],
+    role,
+  });
+
+  it('rewrites x_axis for category_x and produces WIDE shape per groupby', () => {
+    const { formData, queriesData } = preprocessForVariableAxis(
+      chartPropsFactory('category_x') as any,
+      'category_x',
+    );
+    expect(formData.x_axis).toBe(VARIABLE_AXIS_COLUMN);
+    // Must NOT be in groupby — otherwise ECharts builds (ownership ×
+    // metric) compound series and renders phantom "total" bars.
+    expect(formData.groupby).not.toContain(VARIABLE_AXIS_COLUMN);
+    // The original dimension is preserved as the series key.
+    expect(formData.groupby).toEqual(['district']);
+    // WIDE shape: one row per metric name, each district is a column.
+    expect(queriesData[0].data).toHaveLength(2);
+    expect(queriesData[0].data[0]).toMatchObject({
+      [VARIABLE_AXIS_COLUMN]: 'tests_performed',
+      Kampala: 120,
+      Jinja: 80,
+    });
+    expect(queriesData[0].data[1]).toMatchObject({
+      [VARIABLE_AXIS_COLUMN]: 'tests_positive',
+      Kampala: 40,
+      Jinja: 20,
+    });
+    // colnames reflect the WIDE shape
+    expect(queriesData[0].colnames).toEqual([
+      VARIABLE_AXIS_COLUMN,
+      'Kampala',
+      'Jinja',
+    ]);
+  });
+
+  it('appends __variable to groupbyRows for row role', () => {
+    const { formData } = preprocessForVariableAxis(
+      chartPropsFactory('row') as any,
+      'row',
+    );
+    expect(formData.groupbyRows).toContain(VARIABLE_AXIS_COLUMN);
+    expect(formData.groupby).toContain(VARIABLE_AXIS_COLUMN);
+  });
+
+  it('is a no-op when the flag is explicitly off', () => {
+    const props = {
+      ...chartPropsFactory('category_x'),
+      formData: {
+        ...chartPropsFactory('category_x').formData,
+        dhis2_use_variable_axis: false,
+      },
+    };
+    const result = preprocessForVariableAxis(props as any, 'category_x');
+    expect(result).toBe(props);
+  });
+
+  it('auto-triggers for multi-metric charts without the flag', () => {
+    const props = {
+      formData: {
+        // no dhis2_use_variable_axis flag — relies on auto-trigger
+        metrics: [{ label: 'tests_performed' }, { label: 'tests_positive' }],
+        groupby: ['district'],
+      },
+      queriesData: [
+        {
+          data: [{ district: 'Kampala', tests_performed: 120, tests_positive: 40 }],
+        },
+      ],
+    };
+    const { formData, queriesData } = preprocessForVariableAxis(
+      props as any,
+      'category_x',
+    );
+    expect(formData.x_axis).toBe(VARIABLE_AXIS_COLUMN);
+    expect(queriesData[0].data).toHaveLength(2);
+  });
+
+  it('respects autoTrigger=false even with multi-metric', () => {
+    const props = {
+      formData: {
+        metrics: [{ label: 'a' }, { label: 'b' }],
+        groupby: ['district'],
+      },
+      queriesData: [{ data: [{ district: 'Kampala', a: 1, b: 2 }] }],
+    };
+    const result = preprocessForVariableAxis(props as any, 'category_x', {
+      autoTrigger: false,
+    });
+    expect(result).toBe(props);
+  });
+
+  it('is a no-op when only one metric is selected', () => {
+    const props = {
+      formData: {
+        dhis2_use_variable_axis: true,
+        metrics: [{ label: 'alone' }],
+        groupby: ['district'],
+      },
+      queriesData: [{ data: [{ district: 'Kampala', alone: 10 }] }],
+    };
+    const result = preprocessForVariableAxis(props as any, 'category_x');
+    expect(result).toBe(props);
+  });
+
+  it('replaces metrics with a single synthetic __dhis2_value metric', () => {
+    const { formData } = preprocessForVariableAxis(
+      chartPropsFactory('category_x') as any,
+      'category_x',
+    );
+    expect(formData.metrics).toHaveLength(1);
+    expect(formData.metrics[0].label).toBe(VARIABLE_AXIS_VALUE);
+    expect(formData.metric.label).toBe(VARIABLE_AXIS_VALUE);
+  });
+});
+
+describe('chartCapability — overlap detection', () => {
+  it('flags selection that mixes total with a component', () => {
+    const columns = [
+      {
+        column_name: 'tests_total',
+        extra: { dhis2_is_total: true, dhis2_total_of: ['tests_positive'] },
+      },
+      {
+        column_name: 'tests_positive',
+        extra: { dhis2_component_of: 'tests_total' },
+      },
+    ];
+    const overlap = detectComponentOverlap(columns, [
+      'tests_total',
+      'tests_positive',
+    ]);
+    expect(overlap?.total).toBe('tests_total');
+    expect(overlap?.components).toContain('tests_positive');
+  });
+
+  it('returns null for safe selection', () => {
+    expect(detectComponentOverlap([], ['a'])).toBeNull();
+  });
+});
+
+describe('chartCapability — telemetry', () => {
+  it('bucketCardinality maps to the right bucket', () => {
+    expect(bucketCardinality(50)).toBe('small');
+    expect(bucketCardinality(5000)).toBe('medium');
+    expect(bucketCardinality(50000)).toBe('large');
+    expect(bucketCardinality(500000)).toBe('overflow');
+  });
+
+  it('emits events through a registered sink', () => {
+    const events: unknown[] = [];
+    registerTelemetrySink(event => events.push(event));
+    emitTelemetry({
+      kind: 'rejected_combination',
+      vizType: 'pie',
+      role: 'slice',
+      field: 'x',
+      reason: 'test',
+    });
+    expect(events).toHaveLength(1);
+    registerTelemetrySink(() => {});
+  });
+});
+
+describe('chartCapability — option discovery merge', () => {
+  it('keeps selected values first even if not on the current page', () => {
+    const merged = mergeSelectedWithDiscovered(
+      [
+        { value: 'd1', label: 'District 1' },
+        { value: 'd2', label: 'District 2' },
+      ],
+      ['d3', 'd1'],
+    );
+    expect(merged[0]).toEqual({ value: 'd3', label: 'd3', selected: true });
+    expect(merged[1]).toEqual({
+      value: 'd1',
+      label: 'District 1',
+      selected: true,
+    });
+    expect(merged[2].value).toBe('d2');
+    expect(merged[2].selected).toBe(false);
+  });
+});

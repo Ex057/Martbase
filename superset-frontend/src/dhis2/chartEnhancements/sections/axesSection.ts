@@ -1,0 +1,185 @@
+/**
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ */
+
+/**
+ * Axes-tab section. Mirrors DHIS2's defaultConfig Axes tab +
+ * scatter's dual range-axis block. Omitted for part-of-whole,
+ * single-value, radar, pivot table, outlier table.
+ */
+
+import { t } from '@superset-ui/core';
+import type { VizFlags } from 'src/dhis2/chartCapability';
+import { ENHANCED_FORM_KEYS } from '../types';
+import { getVocabularyFromFlags, type VizVocabulary } from '../vocabulary';
+
+const AXES_SECTION_MARKER = '__dhis2_axes_section__';
+
+export function buildAxesSection(
+  flags: VizFlags,
+  vocab: VizVocabulary = getVocabularyFromFlags(flags),
+): any | null {
+  if (
+    flags.isPartOfWhole ||
+    flags.isSingleValue ||
+    flags.isPivotTable ||
+    flags.isOutlierType
+  ) {
+    return null;
+  }
+
+  const rows: any[] = [];
+
+  // Range axis title + range
+  rows.push([
+    {
+      name: ENHANCED_FORM_KEYS.rangeAxisTitle,
+      config: {
+        type: 'TextControl',
+        label: t('%s title', vocab.rangeAxis || t('Range axis')),
+        renderTrigger: true,
+        default: '',
+      },
+    },
+  ]);
+  rows.push([
+    {
+      name: ENHANCED_FORM_KEYS.rangeAxisMin,
+      config: {
+        type: 'TextControl',
+        isFloat: true,
+        label: t('%s min', vocab.rangeAxis || t('Range')),
+        renderTrigger: true,
+        default: null,
+      },
+    },
+    {
+      name: ENHANCED_FORM_KEYS.rangeAxisMax,
+      config: {
+        type: 'TextControl',
+        isFloat: true,
+        label: t('%s max', vocab.rangeAxis || t('Range')),
+        renderTrigger: true,
+        default: null,
+      },
+    },
+  ]);
+  rows.push([
+    {
+      name: ENHANCED_FORM_KEYS.rangeAxisSteps,
+      config: {
+        type: 'TextControl',
+        isInt: true,
+        label: t('Axis steps'),
+        renderTrigger: true,
+        default: null,
+      },
+    },
+    {
+      name: ENHANCED_FORM_KEYS.rangeAxisDecimals,
+      config: {
+        type: 'TextControl',
+        isInt: true,
+        label: t('Axis decimals'),
+        renderTrigger: true,
+        default: null,
+      },
+    },
+  ]);
+
+  // Log axis (already in enhanced controls — re-expose on this tab)
+  rows.push([ENHANCED_FORM_KEYS.logAxis]);
+
+  // Dual-axis secondary range config
+  if (flags.isDualAxis) {
+    rows.push([
+      {
+        name: ENHANCED_FORM_KEYS.rangeAxisSecondary,
+        config: {
+          type: 'CheckboxControl',
+          label: t('Enable %s', vocab.secondaryRangeAxis || t('secondary range axis')),
+          renderTrigger: true,
+          default: false,
+          description: t(
+            'When enabled, individual series can be assigned to the second axis under the Series tab.',
+          ),
+        },
+      },
+    ]);
+  }
+
+  // Target / base lines
+  rows.push([
+    {
+      name: ENHANCED_FORM_KEYS.targetLineValue,
+      config: {
+        type: 'TextControl',
+        isFloat: true,
+        label: t('Target line value'),
+        renderTrigger: true,
+        default: null,
+      },
+    },
+    {
+      name: ENHANCED_FORM_KEYS.targetLineLabel,
+      config: {
+        type: 'TextControl',
+        label: t('Target line label'),
+        renderTrigger: true,
+        default: '',
+      },
+    },
+  ]);
+  rows.push([
+    {
+      name: ENHANCED_FORM_KEYS.baseLineValue,
+      config: {
+        type: 'TextControl',
+        isFloat: true,
+        label: t('Base line value'),
+        renderTrigger: true,
+        default: null,
+      },
+    },
+    {
+      name: ENHANCED_FORM_KEYS.baseLineLabel,
+      config: {
+        type: 'TextControl',
+        label: t('Base line label'),
+        renderTrigger: true,
+        default: '',
+      },
+    },
+  ]);
+
+  // Domain (category) axis title
+  rows.push([
+    {
+      name: ENHANCED_FORM_KEYS.domainAxisTitle,
+      config: {
+        type: 'TextControl',
+        label: t('%s title', vocab.categoryAxis || t('Category axis')),
+        renderTrigger: true,
+        default: '',
+      },
+    },
+  ]);
+
+  return {
+    label: t('Axes'),
+    expanded: false,
+    tabOverride: 'customize',
+    controlSetRows: rows,
+    [AXES_SECTION_MARKER]: true,
+  };
+}
+
+export const AXES_SECTION_MARKER_KEY = AXES_SECTION_MARKER;
