@@ -157,8 +157,16 @@ export type VariableAxisRole =
  * Downstream code can detect that a chart is in Selected-variables mode
  * by checking for the presence of these columns in the chart data.
  */
-export const VARIABLE_AXIS_COLUMN = '__dhis2_variable';
-export const VARIABLE_AXIS_VALUE = '__dhis2_value';
+// User-visible column names emitted by preprocessForVariableAxis.
+// Were '__dhis2_variable' / '__dhis2_value' originally; renamed to
+// human-readable labels so the chart legend reads "Value" instead of
+// "__dhis2_value" (and the x-axis tick carries "Metric" context).
+// Collision risk with dataset columns of the same name is low in
+// practice; if a dataset genuinely uses these names the ECharts
+// pipeline will still work — each key stays unique within the
+// synthetic row shape the bridge emits.
+export const VARIABLE_AXIS_COLUMN = 'Metric';
+export const VARIABLE_AXIS_VALUE = 'Value';
 
 type FormDataPatch = {
   x_axis?: string;
