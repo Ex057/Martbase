@@ -70,6 +70,7 @@ def _column_values_from_staging(
     limit: int,
     cascade_parent_column: str | None = None,
     cascade_parent_values: Any = None,
+    cascade_many: dict[str, list[str]] | None = None,
 ) -> list[str]:
     """Query the serving table directly for distinct column values.
 
@@ -130,12 +131,22 @@ def _column_values_from_staging(
     quote_char = "`" if is_clickhouse else '"'
     quoted_col = f"{quote_char}{column_name}{quote_char}"
 
-    # Build optional cascade WHERE clause
-    cascade_clause = ""
-    cascade_params: dict[str, Any] = {}
-    cascade_inline_vals: list[str] = []
+    # Build the full cascade map — merge the legacy single-parent form
+    # into the new multi-parent form so one code path emits WHERE
+    # clauses for every sibling filter.
+    full_cascade: dict[str, list[str]] = {}
+    if cascade_many:
+        for col, vals in cascade_many.items():
+            if (
+                col
+                and col != column_name
+                and _SAFE_COLUMN_RE.match(col)
+                and vals
+            ):
+                full_cascade[col] = [str(v) for v in vals]
     if (
         cascade_parent_column
+        and cascade_parent_column != column_name
         and _SAFE_COLUMN_RE.match(cascade_parent_column)
         and cascade_parent_values
     ):
@@ -144,23 +155,27 @@ def _column_values_from_staging(
             if isinstance(cascade_parent_values, list)
             else [str(cascade_parent_values)]
         )
-        quoted_parent = f"{quote_char}{cascade_parent_column}{quote_char}"
+        full_cascade.setdefault(cascade_parent_column, parent_vals)
+
+    cascade_clause = ""
+    cascade_params: dict[str, Any] = {}
+    for idx, (col, vals) in enumerate(full_cascade.items()):
+        quoted_parent = f"{quote_char}{col}{quote_char}"
         if is_clickhouse:
-            # clickhouse-connect does not accept :name placeholders here,
-            # so inline-quote each value (safe: values arrive from a
-            # user-driven filter payload AFTER _SAFE_COLUMN_RE validation
-            # of the column; values themselves are string-escaped).
-            escaped = [str(v).replace("'", "''") for v in parent_vals]
-            cascade_inline_vals = parent_vals
-            cascade_clause = (
+            # clickhouse-connect does not accept :name placeholders; the
+            # column is regex-validated, values are string-escaped.
+            escaped = [str(v).replace("'", "''") for v in vals]
+            cascade_clause += (
                 f" AND {quoted_parent} IN ("
                 + ", ".join(f"'{v}'" for v in escaped)
                 + ")"
             )
         else:
-            placeholders = ", ".join(f":cv{i}" for i in range(len(parent_vals)))
-            cascade_clause = f" AND {quoted_parent} IN ({placeholders})"
-            cascade_params = {f"cv{i}": v for i, v in enumerate(parent_vals)}
+            names = [f"cv{idx}_{i}" for i in range(len(vals))]
+            placeholders = ", ".join(f":{n}" for n in names)
+            cascade_clause += f" AND {quoted_parent} IN ({placeholders})"
+            for n, v in zip(names, vals):
+                cascade_params[n] = v
 
     sql = (
         f"SELECT DISTINCT {quoted_col} FROM {table_ref}"
@@ -308,7 +323,10 @@ class DatasourceRestApi(BaseSupersetApi):
         row_limit = apply_max_row_limit(app.config["FILTER_SELECT_ROW_LIMIT"])
         denormalize_column = not datasource.normalize_columns
 
-        # Cascade filter parameters (forwarded to both staging and dialect paths)
+        # Cascade filter parameters.
+        # Legacy single-parent form: cascade_parent_column + cascade_parent_value
+        # New multi-parent form: cascade={"colA":["v1","v2"], "colB":[...]}
+        # Both honoured so existing callers keep working.
         cascade_parent_column = request.args.get("cascade_parent_column")
         if (cascade_parent_value := request.args.get("cascade_parent_value")):
             parent_values = (
@@ -318,6 +336,23 @@ class DatasourceRestApi(BaseSupersetApi):
             )
         else:
             parent_values = None
+
+        cascade_many: dict[str, list[str]] = {}
+        cascade_raw = request.args.get("cascade")
+        if cascade_raw:
+            try:
+                import json as _json
+                parsed = _json.loads(cascade_raw)
+                if isinstance(parsed, dict):
+                    for col, vals in parsed.items():
+                        if not isinstance(col, str) or col == column_name:
+                            continue
+                        if isinstance(vals, (list, tuple)):
+                            seen = [str(v) for v in vals if v not in (None, "")]
+                            if seen:
+                                cascade_many[col] = seen
+            except Exception:  # pylint: disable=broad-except
+                logger.warning("Invalid cascade JSON; ignoring: %r", cascade_raw)
 
         # ------------------------------------------------------------------
         # DHIS2 Staging path — if this SqlaTable was registered from a DHIS2
@@ -333,6 +368,7 @@ class DatasourceRestApi(BaseSupersetApi):
                 limit=row_limit,
                 cascade_parent_column=cascade_parent_column,
                 cascade_parent_values=parent_values,
+                cascade_many=cascade_many or None,
             )
             return self.response(200, result=payload)
 
