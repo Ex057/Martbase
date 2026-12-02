@@ -99,9 +99,15 @@ export const dhis2DataFiltersSection = {
   controlSetRows: [dhis2DataFiltersControlSetRow],
 };
 
-/** Optional region comparison for ECharts time-series charts. */
+/**
+ * Optional dimension-as-series breakdown. Any categorical column can
+ * drive the series split — org-unit levels, programmes, data-element
+ * groups, custom dimensions, etc. Period filtering (monthly/annual) is
+ * optional and only kicks in when the control detects a DHIS2 period
+ * column; non-period columns use a plain IN filter.
+ */
 export const dhis2RegionSeriesSection = {
-  label: t('Compare regions'),
+  label: t('Series breakdown'),
   expanded: true,
   controlSetRows: [
     [
@@ -109,9 +115,9 @@ export const dhis2RegionSeriesSection = {
         name: 'dhis2_region_series',
         config: {
           type: 'DHIS2RegionSeriesControl',
-          label: t('Regions as series'),
+          label: t('Dimension as series'),
           description: t(
-            'Choose one organisation-unit level and select regions. Each selected region will be shown as a separate series over time.',
+            'Pick any categorical dimension and select the values to compare. Each selected value renders as a separate series. Works with org-unit levels, programmes, data-element groups, or any other dimension column on the dataset.',
           ),
           default: null,
           mapStateToProps: (state: any) => ({

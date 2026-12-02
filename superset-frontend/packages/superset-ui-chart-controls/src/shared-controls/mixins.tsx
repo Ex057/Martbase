@@ -38,12 +38,36 @@ const getAxisLabel = (
     ? { label: t('Y-axis'), description: t('Dimension to use on y-axis.') }
     : { label: t('X-axis'), description: t('Dimension to use on x-axis.') };
 
+/**
+ * Returns true when the chart is in DHIS2 "Data Variables" mode — the
+ * x-axis category will be synthesised from the selected metric names
+ * (via preprocessForVariableAxis in src/dhis2/chartCapability), so the
+ * user does not need to pick a column.
+ */
+const isVariableAxisActive = (formData: Record<string, unknown> | undefined) => {
+  if (!formData) return false;
+  const flag = (formData as any).dhis2_use_variable_axis;
+  if (flag === 'off' || flag === false) return false;
+  if (flag === 'on' || flag === true) return true;
+  const metrics = Array.isArray((formData as any).metrics)
+    ? (formData as any).metrics
+    : [];
+  return metrics.length > 1;
+};
+
 export const xAxisMixin = {
   label: (state: ControlPanelState) => getAxisLabel(state?.form_data).label,
   multi: false,
   description: (state: ControlPanelState) =>
     getAxisLabel(state?.form_data).description,
   validators: [validateNonEmpty],
+  mapStateToProps: (state: ControlPanelState) => {
+    // Skip "X-axis is required" when Data Variables will synthesise it.
+    if (isVariableAxisActive(state?.form_data as any)) {
+      return { validators: [] };
+    }
+    return { validators: [validateNonEmpty] };
+  },
   initialValue: (control: ControlState, state: ControlPanelState | null) => {
     if (
       state?.form_data?.granularity_sqla &&

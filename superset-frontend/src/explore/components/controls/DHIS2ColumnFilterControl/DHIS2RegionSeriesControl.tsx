@@ -74,13 +74,27 @@ const DHIS2RegionSeriesControl = ({
   const [monthlyPeriodValues, setMonthlyPeriodValues] = useState<string[]>();
   const [loading, setLoading] = useState(false);
   const [loadingPeriods, setLoadingPeriods] = useState(false);
-  const columns = useMemo(
-    () =>
-      (datasource?.columns || []).filter(
-        column => parseExtra(column.extra).dhis2_is_ou_hierarchy === true,
-      ),
-    [datasource?.columns],
-  );
+  // Accept ANY categorical dimension column (not just DHIS2 org-unit
+  // hierarchies). Org-unit columns still sort first so DHIS2 users see
+  // familiar options at the top; after that, every non-numeric column
+  // from the datasource is available — programmes, data-element groups,
+  // custom dimensions, periods, status flags, etc.
+  const columns = useMemo(() => {
+    const all = datasource?.columns || [];
+    const isNumericLike = (col: DatasourceColumn) => {
+      const extra = parseExtra(col.extra);
+      const type = String((extra as any).type ?? (col as any).type ?? '').toUpperCase();
+      return /^(INT|BIGINT|FLOAT|DOUBLE|NUMERIC|DECIMAL|REAL|LONG)/.test(type);
+    };
+    const eligible = all.filter(col => !isNumericLike(col));
+    return eligible
+      .map(col => ({
+        col,
+        rank: parseExtra(col.extra).dhis2_is_ou_hierarchy === true ? 0 : 1,
+      }))
+      .sort((a, b) => a.rank - b.rank)
+      .map(entry => entry.col);
+  }, [datasource?.columns]);
   const datasetId = datasource?.id;
   const stagedDatasetId = getStagedDatasetId(datasource?.extra);
   const periodColumn = useMemo(() => {
@@ -208,7 +222,7 @@ const DHIS2RegionSeriesControl = ({
       <Select
         allowClear
         value={value?.column}
-        placeholder={t('Select an organisation-unit level')}
+        placeholder={t('Select a dimension column')}
         options={columnOptions}
         onChange={column => {
           const selectedColumn = typeof column === 'string' ? column : '';
@@ -222,8 +236,8 @@ const DHIS2RegionSeriesControl = ({
         value={value?.values || []}
         placeholder={
           value?.column
-            ? t('Select regions to compare')
-            : t('Choose a level first')
+            ? t('Select values to compare')
+            : t('Pick a dimension first')
         }
         options={regionOptions.map(region => ({
           value: region,
@@ -262,7 +276,7 @@ const DHIS2RegionSeriesControl = ({
       </Checkbox>
       <Typography.Text type="secondary">
         {t(
-          'Each selected metric is broken down by the selected regions. Monthly only keeps monthly observations.',
+          'Each selected metric is broken down by the picked dimension values. When the dimension is a period column, the Monthly toggle further narrows to monthly observations.',
         )}
       </Typography.Text>
     </Space>
