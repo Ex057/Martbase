@@ -116,12 +116,24 @@ def _column_values_from_staging(
         )
         return []
 
-    quoted_col = f'"{column_name}"'
     safe_limit = max(1, min(int(limit), _STAGING_COL_LIMIT))
+
+    # Detect dialect so we can pick the right identifier quoting + the
+    # right execution path. ClickHouse needs backticks and the
+    # clickhouse-connect client; DuckDB / Postgres staging engines use
+    # double-quote identifiers and SQLAlchemy.
+    engine_name = (
+        str(getattr(engine, "name", "") or "").lower()
+        or type(engine).__name__.lower()
+    )
+    is_clickhouse = "clickhouse" in engine_name or table_ref.startswith("`")
+    quote_char = "`" if is_clickhouse else '"'
+    quoted_col = f"{quote_char}{column_name}{quote_char}"
 
     # Build optional cascade WHERE clause
     cascade_clause = ""
     cascade_params: dict[str, Any] = {}
+    cascade_inline_vals: list[str] = []
     if (
         cascade_parent_column
         and _SAFE_COLUMN_RE.match(cascade_parent_column)
@@ -132,12 +144,23 @@ def _column_values_from_staging(
             if isinstance(cascade_parent_values, list)
             else [str(cascade_parent_values)]
         )
-        # Build parameterised IN clause — one bind var per value
-        placeholders = ", ".join(f":cv{i}" for i in range(len(parent_vals)))
-        cascade_clause = (
-            f' AND "{cascade_parent_column}" IN ({placeholders})'
-        )
-        cascade_params = {f"cv{i}": v for i, v in enumerate(parent_vals)}
+        quoted_parent = f"{quote_char}{cascade_parent_column}{quote_char}"
+        if is_clickhouse:
+            # clickhouse-connect does not accept :name placeholders here,
+            # so inline-quote each value (safe: values arrive from a
+            # user-driven filter payload AFTER _SAFE_COLUMN_RE validation
+            # of the column; values themselves are string-escaped).
+            escaped = [str(v).replace("'", "''") for v in parent_vals]
+            cascade_inline_vals = parent_vals
+            cascade_clause = (
+                f" AND {quoted_parent} IN ("
+                + ", ".join(f"'{v}'" for v in escaped)
+                + ")"
+            )
+        else:
+            placeholders = ", ".join(f":cv{i}" for i in range(len(parent_vals)))
+            cascade_clause = f" AND {quoted_parent} IN ({placeholders})"
+            cascade_params = {f"cv{i}": v for i, v in enumerate(parent_vals)}
 
     sql = (
         f"SELECT DISTINCT {quoted_col} FROM {table_ref}"
@@ -146,11 +169,33 @@ def _column_values_from_staging(
     )
 
     try:
-        from superset.dhis2.staging_engine import DHIS2StagingEngine  # pylint: disable=import-outside-toplevel
-        with db.engine.connect() as conn:
-            DHIS2StagingEngine.apply_connection_optimizations(
-                conn, str(getattr(db.engine.dialect, "name", "") or "")
+        # ClickHouse engines expose a clickhouse-connect client via the
+        # private `_connect()` helper (lazy). Use it directly so the
+        # query hits the serving database rather than the Superset
+        # metadata DB. For DuckDB / Postgres engines, the engine owns a
+        # SQLAlchemy engine via `_engine` or we fall back to its
+        # standard connection helper.
+        if is_clickhouse and hasattr(engine, "_connect"):
+            client = engine._connect()  # noqa: SLF001
+            result = client.query(sql)
+            rows = getattr(result, "result_rows", []) or []
+            return [str(row[0]) for row in rows if row and row[0] is not None]
+        sa_engine = getattr(engine, "_engine", None) or getattr(
+            engine, "engine", None
+        )
+        if sa_engine is None:
+            # Last resort — try to open a DB-API connection if the
+            # engine exposes one (DuckDB staging engine does).
+            if hasattr(engine, "connection"):
+                conn = engine.connection
+                rows = conn.execute(sql).fetchall()
+                return [str(row[0]) for row in rows if row and row[0] is not None]
+            logger.warning(
+                "staging column-values: no executable client on engine %s",
+                type(engine).__name__,
             )
+            return []
+        with sa_engine.connect() as conn:
             rows = conn.execute(text(sql), cascade_params).fetchall()
         return [str(row[0]) for row in rows if row[0] is not None]
     except Exception:  # pylint: disable=broad-except
