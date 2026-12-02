@@ -31,8 +31,11 @@ type QueryRow = Record<string, unknown>;
 export function usesVariableAxis(formData: unknown): boolean {
   if (!formData || typeof formData !== 'object') return false;
   const fd = formData as Record<string, unknown>;
-  if (fd[USE_VARIABLE_AXIS_KEY] === false) return false;
-  if (fd[USE_VARIABLE_AXIS_KEY]) return true;
+  const flag = fd[USE_VARIABLE_AXIS_KEY];
+  // Tri-state: 'off' / false → never; 'on' / true → always; 'auto' /
+  // undefined → auto-trigger when multiple metrics are selected.
+  if (flag === 'off' || flag === false) return false;
+  if (flag === 'on' || flag === true) return true;
   const metrics = Array.isArray(fd.metrics) ? fd.metrics : [];
   return metrics.length > 1;
 }

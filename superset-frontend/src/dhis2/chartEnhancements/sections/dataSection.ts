@@ -32,6 +32,36 @@ export function buildDataSection(
 ): any | null {
   const rows: any[] = [];
 
+  // Data Variables (metric-names-as-X-axis) — visible tri-state control.
+  // Shown on every chart family that supports the variable-axis bridge,
+  // which excludes KPI / pivot / outlier where the mode is meaningless.
+  if (
+    !flags.isSingleValue &&
+    !flags.isPivotTable &&
+    !flags.isOutlierType
+  ) {
+    rows.push([
+      {
+        name: 'dhis2_use_variable_axis',
+        config: {
+          type: 'SelectControl',
+          label: t('Data Variables'),
+          description: t(
+            'Controls whether selected metrics become the chart\'s category axis (metrics as X-axis disaggregations) — DHIS2\'s "Data" dimension on category. Auto = activate when 2+ metrics are selected.',
+          ),
+          renderTrigger: true,
+          clearable: false,
+          default: 'auto',
+          choices: [
+            ['auto', t('Auto (activate when 2+ metrics)')],
+            ['on', t('Always use metric names as the category axis')],
+            ['off', t('Off — keep metrics as series')],
+          ],
+        },
+      },
+    ]);
+  }
+
   // Sort direction (every chart)
   rows.push([
     {
