@@ -61,12 +61,37 @@ const DATA_VARIABLES_ELIGIBLE_VIZ_TYPES: ReadonlySet<string> = new Set([
 export { DATA_VARIABLES_ELIGIBLE_VIZ_TYPES };
 
 /**
+ * Section labels we remove outright. "Series breakdown" (ex "Compare
+ * regions") duplicated what Dimensions + Filters already provide:
+ *   - Dimensions: group series by column value (all values)
+ *   - Filters: restrict to specific values
+ * The custom control also conflicted with Data Variables auto-trigger,
+ * showing __dhis2_value as every series name when both were active.
+ * Saved charts keep their stored dhis2_region_series payload — the
+ * buildQuery helpers still honour it — but new charts no longer have
+ * the UI to set it.
+ */
+const SECTIONS_TO_REMOVE: ReadonlySet<string> = new Set([
+  'Series breakdown',
+  'Compare regions',
+]);
+
+/**
  * Strip the ``adhoc_filters`` row from every section of a control
  * panel. DHIS2's "Filters" section (dhis2DataFiltersSection) now
  * owns the adhoc_filters row so the Data tab shows exactly one
  * Filters section; this helper removes the duplicate that plugin
  * Query sections would otherwise render.
  */
+function dropRemovedSections(config: any): any {
+  if (!config?.controlPanelSections) return config;
+  const sections = (config.controlPanelSections as any[]).filter(section => {
+    const label = typeof section?.label === 'string' ? section.label : '';
+    return !SECTIONS_TO_REMOVE.has(label);
+  });
+  return { ...config, controlPanelSections: sections };
+}
+
 function stripAdhocFiltersFromSections(config: any): any {
   if (!config?.controlPanelSections) return config;
   const containsAdhocFilters = (row: unknown): boolean => {
@@ -115,10 +140,15 @@ export function applyChartEnhancementsGlobally(): void {
     //   (1) withEnhancedControls — Advanced-options baseline
     //   (2) getOptionsByType     — DHIS2-aligned tab tree
     //   (3) stripAdhocFilters    — merge filter UIs into one section
+    //   (4) dropRemovedSections  — drop "Series breakdown" which
+    //       duplicated Dimensions + Filters and conflicted with
+    //       Data Variables auto-trigger (showed __dhis2_value as
+    //       every series name when both were set).
     const withAdvanced: any = withEnhancedControls(current as any);
     const composed: any = getOptionsByType(key, withAdvanced);
     const deduped: any = stripAdhocFiltersFromSections(composed);
-    registry.registerValue(key, deduped as any);
+    const trimmed: any = dropRemovedSections(deduped);
+    registry.registerValue(key, trimmed as any);
   }
 }
 
