@@ -291,6 +291,105 @@ describe('chartEnhancements — Data Variables section (optional)', () => {
   });
 });
 
+describe('chartEnhancements — options composer', () => {
+  const {
+    getOptionsByType,
+  } = require('./optionsComposer');
+
+  const baseConfig = {
+    controlPanelSections: [
+      {
+        label: 'Query',
+        controlSetRows: [[{ name: 'metrics', config: {} }]],
+      },
+    ],
+  };
+
+  it('emits Data/Axes/Series/Style/Limits for a cartesian column chart', () => {
+    const out = getOptionsByType('echarts_timeseries_bar', baseConfig);
+    const labels = (out.controlPanelSections as any[]).map(s => String(s?.label));
+    expect(labels).toContain('Query'); // preserved
+    expect(labels).toContain('Data');
+    expect(labels).toContain('Axes');
+    expect(labels).toContain('Series');
+    expect(labels).toContain('Style');
+    expect(labels).toContain('Limit values');
+  });
+
+  it('skips the Axes tab for a Pie chart', () => {
+    const out = getOptionsByType('pie', baseConfig);
+    const labels = (out.controlPanelSections as any[]).map(s => String(s?.label));
+    expect(labels).toContain('Data');
+    expect(labels).not.toContain('Axes');
+    expect(labels).toContain('Style');
+  });
+
+  it('skips Series + Axes for a KPI single-value chart', () => {
+    const out = getOptionsByType('big_number', baseConfig);
+    const labels = (out.controlPanelSections as any[]).map(s => String(s?.label));
+    expect(labels).not.toContain('Axes');
+    expect(labels).not.toContain('Series');
+    expect(labels).toContain('Legend'); // big_number is a legend-set type
+  });
+
+  it('emits totals + sub-totals for a pivot table', () => {
+    const out = getOptionsByType('pivot_table_v2', baseConfig);
+    const labels = (out.controlPanelSections as any[]).map(s => String(s?.label));
+    expect(labels).toContain('Data');
+    expect(labels).not.toContain('Axes');
+    expect(labels).toContain('Style');
+    const dataTab = (out.controlPanelSections as any[]).find(
+      s => String(s?.label) === 'Data',
+    );
+    const flatNames = (dataTab.controlSetRows as any[])
+      .flat()
+      .map(e => (typeof e === 'string' ? e : e?.name));
+    expect(flatNames).toContain(ENHANCED_FORM_KEYS.showColumnTotals);
+    expect(flatNames).toContain(ENHANCED_FORM_KEYS.showRowTotals);
+  });
+
+  it('emits an Outliers tab only for outlier/scatter types', () => {
+    expect(
+      (getOptionsByType('box_plot', baseConfig).controlPanelSections as any[])
+        .map(s => String(s?.label)),
+    ).not.toContain('Outliers');
+    expect(
+      (getOptionsByType('echarts_timeseries_scatter', baseConfig)
+        .controlPanelSections as any[])
+        .map(s => String(s?.label)),
+    ).toContain('Outliers');
+  });
+
+  it('is idempotent', () => {
+    const once = getOptionsByType('echarts_timeseries_bar', baseConfig);
+    const twice = getOptionsByType('echarts_timeseries_bar', once);
+    const dataTabs = (twice.controlPanelSections as any[]).filter(
+      s => String(s?.label) === 'Data',
+    );
+    expect(dataTabs).toHaveLength(1);
+  });
+
+  it('adapts section labels per chart family (Pie → Slices, Radar → Spokes, Sankey → Flows)', () => {
+    const pieLabels = (
+      getOptionsByType('pie', baseConfig).controlPanelSections as any[]
+    ).map(s => String(s?.label));
+    expect(pieLabels).not.toContain('Series');
+    // Pie skips the Series tab because series builder sees isSingleValue? no.
+    // pie should include Slices (series label replaced via vocab).
+    expect(pieLabels).toContain('Slices');
+
+    const radarLabels = (
+      getOptionsByType('radar', baseConfig).controlPanelSections as any[]
+    ).map(s => String(s?.label));
+    expect(radarLabels).toContain('Spokes');
+
+    const sankeyLabels = (
+      getOptionsByType('sankey_v2', baseConfig).controlPanelSections as any[]
+    ).map(s => String(s?.label));
+    expect(sankeyLabels).toContain('Flows');
+  });
+});
+
 describe('chartEnhancements — darkPalette', () => {
   it('detects a dark theme from grayscale.base', () => {
     expect(

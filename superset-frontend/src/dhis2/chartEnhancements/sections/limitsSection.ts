@@ -1,0 +1,65 @@
+/**
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ */
+
+import { t } from '@superset-ui/core';
+import type { VizFlags } from 'src/dhis2/chartCapability';
+import { ENHANCED_FORM_KEYS } from '../types';
+import { getVocabularyFromFlags, type VizVocabulary } from '../vocabulary';
+
+const LIMITS_SECTION_MARKER = '__dhis2_limits_section__';
+
+export function buildLimitsSection(
+  flags: VizFlags,
+  _vocab: VizVocabulary = getVocabularyFromFlags(flags),
+): any {
+  void flags;
+  const rows: any[] = [
+    [ENHANCED_FORM_KEYS.seriesLimit],
+    [
+      {
+        name: ENHANCED_FORM_KEYS.topLimit,
+        config: {
+          type: 'TextControl',
+          isInt: true,
+          label: t('Top N rows'),
+          renderTrigger: true,
+          default: null,
+          description: t('Keep only the top N rows after sorting.'),
+        },
+      },
+    ],
+    [
+      {
+        name: ENHANCED_FORM_KEYS.measureCriteria,
+        config: {
+          type: 'TextAreaControl',
+          label: t('Measure criteria (JSON)'),
+          renderTrigger: true,
+          default: '[]',
+          description: t(
+            'Array of { metricKey, op: "gt"|"lt"|"eq"|"ne"|"gte"|"lte", value }.',
+          ),
+        },
+      },
+    ],
+  ];
+
+  return {
+    label: t('Limit values'),
+    expanded: false,
+    tabOverride: 'customize',
+    controlSetRows: rows,
+    [LIMITS_SECTION_MARKER]: true,
+  };
+}
+
+export const LIMITS_SECTION_MARKER_KEY = LIMITS_SECTION_MARKER;

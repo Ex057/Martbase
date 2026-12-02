@@ -22,3 +22,12 @@ export { default as PerMetricFormatterEditor } from './PerMetricFormatterEditor'
 export { default as PerMetricColorEditor } from './PerMetricColorEditor';
 export * from './applyToECharts';
 export * from './darkPalette';
+export * from './optionsComposer';
+export * from './vocabulary';
+export { buildDataSection } from './sections/dataSection';
+export { buildAxesSection } from './sections/axesSection';
+export { buildLegendSection } from './sections/legendSection';
+export { buildSeriesSection } from './sections/seriesSection';
+export { buildStyleSection } from './sections/styleSection';
+export { buildLimitsSection } from './sections/limitsSection';
+export { buildOutliersSection } from './sections/outliersSection';

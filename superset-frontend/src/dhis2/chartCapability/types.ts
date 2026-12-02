@@ -52,12 +52,52 @@ export type RoleContract = {
   description?: string;
 };
 
+/**
+ * Flat capability flags ported from DHIS2 Data Visualizer
+ * (@dhis2/analytics src/modules/visTypes.js). These booleans drive
+ * ~80% of the options composer: which tabs show, whether per-series
+ * type overrides are allowed, whether a secondary axis is offered,
+ * etc. Keep them flat so the composer stays a simple lookup.
+ */
+export type VizFlags = {
+  /** series rendered as stacked variants (stacked column/bar/area) */
+  isStacked?: boolean;
+  /** year-over-year dedicated layout (periods on a special axis) */
+  isYearOverYear?: boolean;
+  /** supports a secondary range axis (dual-axis cartesian) */
+  isDualAxis?: boolean;
+  /** per-series chart-type override (e.g. combo column+line) */
+  isMultiType?: boolean;
+  /** exposes legend-set (DHIS2 legend set) configuration */
+  isLegendSetType?: boolean;
+  /** column-based layout (allows no-space-between-columns option) */
+  isColumnBased?: boolean;
+  /** bars drawn horizontally rather than vertically */
+  isVertical?: boolean;
+  /** supports a second category dimension (nested category axis) */
+  isTwoCategoryChartType?: boolean;
+  /** single-value / KPI family (strips axes, locks to one metric) */
+  isSingleValue?: boolean;
+  /** pivot table family (no axes, totals + subtotals config) */
+  isPivotTable?: boolean;
+  /** scatter / bubble family (X + Y measure assignment) */
+  isScatterType?: boolean;
+  /** outlier analysis family (algorithm + threshold tab) */
+  isOutlierType?: boolean;
+  /** pie / funnel / sunburst / treemap family (part-of-whole) */
+  isPartOfWhole?: boolean;
+  /** radar / polar family */
+  isRadar?: boolean;
+};
+
 export type ChartCapability = {
   vizType: string;
   displayName: string;
   roles: RoleContract[];
   intentionalLimits?: string[];
   featureFlag?: string;
+  /** DHIS2-compatible capability flags (optional; defaults = false). */
+  flags?: VizFlags;
 };
 
 export type EffectiveRole = {

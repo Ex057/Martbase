@@ -1,0 +1,83 @@
+/**
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ */
+
+/**
+ * Series tab. Hosts per-series colour + per-series number format
+ * (already built), plus dual-axis assignment and per-series type
+ * override when the viz is dual-axis / multi-type.
+ */
+
+import { t } from '@superset-ui/core';
+import type { VizFlags } from 'src/dhis2/chartCapability';
+import { ENHANCED_FORM_KEYS } from '../types';
+import { getVocabularyFromFlags, type VizVocabulary } from '../vocabulary';
+
+const SERIES_SECTION_MARKER = '__dhis2_series_section__';
+
+export function buildSeriesSection(
+  flags: VizFlags,
+  vocab: VizVocabulary = getVocabularyFromFlags(flags),
+): any | null {
+  if (flags.isSingleValue || flags.isOutlierType) return null;
+
+  const rows: any[] = [
+    // Per-metric formatter + colour editors already live in the
+    // Advanced options section; reference their form keys so they
+    // show here too.
+    [ENHANCED_FORM_KEYS.perMetricColors],
+    [ENHANCED_FORM_KEYS.perMetricFormatters],
+  ];
+
+  if (flags.isDualAxis) {
+    rows.push([
+      {
+        name: ENHANCED_FORM_KEYS.perSeriesAxis,
+        config: {
+          type: 'TextAreaControl',
+          label: t('Per-%s axis assignment (JSON)', vocab.seriesSingular.toLowerCase()),
+          renderTrigger: true,
+          default: '[]',
+          description: t(
+            'Array of { metricKey, axis: "primary"|"secondary" }. Blank falls back to the primary axis.',
+          ),
+        },
+      },
+    ]);
+  }
+
+  if (flags.isMultiType) {
+    rows.push([
+      {
+        name: ENHANCED_FORM_KEYS.perSeriesType,
+        config: {
+          type: 'TextAreaControl',
+          label: t('Per-%s chart-type override (JSON)', vocab.seriesSingular.toLowerCase()),
+          renderTrigger: true,
+          default: '[]',
+          description: t(
+            'Array of { metricKey, type: "bar"|"line"|"area" }. Blank uses the chart default.',
+          ),
+        },
+      },
+    ]);
+  }
+
+  return {
+    label: vocab.series || t('Series'),
+    expanded: false,
+    tabOverride: 'customize',
+    controlSetRows: rows,
+    [SERIES_SECTION_MARKER]: true,
+  };
+}
+
+export const SERIES_SECTION_MARKER_KEY = SERIES_SECTION_MARKER;

@@ -25,6 +25,7 @@
 
 import { getChartControlPanelRegistry } from '@superset-ui/core';
 import { withEnhancedControls } from './withEnhancedControls';
+import { getOptionsByType } from './optionsComposer';
 
 /**
  * Charts whose transformProps already call preprocessForVariableAxis.
@@ -65,12 +66,14 @@ export function applyChartEnhancementsGlobally(): void {
   for (const key of keys) {
     const current = registry.get(key);
     if (!current) continue;
-    // Multi-metric → variable axis is now auto-triggered inside the
-    // transform (see preprocessForVariableAxis). The explicit checkbox
-    // section stays available for charts whose authors opt in via their
-    // own control panel, but it is no longer injected globally.
-    const enhanced: any = withEnhancedControls(current as any);
-    registry.registerValue(key, enhanced as any);
+    // Pipeline: (1) legacy withEnhancedControls appends the single
+    // "Advanced options" section for cross-plugin baseline controls,
+    // then (2) getOptionsByType emits the DHIS2-aligned tab tree
+    // (Data / Axes / Legend / Series / Style / Limits / Outliers)
+    // gated by the viz type's capability flags.
+    const withAdvanced: any = withEnhancedControls(current as any);
+    const composed: any = getOptionsByType(key, withAdvanced);
+    registry.registerValue(key, composed as any);
   }
 }
 

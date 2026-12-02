@@ -11,6 +11,7 @@
  */
 
 import type { ChartCapability, RoleContract } from './types';
+import { getFlagsForVizType } from './flagsByVizType';
 
 /**
  * Chart capability registry — flexibility-first contract.
@@ -71,7 +72,11 @@ export function registerCapability(capability: ChartCapability): void {
 }
 
 export function getCapability(vizType: string): ChartCapability | undefined {
-  return registry.get(vizType);
+  const entry = registry.get(vizType);
+  if (!entry) return entry;
+  // Merge sidecar flags lazily so capability authors don't need to edit
+  // 29 entries in place. Entries that spell out their own flags still win.
+  return { ...entry, flags: { ...getFlagsForVizType(vizType), ...entry.flags } };
 }
 
 export function listCapabilities(): ChartCapability[] {
