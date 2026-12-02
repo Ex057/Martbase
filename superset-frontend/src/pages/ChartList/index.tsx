@@ -949,9 +949,11 @@ function ChartList(props: ChartListProps) {
                   : isFeatureEnabled(FeatureFlag.Thumbnails)
               }
               defaultViewMode={
-                isFeatureEnabled(FeatureFlag.ListviewsDefaultCardView)
-                  ? 'card'
-                  : 'table'
+                isFeatureEnabled(FeatureFlag.UiCleanMode)
+                  ? 'table'
+                  : isFeatureEnabled(FeatureFlag.ListviewsDefaultCardView)
+                    ? 'card'
+                    : 'table'
               }
             />
           );

@@ -18,7 +18,7 @@
  */
 /* eslint-disable theme-colors/no-literal-colors */
 import { useState, useEffect } from 'react';
-import { styled } from '@superset-ui/core';
+import { styled, isFeatureEnabled, FeatureFlag } from '@superset-ui/core';
 import { debounce } from 'lodash';
 import { getUrlParam } from 'src/utils/urlUtils';
 import {
@@ -478,7 +478,14 @@ export function Menu({
             settings={settings}
             navbarRight={navbarRight}
             isFrontendRoute={isFrontendRoute}
-            environmentTag={environmentTag}
+            // UI_CLEAN_MODE hides the "flask-debug" / env tag chip from
+            // the nav. Set SUPERSET_ENV=production (or '') to also
+            // hide it server-side.
+            environmentTag={
+              isFeatureEnabled(FeatureFlag.UiCleanMode)
+                ? ({ text: '', color: '' } as any)
+                : environmentTag
+            }
           />
         </Col>
       </Row>
@@ -1089,6 +1096,12 @@ export default function MenuWrapper({ data, ...rest }: MenuProps) {
 
   // "Dashboards" stays a link to the listing, but also opens a dropdown that
   // jumps straight into any dashboard the user can see.
+  // UI_CLEAN_MODE truncates the dropdown to 6 entries so long accounts
+  // don't scroll a wall of titles; the remaining dashboards are still
+  // reachable via "All Dashboards" at the top.
+  const DASHBOARD_SHORTCUT_LIMIT = isFeatureEnabled(FeatureFlag.UiCleanMode)
+    ? 6
+    : Infinity;
   newMenuData.menu = cleanedMenuWithoutData.map(item =>
     isDashboardsItem(item) && dashboardShortcuts.length
       ? {
@@ -1101,11 +1114,13 @@ export default function MenuWrapper({ data, ...rest }: MenuProps) {
               url: item.url,
             },
             '-',
-            ...dashboardShortcuts.map(dashboard => ({
-              name: dashboard.dashboard_title,
-              label: dashboard.dashboard_title,
-              url: dashboard.url,
-            })),
+            ...dashboardShortcuts
+              .slice(0, DASHBOARD_SHORTCUT_LIMIT)
+              .map(dashboard => ({
+                name: dashboard.dashboard_title,
+                label: dashboard.dashboard_title,
+                url: dashboard.url,
+              })),
           ],
         }
       : item,
