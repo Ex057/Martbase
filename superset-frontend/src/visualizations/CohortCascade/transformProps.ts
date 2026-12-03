@@ -17,6 +17,7 @@
  * under the License.
  */
 import { getMetricLabel, getNumberFormatter, t } from '@superset-ui/core';
+import { resolveNullDisplayText } from 'src/dhis2/chartEnhancements';
 import { resolveChartTitle } from 'src/utils/chartAutoSubtitle';
 import { dimensions, numericValue } from '../DHIS2Charts/roles';
 import {
@@ -108,7 +109,14 @@ export default function transformProps(
     connectorStyle: fd.connector_style || 'arrow',
     densityTier: fd.density_tier || 'standard',
     referenceStage,
-    nullValueText: fd.null_value_text || '–',
+    // Phase 3 Fix #6 fold — read from the shared nullDisplay form
+    // key with fallback to the legacy ``null_value_text`` so saved
+    // charts render unchanged.  resolveNullDisplayText handles the
+    // preset→glyph mapping and the freeform passthrough.
+    nullValueText: resolveNullDisplayText(
+      fd.dhis2_fx_null_display ?? fd.null_value_text,
+      '–',
+    ),
     chartTitle: resolveChartTitle(chartProps.rawFormData),
   };
 }

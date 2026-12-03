@@ -252,16 +252,9 @@ const config: ControlPanelConfig = {
               renderTrigger: true,
             },
           },
-          {
-            name: 'null_value_text',
-            config: {
-              type: 'TextControl',
-              label: t('Null Value Text'),
-              description: t('Text to display when value is null'),
-              default: '–',
-              renderTrigger: true,
-            },
-          },
+          // null_value_text row removed in Phase 3 Fix #6 fold —
+          // shared Style's "Null value display" (freeform) owns it
+          // now via dhis2_fx_null_display + resolveNullDisplayText.
         ],
       ],
     },
