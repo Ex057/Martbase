@@ -59,12 +59,16 @@ export default function buildQuery(formData: QueryFormData) {
   const {
     normalizeFormDataMetricAggregates,
     expandRelativePeriodsInAdhocFilters,
+    applyPanelAndSeriesToGroupby,
   } = require('src/dhis2/chartCapability') as {
     normalizeFormDataMetricAggregates: (fd: QueryFormData) => QueryFormData;
     expandRelativePeriodsInAdhocFilters: (fd: QueryFormData) => QueryFormData;
+    applyPanelAndSeriesToGroupby: (fd: QueryFormData) => QueryFormData;
   };
-  const effectiveFormData: QueryFormData = expandRelativePeriodsInAdhocFilters(
-    normalizeFormDataMetricAggregates({ ...formData }),
+  const effectiveFormData: QueryFormData = applyPanelAndSeriesToGroupby(
+    expandRelativePeriodsInAdhocFilters(
+      normalizeFormDataMetricAggregates({ ...formData }),
+    ),
   );
   return buildQueryContext(effectiveFormData, baseQueryObject => {
     /* the `pivotOperatorInRuntime` determines how to pivot the dataframe returned from the raw query.

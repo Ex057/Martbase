@@ -30,7 +30,8 @@ export default function buildQuery(formData: SankeyFormData) {
   // outgoing query carries concrete codes; the stored chart keeps the
   // tokens and follows the calendar across runs.
   // eslint-disable-next-line @typescript-eslint/no-require-imports, global-require
-  formData = require('src/dhis2/chartCapability').expandRelativePeriodsInAdhocFilters(formData);
+  formData = require("src/dhis2/chartCapability").expandRelativePeriodsInAdhocFilters(formData);
+  formData = require("src/dhis2/chartCapability").applyPanelAndSeriesToGroupby(formData);
   const { metric, sort_by_metric, source, target } = formData;
   const groupby = [source, target];
   return buildQueryContext(formData, baseQueryObject => {

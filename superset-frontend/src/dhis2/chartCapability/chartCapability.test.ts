@@ -389,6 +389,73 @@ describe('chartCapability — Selected variables bridge', () => {
   });
 });
 
+describe('chartCapability — applyPanelAndSeriesToGroupby', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const {
+    applyPanelAndSeriesToGroupby,
+    partitionDataByPanel,
+    PANEL_DIM_NONE,
+  } = require('./panelAndSeriesShaping');
+
+  it('is a no-op for sentinel values', () => {
+    const fd = {
+      groupby: ['region'],
+      dhis2_series_dimension: '__auto__',
+      dhis2_panel_dimension: PANEL_DIM_NONE,
+    };
+    expect(applyPanelAndSeriesToGroupby(fd)).toBe(fd);
+  });
+
+  it('prepends picked Series and Panel to groupby', () => {
+    const out = applyPanelAndSeriesToGroupby({
+      groupby: ['region'],
+      dhis2_series_dimension: 'district',
+      dhis2_panel_dimension: 'period',
+    });
+    expect(out.groupby).toEqual(['period', 'district', 'region']);
+  });
+
+  it('skips duplicates', () => {
+    const out = applyPanelAndSeriesToGroupby({
+      groupby: ['region', 'period'],
+      dhis2_series_dimension: 'region',
+      dhis2_panel_dimension: 'period',
+    });
+    // Both picks already in groupby — no change.
+    expect(out.groupby).toEqual(['region', 'period']);
+  });
+
+  it('ignores __metric_names__ (variable-axis mode owns that)', () => {
+    const fd = {
+      groupby: ['region'],
+      dhis2_series_dimension: '__metric_names__',
+    };
+    expect(applyPanelAndSeriesToGroupby(fd)).toBe(fd);
+  });
+
+  it('partitionDataByPanel groups by column and preserves order', () => {
+    const rows = [
+      { region: 'Kampala', value: 10 },
+      { region: 'Jinja', value: 7 },
+      { region: 'Kampala', value: 12 },
+      { region: 'Mbarara', value: 5 },
+    ];
+    const groups = partitionDataByPanel(rows, 'region');
+    expect(groups.map((g: any) => g.facet)).toEqual([
+      'Kampala',
+      'Jinja',
+      'Mbarara',
+    ]);
+    expect(groups[0].rows).toHaveLength(2);
+  });
+
+  it('partitionDataByPanel buckets missing values under ""', () => {
+    const rows = [{ value: 1 }, { region: 'Kampala', value: 2 }];
+    const groups = partitionDataByPanel(rows, 'region');
+    expect(groups.map((g: any) => g.facet)).toEqual(['', 'Kampala']);
+  });
+});
+
 describe('chartCapability — preprocessForVariableAxis', () => {
   const chartPropsFactory = (role: 'category_x' | 'row' | 'slice' | 'stage') => ({
     formData: {
