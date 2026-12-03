@@ -146,6 +146,43 @@ export const densityRow = [
   },
 ];
 
+/**
+ * Phase 3 Fix #6 follow-up B — normalise a plugin-local density
+ * value to the shared vocabulary.  The shared Style density row
+ * uses ``compact`` / ``comfortable`` / ``spacious``; several
+ * plugins ship(ped) bespoke sets that overlap unevenly:
+ *
+ *   CohortCascade   compact / standard / presentation
+ *   StockStatus     compact / standard
+ *   Summary         micro / compact / standard / comfortable
+ *
+ * This helper is the migration bridge so saved charts keep their
+ * visual density when their bespoke density_tier form key is
+ * dropped in favour of the shared ``dhis2_fx_density`` row.
+ *
+ * Unknown / missing values fall back to the shared default
+ * (``comfortable``) — matching what a fresh chart would render
+ * without explicit author input.
+ */
+export function normalizeDensityTier(
+  value: unknown,
+): 'compact' | 'comfortable' | 'spacious' {
+  if (typeof value !== 'string' || !value.length) return 'comfortable';
+  switch (value) {
+    case 'compact':
+    case 'micro':
+      return 'compact';
+    case 'comfortable':
+    case 'standard':
+      return 'comfortable';
+    case 'spacious':
+    case 'presentation':
+      return 'spacious';
+    default:
+      return 'comfortable';
+  }
+}
+
 function metricLabelsFromState(state: any): string[] {
   const metrics: unknown = state?.controls?.metrics?.value ?? [];
   const single: unknown = state?.controls?.metric?.value;
