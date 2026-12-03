@@ -297,9 +297,8 @@ export default function transformProps(
   const xAxisDataType = dataTypes?.[xAxisLabel] ?? dataTypes?.[xAxisOrig];
   const xAxisType = getAxisType(stack, xAxisForceCategorical, xAxisDataType);
 
-  const [rawSeries, sortedTotalValues, minPositiveValue] = extractSeries(
-    rebasedData,
-    {
+  const [rawSeriesUnfiltered, sortedTotalValues, minPositiveValue] =
+    extractSeries(rebasedData, {
       fillNeighborValue: stack && !forecastEnabled ? 0 : undefined,
       xAxis: xAxisLabel,
       extraMetricLabels,
@@ -312,8 +311,22 @@ export default function transformProps(
       xAxisSortSeriesAscending: isMultiSeries ? xAxisSortAsc : undefined,
       xAxisType,
       colnames: queryData.colnames,
-    },
-  );
+    });
+  // Drop DHIS2 period columns that leaked in as phantom series. The
+  // x-axis column survives extractSeries' own filter when it was
+  // substituted to its verbose_name while the query result rows are
+  // still keyed by the raw column_name (common for DHIS2 staged
+  // datasets where `period` has verbose_name `Period`). The x-axis
+  // label is emitted as an extra series alongside the real metric,
+  // showing a phantom entry in the legend (e.g. cyan "period" chip)
+  // and misassigning the metric's colour slot.
+  const rawSeries = rawSeriesUnfiltered.filter(entry => {
+    const name = String(entry.name ?? '');
+    if (!name) return true;
+    if (name === xAxisLabel || name === xAxisOrig) return false;
+    if (dhis2PeriodColumns.has(name)) return false;
+    return true;
+  });
   const showValueIndexes = extractShowValueIndexes(rawSeries, {
     stack,
     onlyTotal,
