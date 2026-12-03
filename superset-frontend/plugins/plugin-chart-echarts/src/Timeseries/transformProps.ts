@@ -129,7 +129,7 @@ export default function transformProps(
   // Selected variables bridge — when the author opts in, rewrite the
   // query result into one point per metric so the existing cartesian
   // renderer treats the metric names as its X-axis categories.
-  const chartProps = preprocessForVariableAxis(rawChartProps, 'category_x', { autoTrigger: false });
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'category_x');
   const {
     width,
     height,
@@ -244,7 +244,24 @@ export default function transformProps(
     isPhysicalColumn(chartProps.rawFormData?.x_axis) &&
     isDefined(verboseMap[xAxisLabel])
   ) {
-    xAxisLabel = verboseMap[xAxisLabel];
+    // Only substitute to the verbose_name when the query result rows
+    // are actually keyed by the verbose label (upstream Superset path).
+    // For DHIS2 staged datasets rows stay keyed by the raw column_name
+    // ("period"), and substituting to the verbose ("Period") leaves
+    // extractSeries without a matching x-axis key — then it treats the
+    // whole row as one phantom series and the chart renders one
+    // giant concatenated legend entry (repro: slice 165 with x_axis +
+    // groupby + 2 metrics on a DHIS2 staged dataset).
+    const verbose = verboseMap[xAxisLabel];
+    const resultColnames = Array.isArray(queryData.colnames)
+      ? queryData.colnames
+      : [];
+    if (
+      resultColnames.includes(verbose) &&
+      !resultColnames.includes(xAxisLabel)
+    ) {
+      xAxisLabel = verbose;
+    }
   }
   const isHorizontal = orientation === OrientationType.Horizontal;
   const displayLabelMap: { [key: string]: string[] } = { ...labelMap };

@@ -51,7 +51,7 @@ import { applyEnhancementsToECharts } from 'src/dhis2/chartEnhancements';
 export default function transformProps(
   rawChartProps: EchartsBoxPlotChartProps,
 ): BoxPlotChartTransformedProps {
-  const chartProps = preprocessForVariableAxis(rawChartProps, 'category_x', { autoTrigger: false });
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'category_x');
   const {
     width,
     height,

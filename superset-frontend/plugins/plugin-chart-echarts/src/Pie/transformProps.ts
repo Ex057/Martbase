@@ -128,7 +128,7 @@ import { applyEnhancementsToECharts } from 'src/dhis2/chartEnhancements';
 export default function transformProps(
   rawChartProps: EchartsPieChartProps,
 ): PieChartTransformedProps {
-  const chartProps = preprocessForVariableAxis(rawChartProps, 'slice', { autoTrigger: false });
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'slice');
   const {
     formData,
     height,
