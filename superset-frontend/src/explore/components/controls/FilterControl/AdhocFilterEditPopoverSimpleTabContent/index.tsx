@@ -28,6 +28,9 @@ import {
   useTheme,
   t,
   css,
+  periodSelectLabel,
+  relativeTokenOf,
+  relativeTokenLabel,
 } from '@superset-ui/core';
 import {
   Operators,
@@ -426,12 +429,48 @@ const AdhocFilterEditPopoverSimpleTabContent: FC<Props> = props => {
           endpoint: `/api/v1/datasource/${datasource.type}/${datasource.id}/column/${col}/values/${qs}`,
         })
           .then(({ json }) => {
+            // Period-aware label formatting. If the subject column is
+            // flagged as a DHIS2 period (dhis2_is_period on its extra),
+            // render "January 2026" instead of "202601" so the picker
+            // matches the standalone DHIS2 column-filter UX. Relative
+            // tokens (REL::LAST_12_MONTHS) show their human label.
+            const subjectColumn = (props.options || []).find(
+              (opt: any) => opt && opt.column_name === col,
+            ) as any;
+            const extra = subjectColumn?.extra;
+            let parsedExtra: any = extra;
+            if (typeof extra === 'string') {
+              try {
+                parsedExtra = JSON.parse(extra);
+              } catch {
+                parsedExtra = undefined;
+              }
+            }
+            const isPeriod =
+              parsedExtra?.dhis2_is_period === true ||
+              parsedExtra?.dhis2IsPeriod === true;
             setSuggestions(
               json.result.map(
-                (suggestion: null | number | boolean | string) => ({
-                  value: suggestion,
-                  label: optionLabel(suggestion),
-                }),
+                (suggestion: null | number | boolean | string) => {
+                  if (!isPeriod) {
+                    return {
+                      value: suggestion,
+                      label: optionLabel(suggestion),
+                    };
+                  }
+                  const str = String(suggestion ?? '');
+                  const relToken = relativeTokenOf(str);
+                  if (relToken) {
+                    return {
+                      value: suggestion,
+                      label: relativeTokenLabel(relToken) || str,
+                    };
+                  }
+                  return {
+                    value: suggestion,
+                    label: periodSelectLabel(str) || optionLabel(suggestion),
+                  };
+                },
               ),
             );
             setLoadingComparatorSuggestions(false);
