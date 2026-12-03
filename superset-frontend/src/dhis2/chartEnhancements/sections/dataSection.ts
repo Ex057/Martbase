@@ -32,17 +32,22 @@ export function buildDataSection(
 ): any | null {
   const rows: any[] = [];
 
-  // Data Variables (metric-names-as-X-axis) — visible tri-state control.
-  // Only shown on chart families where the variable-axis bridge does
-  // something meaningful: axis-oriented plugins (bar, line, area,
-  // scatter, pie, sunburst, treemap, funnel, heatmap, box plot,
-  // histogram, waterfall, cohort cascade, …). Excludes:
+  // Categorical dimension (formerly "Data Variables") — visible tri-
+  // state control.  Decides what the chart's category axis represents:
+  //   - the metric NAMES themselves (On)
+  //   - the configured x_axis / groupby dimension (Off)
+  //   - whichever makes sense for the author's current selection (Auto)
+  // Only shown on chart families where the reshape produces something
+  // sensible. Excludes:
   //   - isSingleValue (Big Number, Gauge, Bullet, Summary, Marquee KPI)
   //   - isPivotTable (Pivot Table has its own row/column pivots)
   //   - isOutlierType (outlier analysis UI owns the layout)
   //   - isMap (choropleth shading isn't axis-mappable)
   //   - isPresentational (Summary, Marquee, Slideshow drive their own
   //     authored layout and setting "on" would break it)
+  //   - isMixedType (Mixed Timeseries runs two independent queries +
+  //     composes them onto a shared x-axis; pivoting them individually
+  //     bifurcates the axis, so the reshape is never useful there)
   if (
     !flags.isSingleValue &&
     !flags.isPivotTable &&
@@ -53,20 +58,27 @@ export function buildDataSection(
   ) {
     rows.push([
       {
+        // Form-data key kept as-is for backwards-compat with saved
+        // charts; UI label is the new, author-friendly wording.
         name: 'dhis2_use_variable_axis',
         config: {
           type: 'SelectControl',
-          label: t('Data Variables'),
+          label: t('Categorical dimension'),
           description: t(
-            'Controls whether selected metrics become the chart\'s category axis (metrics as X-axis disaggregations) — DHIS2\'s "Data" dimension on category. Auto = activate when 2+ metrics are selected.',
+            'Decides what the chart\'s category axis represents. ' +
+              '"Metric names" puts every selected metric on the axis ' +
+              'and reuses the dimension as a series split; "Dimension" ' +
+              'keeps the x-axis / dimension you configured. Auto = ' +
+              'switch to metric names when 2+ metrics are selected and ' +
+              'no x-axis is configured.',
           ),
           renderTrigger: true,
           clearable: false,
           default: 'auto',
           choices: [
-            ['auto', t('Auto (activate when 2+ metrics)')],
-            ['on', t('Always use metric names as the category axis')],
-            ['off', t('Off — keep metrics as series')],
+            ['auto', t('Auto (activate with 2+ metrics & no x-axis)')],
+            ['on', t('Metric names (categories are metrics)')],
+            ['off', t('Dimension (categories are the x-axis / dimension)')],
           ],
         },
       },
@@ -254,6 +266,13 @@ export function buildDataSection(
 
   return {
     label: t('Data'),
+    // Author-facing hint — renders under the section label. Intentionally
+    // short; Style tab covers cosmetics, Data tab covers data selection
+    // and field→role mapping only. Phase 1 of the Chart Options UX
+    // restructure (docs/osx-dec-changes/Chart_Options_Gap_Analysis.md).
+    description: t(
+      'Pick metrics and dimensions here. Cosmetics (colors, labels, axis titles) live on the Style tab.',
+    ),
     expanded: true,
     tabOverride: 'data',
     controlSetRows: rows,
