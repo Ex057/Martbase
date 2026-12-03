@@ -53,6 +53,10 @@ import {
   t,
   SupersetClient,
   periodSelectLabel,
+  detectPeriodType,
+  periodTypeLabel,
+  PERIOD_TYPE_ORDER,
+  type DHIS2PeriodType,
   RELATIVE_PERIOD_PREFIX,
   getVisibleRelativeGroups,
   relativeTokenLabel,
@@ -354,6 +358,31 @@ const FilterEntry: React.FC<FilterEntryProps> = ({
     title: v,
   }));
 
+  // Group fixed periods by the kind of period they are (Monthly,
+  // Quarterly, Yearly, …). Users think about filters that way; a flat
+  // list of mixed grains forces them to read every row to find the one
+  // bucket they want.
+  const fixedPeriodGroups = (() => {
+    if (!isPeriod) return [];
+    const bucketed = new Map<DHIS2PeriodType, typeof fixedPeriodOptions>();
+    rawOptions.forEach(raw => {
+      const type = detectPeriodType(raw);
+      const option = {
+        value: raw,
+        label: periodSelectLabel(raw),
+        title: raw,
+      };
+      const existing = bucketed.get(type) || [];
+      existing.push(option);
+      bucketed.set(type, existing);
+    });
+    return PERIOD_TYPE_ORDER.filter(type => bucketed.has(type)).map(type => ({
+      label: t(periodTypeLabel(type)),
+      title: periodTypeLabel(type),
+      options: bucketed.get(type)!,
+    }));
+  })();
+
   // Typed loosely because period columns use grouped options ({ label, options })
   // while other columns use flat options ({ value, label }) — Ant's Select accepts
   // both, but the inferred union confuses the prop's type.
@@ -368,11 +397,9 @@ const FilterEntry: React.FC<FilterEntryProps> = ({
             title: label,
           })),
         })),
-        {
-          label: t('Fixed periods'),
-          title: 'Fixed periods',
-          options: fixedPeriodOptions,
-        },
+        // Fixed codes split per period type instead of lumped into one
+        // "Fixed periods" group.
+        ...fixedPeriodGroups,
       ]
     : fixedPeriodOptions;
 

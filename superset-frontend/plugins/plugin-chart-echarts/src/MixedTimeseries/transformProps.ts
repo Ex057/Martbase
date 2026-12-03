@@ -240,17 +240,14 @@ export default function transformProps(
     metricsB = [],
   }: EchartsMixedTimeseriesFormData = { ...DEFAULT_FORM_DATA, ...formData };
 
-  const groupby = dhis2RegionSeriesGroupby(
-    chartProps.rawFormData as QueryFormData,
-    originalGroupby,
-  );
-  const groupbyB = dhis2RegionSeriesGroupby(
-    {
-      ...(chartProps.rawFormData as QueryFormData),
-      metrics: metricsB,
-    },
-    originalGroupbyB,
-  );
+  // Series breakdown UI retired — groupby/groupbyB is whatever the user put in
+  // Dimensions, no implicit region injection from legacy dhis2_region_series
+  // payloads. Keeps Mixed-timeseries behaviour aligned with Timeseries and
+  // stops saved charts whose dhis2_region_series payload names a period
+  // column from surfacing period on the series axis.
+  void dhis2RegionSeriesGroupby;
+  const groupby = originalGroupby;
+  const groupbyB = originalGroupbyB;
 
   const refs: Refs = {};
   const colorScale = CategoricalColorNamespace.getScale(colorScheme as string);

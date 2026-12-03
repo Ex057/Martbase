@@ -19,10 +19,15 @@
 
 import { ChartProps, QueryFormData } from '@superset-ui/core';
 import {
+  activeMetric,
   activeMetricIndex,
   allMetricLabels,
+  allMetrics,
   readMapFallbackState,
 } from 'src/dhis2/chartCapability';
+// Note: `resolveDHIS2MetricLabel` and `findMetricColumn` are already
+// imported below for the primary metric-column resolution path; the
+// availableMetricColumns builder reuses them per metric.
 import { colorValueToCss } from 'src/utils/colorValue';
 import {
   adhocFilterSegments,
@@ -759,7 +764,6 @@ export default function transformProps(chartProps: ChartProps): DHIS2MapProps {
   const formDataAny = formData as any;
 
   const {
-    metric,
     org_unit_column,
     aggregation_method,
     boundary_levels,
@@ -767,6 +771,15 @@ export default function transformProps(chartProps: ChartProps): DHIS2MapProps {
     enable_drill,
     tooltip_columns,
   } = formData as QueryFormData;
+  // Resolve the rendered metric from metrics[activeMetricIndex] with the
+  // legacy formData.metric as a last-resort fallback for saved charts that
+  // predate the metrics[] field. Reading formData.metric directly would let
+  // the legacy single-metric control point at a different column than the
+  // one the query actually SELECTed (metrics[0]), which was the root cause
+  // of "No Data" on maps with the dual legacy+metrics configuration.
+  const metric =
+    activeMetric(formData) ??
+    ((formData as unknown as { metric: unknown }).metric as any);
 
   // Extract style props with camelCase fallback (formData is camelCase, controls are snake_case)
   const color_scheme = formDataAny?.colorScheme || formDataAny?.color_scheme;
@@ -1477,8 +1490,27 @@ export default function transformProps(chartProps: ChartProps): DHIS2MapProps {
     // G16 / G28 — fallback state surfaced to the banner wrapper.
     metricFallbackState: readMapFallbackState(formData),
     // Flexibility — authors can preselect multiple metrics; the wrapper
-    // renders a MetricSelector when more than one is provided.
+    // renders a MetricSelector when more than one is provided. We resolve
+    // each metric to its result-column name up front so the banner can
+    // swap which column the map shades without re-running the query — the
+    // query already SELECTs every metric in `metrics[]`. Both arrays
+    // follow the same order as `metrics[]`.
     availableMetricLabels: allMetricLabels(formData),
+    availableMetricColumns: allMetrics(formData).map(m => {
+      const candidates = [
+        resolveDHIS2MetricLabel(m as any),
+        typeof m === 'string' ? m : (m as any)?.label,
+        typeof m === 'string' ? undefined : (m as any)?.column?.verbose_name,
+        typeof m === 'string' ? undefined : (m as any)?.sqlExpression,
+      ]
+        .map(v => String(v || '').trim())
+        .filter(Boolean);
+      for (const c of candidates) {
+        const found = findMetricColumn(c, allColumns);
+        if (found) return found;
+      }
+      return metricColumn; // last-resort fall back to the primary
+    }),
     activeMetricIndex: activeMetricIndex(formData),
   };
 }

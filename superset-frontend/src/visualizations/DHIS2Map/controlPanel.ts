@@ -307,26 +307,19 @@ const config: ControlPanelConfig = {
             },
           },
         ],
-        [
-          {
-            name: 'metric',
-            config: {
-              ...sharedControls.metric,
-              label: t('Active metric'),
-              description: t(
-                'The metric shaded on the map. Legacy single-metric control; new charts should use Metrics below.',
-              ),
-            },
-          },
-        ],
+        // Legacy ['metric'] row removed — it duplicated the ['metrics']
+        // array field and caused "No Data" when the two referenced different
+        // columns (the query used metrics[0]; the map render used the legacy
+        // metric). The single control below covers both cases: one metric →
+        // static shading, two or more → in-chart "Active metric" picker.
         [
           {
             name: 'metrics',
             config: {
               ...sharedControls.metrics,
-              label: t('Metrics (selector)'),
+              label: t('Metric'),
               description: t(
-                'Full set of metrics the author offers. When more than one is provided a selector appears above the map so the viewer can switch active metric without re-saving.',
+                'Metric(s) rendered on the map. With a single metric the map is statically shaded; add more to let viewers switch between them via an "Active metric" selector above the map.',
               ),
               multi: true,
               default: [],

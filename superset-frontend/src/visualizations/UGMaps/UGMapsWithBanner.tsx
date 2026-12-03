@@ -10,7 +10,7 @@
  *   http://www.apache.org/licenses/LICENSE-2.0
  */
 
-import { ReactElement, useCallback, useState } from 'react';
+import { ReactElement, useCallback, useMemo, useState } from 'react';
 import { styled, t } from '@superset-ui/core';
 import {
   ACTIVE_METRIC_KEY,
@@ -33,10 +33,19 @@ const MapArea = styled.div`
   position: relative;
 `;
 
+const FloatingSelector = styled.div`
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  z-index: 1000;
+`;
+
 type Props = {
   metricFallbackState?: MapFallbackState;
   availableMetricLabels?: string[];
+  availableMetricColumns?: string[];
   activeMetricIndex?: number;
+  metric?: unknown;
   [key: string]: unknown;
 };
 
@@ -44,6 +53,7 @@ type Props = {
 export default function UGMapsWithBanner(props: Props): ReactElement {
   const state = props.metricFallbackState;
   const labels = props.availableMetricLabels ?? [];
+  const columns = props.availableMetricColumns ?? [];
   const [activeIndex, setActiveIndex] = useState<number>(
     typeof props.activeMetricIndex === 'number' ? props.activeMetricIndex : 0,
   );
@@ -55,10 +65,18 @@ export default function UGMapsWithBanner(props: Props): ReactElement {
     }
   }, []);
 
+  const activeMetricColumn = useMemo(() => {
+    if (columns.length === 0) return props.metric;
+    const safeIndex = Math.min(Math.max(activeIndex, 0), columns.length - 1);
+    return columns[safeIndex] ?? props.metric;
+  }, [columns, activeIndex, props.metric]);
+
   const {
     metricFallbackState: _ignored,
     availableMetricLabels: _ignoredLabels,
+    availableMetricColumns: _ignoredColumns,
     activeMetricIndex: _ignoredIndex,
+    metric: _ignoredMetric,
     ...rest
   } = props;
 
@@ -69,14 +87,23 @@ export default function UGMapsWithBanner(props: Props): ReactElement {
           {state.message || t('Map is coloured by row counts.')}
         </ValidationBanner>
       )}
-      <MetricSelector
-        labels={labels}
-        activeIndex={activeIndex}
-        onSelect={handleSelect}
-      />
       <MapArea>
-        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-        <DHIS2Map {...(rest as any)} />
+        {/* See DHIS2MapWithBanner for the key-based remount rationale. */
+            /* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+        <DHIS2Map
+          key={String(activeMetricColumn ?? 'default')}
+          {...(rest as any)}
+          metric={activeMetricColumn as any}
+        />
+        {labels.length >= 2 && (
+          <FloatingSelector>
+            <MetricSelector
+              labels={labels}
+              activeIndex={activeIndex}
+              onSelect={handleSelect}
+            />
+          </FloatingSelector>
+        )}
       </MapArea>
     </Wrapper>
   );

@@ -274,7 +274,11 @@ const config: ControlPanelConfig = {
             },
           },
         ],
-        ['metric'],
+        // Legacy ['metric'] row removed — it duplicated the ['metrics'] array
+        // field and caused "No Data" when the two referenced different columns
+        // (query used metrics[0]; map render used the legacy metric). The
+        // single control below covers both the one-metric and selector cases:
+        // one metric → static shading, 2+ → in-chart "Active metric" picker.
         ['metrics'],
         ['adhoc_filters'],
       ],
@@ -1068,16 +1072,10 @@ const config: ControlPanelConfig = {
         'Column that matches Uganda GeoJSON boundary values (for example: district or region).',
       ),
     },
-    metric: {
-      label: t('Active metric'),
-      description: t(
-        'Metric currently shaded on the map. Legacy single-metric control; use Metrics for a selector.',
-      ),
-    },
     metrics: {
-      label: t('Metrics (selector)'),
+      label: t('Metric'),
       description: t(
-        'Full set of metrics offered to the viewer. When more than one is supplied a selector appears above the map.',
+        'Metric(s) rendered on the map. With a single metric the map is statically shaded; add more to let viewers switch between them via an "Active metric" selector above the map.',
       ),
     },
   },

@@ -20,6 +20,7 @@ import rison from 'rison';
 import { Dispatch } from 'redux';
 import {
   DatasourceType,
+  getLabelsColorMap,
   type QueryFormData,
   SimpleAdhocFilter,
   SupersetClient,
@@ -30,6 +31,38 @@ import { isEmpty } from 'lodash';
 import { Slice } from 'src/dashboard/types';
 import { Operators } from '../constants';
 import { buildV1ChartDataPayload } from '../exploreUtils';
+
+/**
+ * Capture the current CategoricalColorNamespace assignments for the labels
+ * this chart has registered via `addSlice()`. The result is merged into
+ * formData.label_colors on save so the very next render (from any user,
+ * any dashboard, the Explore view itself) rehydrates the same label →
+ * colour mapping instead of re-resolving by scheme order. This is the
+ * chart-level twin of the dashboard-level persistDashboardLabelsColor.
+ *
+ * Already-set authored colours (whatever the user typed into the
+ * per-metric picker) take precedence; the captured map only fills in
+ * labels the author never touched.
+ */
+function captureCurrentLabelColors(
+  sliceId: number | undefined,
+  existingLabelColors: Record<string, string> = {},
+): Record<string, string> {
+  if (!sliceId) return existingLabelColors;
+  try {
+    const labelsColorMap = getLabelsColorMap();
+    const chartConfig = labelsColorMap.chartsLabelsMap.get(sliceId);
+    if (!chartConfig) return existingLabelColors;
+    const captured: Record<string, string> = {};
+    chartConfig.labels.forEach(label => {
+      const colour = labelsColorMap.colorMap.get(label);
+      if (colour) captured[label] = colour;
+    });
+    return { ...captured, ...existingLabelColors };
+  } catch {
+    return existingLabelColors;
+  }
+}
 
 export interface PayloadSlice extends Slice {
   params: string;
@@ -144,6 +177,15 @@ export const getSlicePayload = async (
     ...adhocFilters,
     dashboards,
   };
+  // Pin whatever colours the chart is CURRENTLY rendering so the next
+  // load (edit mode, a different dashboard, a different user) paints
+  // the identical label→colour mapping — Option 2 from the colour-
+  // stability triage. Any colour the author already locked in via
+  // MetricColorControl keeps precedence.
+  (formData as any).label_colors = captureCurrentLabelColors(
+    (formData as any).slice_id,
+    (formData as any).label_colors as Record<string, string> | undefined,
+  );
   let datasourceId = 0;
   let datasourceType: DatasourceType = DatasourceType.Table;
 

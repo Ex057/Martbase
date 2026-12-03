@@ -45,6 +45,22 @@ export interface MetricColorControlProps {
   /** Injected via mapStateToProps — the current metrics control value. */
   metrics?: any[];
   /**
+   * Injected via mapStateToProps — the chart's latest rendered series
+   * labels, read from queriesResponse[0].label_map keys with the
+   * x-axis column filtered out. These are the labels the plugin will
+   * actually paint, so they're what the picker should address. For a
+   * chart with a groupby the labels are dimension values (and in
+   * multi-metric cases "{dim}, {metric}" composites); with no groupby
+   * they're the metric names.
+   *
+   * When this list is empty (first render, no data yet) the control
+   * falls back to `metrics` so authors can still pre-pin colours for
+   * the obvious case (no groupby, series == metrics).
+   */
+  seriesLabels?: string[];
+  /** Injected via mapStateToProps — number of groupby fields set. */
+  groupbyCount?: number;
+  /**
    * Injected via mapStateToProps — the current color_breakpoints value.
    * Used only when `colorMode` is not set (legacy implicit behaviour): if
    * breakpoints exist, metric colours are stored but NOT applied to the
@@ -135,6 +151,8 @@ export default function MetricColorControl({
   onChange,
   value = {},
   metrics = [],
+  seriesLabels = [],
+  groupbyCount = 0,
   colorBreakpoints = [],
   colorMode,
   ...headerProps
@@ -149,7 +167,8 @@ export default function MetricColorControl({
   const categoricalScheme = getCategoricalSchemeRegistry().get();
   const presetColors = categoricalScheme?.colors.slice(0, 9) || [];
 
-  // Derive the display label for each metric (same key used by echarts).
+  // Derive the display label for each metric (same key used by echarts
+  // when there is no dimension/groupby).
   const metricLabels: string[] = metrics
     .map((m: any) => {
       try {
@@ -159,6 +178,25 @@ export default function MetricColorControl({
       }
     })
     .filter(Boolean);
+
+  // Which labels to actually edit. Prefer the chart's real rendered
+  // series (from label_map) so a chart with a groupby lists its
+  // dimension-value series — "Ankole", "Acholi", "Bugisu" — not just
+  // the metric names it never paints. Fall back to metrics when no
+  // query result is available yet (first render, author just dropped
+  // a metric in but hasn't hit Run).
+  const editableLabels: string[] =
+    seriesLabels.length > 0
+      ? seriesLabels
+      : metricLabels;
+
+  // If the author stored colours for labels that are no longer in the
+  // current series set, keep them in the picker so they can be cleared
+  // without the row disappearing silently.
+  const orphanStoredLabels = Object.keys(value).filter(
+    label => label && !editableLabels.includes(label),
+  );
+  const displayLabels = [...editableLabels, ...orphanStoredLabels];
 
   // Apply stored colour overrides to the global CategoricalColorNamespace
   // whenever the value changes — but only when no data-range breakpoints are
@@ -207,19 +245,33 @@ export default function MetricColorControl({
 
   const hasAnyColor = Object.values(value).some(Boolean);
 
-  if (!metricLabels.length) {
+  if (!displayLabels.length) {
     return (
       <>
         <ControlHeader {...headerProps} />
-        <EmptyHint>{t('Add metrics to the chart to assign colours.')}</EmptyHint>
+        <EmptyHint>
+          {t('Add metrics to the chart to assign colours.')}
+        </EmptyHint>
       </>
     );
   }
 
+  // When the chart has a dimension, flag that these are the real
+  // rendered series labels so authors understand why the picker now
+  // lists "Ankole" rather than "Malaria 1 Total".
+  const showDimensionHint = groupbyCount > 0 && seriesLabels.length > 0;
+
   return (
     <>
       <ControlHeader {...headerProps} />
-      {metricLabels.map(label => (
+      {showDimensionHint && (
+        <EmptyHint>
+          {t(
+            'Each row below is a rendered series (driven by your dimension). Clear a row to let the chart pick the colour.',
+          )}
+        </EmptyHint>
+      )}
+      {displayLabels.map(label => (
         <Row key={label}>
           <ColorPicker
             value={value[label]}
@@ -228,7 +280,7 @@ export default function MetricColorControl({
           />
           <MetricLabel title={label}>{label}</MetricLabel>
           <ClearButton
-            title={t('Remove colour for this metric')}
+            title={t('Remove colour for this series')}
             disabled={!value[label]}
             onClick={() => handleClearOne(label)}
             aria-label={t('Clear colour for %s', label)}

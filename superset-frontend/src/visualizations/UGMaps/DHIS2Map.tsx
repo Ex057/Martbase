@@ -3934,6 +3934,9 @@ function DHIS2Map({
           boxZoom={interactionEnabled}
           keyboard={interactionEnabled}
           touchZoom={interactionEnabled}
+          // Attribution control hidden — the active-metric selector
+          // floats in the same bottom-right corner.
+          attributionControl={false}
         >
           {/* @ts-ignore - React 19 compatibility */}
           <BaseMapLayer mapType={currentBasemap as any} />

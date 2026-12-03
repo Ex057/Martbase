@@ -478,6 +478,26 @@ describe('chartCapability — preprocessForVariableAxis', () => {
     expect(formData.metrics[0].label).toBe(VARIABLE_AXIS_VALUE);
     expect(formData.metric.label).toBe(VARIABLE_AXIS_VALUE);
   });
+
+  it('respects dhis2_use_variable_axis=off even when the host plugin strips the flag from formData — reads from rawFormData', () => {
+    // Superset's runtime drops non-declared fields from formData. The
+    // real payload survives on rawFormData. Without the merge the flag
+    // defaults to "auto" and multi-metric charts pivot into
+    // variable-axis mode when the author explicitly set Off.
+    const props = {
+      formData: {
+        metrics: [{ label: 'a' }, { label: 'b' }],
+      },
+      rawFormData: {
+        dhis2_use_variable_axis: 'off',
+        x_axis: 'period',
+        metrics: [{ label: 'a' }, { label: 'b' }],
+      },
+      queriesData: [{ data: [{ period: '202501', a: 1, b: 2 }] }],
+    };
+    const result = preprocessForVariableAxis(props as any, 'category_x');
+    expect(result).toBe(props);
+  });
 });
 
 describe('chartCapability — overlap detection', () => {

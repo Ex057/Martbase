@@ -161,12 +161,12 @@ describe('isDHIS2Period', () => {
 });
 
 describe('periodSelectLabel', () => {
-  test('shows label and code together', () => {
-    expect(periodSelectLabel('202501')).toBe('January 2025  (202501)');
-    expect(periodSelectLabel('2025Q1')).toBe('January – March 2025  (2025Q1)');
+  test('returns human-readable form only (raw code lives on option value/title)', () => {
+    expect(periodSelectLabel('202501')).toBe('January 2025');
+    expect(periodSelectLabel('2025Q1')).toBe('January – March 2025');
   });
 
-  test('yearly returns as-is (no duplication)', () => {
+  test('yearly returns as-is', () => {
     expect(periodSelectLabel('2025')).toBe('2025');
   });
 
