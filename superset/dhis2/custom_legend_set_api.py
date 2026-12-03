@@ -79,6 +79,8 @@ class CustomLegendSetApi(BaseApi):
         "delete_set": "can_write",
         "duplicate_set": "can_write",
         "registry": "can_read",
+        "export_bundle": "can_read",
+        "import_bundle": "can_write",
     }
 
     # --------------------------------------------------------------
@@ -220,8 +222,11 @@ class CustomLegendSetApi(BaseApi):
 
         if "bands" in payload:
             # Clear-and-replace keeps the sort_order invariants simple;
-            # history isn't preserved (bands are tiny rows).
+            # history isn't preserved (bands are tiny rows). Flush the
+            # delete before appending so the unique (set_id, sort_order)
+            # index doesn't see old + new rows at the same time.
             legend_set.bands.clear()
+            db.session.flush()
             for index, raw_band in enumerate(payload.get("bands") or []):
                 band_fields = _band_payload(raw_band, index)
                 if not band_fields["label"] or not band_fields["color"]:
@@ -278,3 +283,127 @@ class CustomLegendSetApi(BaseApi):
         db.session.add(clone)
         db.session.commit()
         return jsonify({"result": clone.to_json()}), 201
+
+    # --------------------------------------------------------------
+    # Export / import bundle
+    # --------------------------------------------------------------
+
+    @expose("/_export", methods=["GET"])
+    @protect()
+    @safe
+    def export_bundle(self) -> Response:
+        """Return a self-contained JSON bundle of every active legend set.
+
+        Format is intentionally portable: the ``uuid`` is the natural key,
+        ``name`` / ``description`` / ``scheme_type`` / ``bands`` carry
+        the authoring payload. Re-importing on another tenant upserts
+        by ``uuid`` so chart ``color_scheme`` ids keep resolving.
+        """
+
+        sets = (
+            db.session.query(CustomLegendSet)
+            .filter(CustomLegendSet.is_active.is_(True))
+            .order_by(CustomLegendSet.name)
+            .all()
+        )
+        bundle = {
+            "version": 1,
+            "legend_sets": [
+                {
+                    "uuid": legend_set.uuid,
+                    "name": legend_set.name,
+                    "description": legend_set.description,
+                    "scheme_type": legend_set.scheme_type,
+                    "bands": [
+                        {
+                            "sort_order": band.sort_order,
+                            "label": band.label,
+                            "color": band.color,
+                            "start_value": band.start_value,
+                            "end_value": band.end_value,
+                        }
+                        for band in legend_set.bands
+                    ],
+                }
+                for legend_set in sets
+            ],
+        }
+        response = jsonify(bundle)
+        response.headers["Content-Disposition"] = (
+            "attachment; filename=custom_legend_sets.json"
+        )
+        return response
+
+    @expose("/_import", methods=["POST"])
+    @protect()
+    @safe
+    def import_bundle(self) -> Response | tuple[Response, int]:
+        """Upsert the legend sets in the uploaded bundle.
+
+        Matches on ``uuid``. Known uuids are updated in place (name,
+        description, scheme_type, bands replaced wholesale); unknown
+        uuids get a brand-new row. Soft-deleted rows found by uuid are
+        re-activated.
+        """
+
+        payload = request.get_json(silent=True) or {}
+        legend_sets = payload.get("legend_sets")
+        if not isinstance(legend_sets, list):
+            return jsonify({"message": "legend_sets[] array required"}), 400
+
+        inserted = 0
+        updated = 0
+        for entry in legend_sets:
+            if not isinstance(entry, dict):
+                continue
+            entry_uuid = str(entry.get("uuid") or "").strip()
+            name = str(entry.get("name") or "").strip()
+            scheme_type = str(entry.get("scheme_type") or "categorical").strip()
+            if not name or scheme_type not in {"categorical", "linear"}:
+                continue
+            bands_payload = entry.get("bands") or []
+            if not isinstance(bands_payload, list):
+                continue
+
+            existing = (
+                db.session.query(CustomLegendSet)
+                .filter(CustomLegendSet.uuid == entry_uuid)
+                .first()
+                if entry_uuid
+                else None
+            )
+            if existing is None:
+                existing = CustomLegendSet(
+                    uuid=entry_uuid or str(uuid.uuid4()),
+                    created_by_fk=getattr(g.user, "id", None),
+                )
+                db.session.add(existing)
+                inserted += 1
+            else:
+                updated += 1
+
+            existing.name = name
+            existing.description = entry.get("description")
+            existing.scheme_type = scheme_type
+            existing.is_active = True
+            existing.changed_by_fk = getattr(g.user, "id", None)
+            # Wholesale band replacement. We clear + flush the delete
+            # BEFORE appending the new rows because the unique
+            # (legend_set_id, sort_order) index otherwise sees the old
+            # and new rows side-by-side during autoflush and trips.
+            existing.bands.clear()
+            db.session.flush()
+            for index, raw_band in enumerate(bands_payload):
+                if not isinstance(raw_band, dict):
+                    continue
+                band_fields = _band_payload(raw_band, index)
+                if not band_fields["label"] or not band_fields["color"]:
+                    continue
+                existing.bands.append(CustomLegendSetBand(**band_fields))
+
+        db.session.commit()
+        return jsonify(
+            {
+                "result": {"inserted": inserted, "updated": updated},
+            }
+        )

@@ -10,7 +10,7 @@
  *   http://www.apache.org/licenses/LICENSE-2.0
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { css, styled, SupersetClient, t } from '@superset-ui/core';
 import {
   Button,
@@ -29,8 +29,10 @@ import {
   ArrowUpOutlined,
   CopyOutlined,
   DeleteOutlined,
+  DownloadOutlined,
   EditOutlined,
   PlusOutlined,
+  UploadOutlined,
 } from '@ant-design/icons';
 import { useToasts } from 'src/components/MessageToasts/withToasts';
 
@@ -308,6 +310,64 @@ export default function CustomLegendSets() {
     [draftBands],
   );
 
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleExport = useCallback(async () => {
+    try {
+      const response = await SupersetClient.get({
+        endpoint: '/api/v1/custom_legend_set/_export',
+      });
+      const bundle = (response.json as any) || {};
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], {
+        type: 'application/json',
+      });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'custom_legend_sets.json';
+      anchor.click();
+      URL.revokeObjectURL(url);
+      addSuccessToast(
+        t('Exported %s legend set(s)', (bundle.legend_sets || []).length),
+      );
+    } catch {
+      addDangerToast(t('Failed to export legend sets'));
+    }
+  }, [addDangerToast, addSuccessToast]);
+
+  const handleImport = useCallback(
+    async (event: ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      // Reset so the same file re-triggers change on the next import.
+      if (event.target) event.target.value = '';
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const bundle = JSON.parse(text);
+        const response = await SupersetClient.post({
+          endpoint: '/api/v1/custom_legend_set/_import',
+          jsonPayload: bundle,
+        });
+        const summary =
+          ((response.json as any)?.result as {
+            inserted?: number;
+            updated?: number;
+          }) || {};
+        addSuccessToast(
+          t(
+            'Imported — new: %s, updated: %s',
+            summary.inserted ?? 0,
+            summary.updated ?? 0,
+          ),
+        );
+        await loadSets();
+      } catch {
+        addDangerToast(t('Failed to import — is the file a valid bundle?'));
+      }
+    },
+    [addDangerToast, addSuccessToast, loadSets],
+  );
+
   const columns = [
     {
       title: t('Name'),
@@ -417,13 +477,34 @@ export default function CustomLegendSets() {
             )}
           </Paragraph>
         </div>
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={openCreate}
-        >
-          {t('New legend set')}
-        </Button>
+        <Space>
+          <Button
+            icon={<DownloadOutlined />}
+            onClick={handleExport}
+          >
+            {t('Export')}
+          </Button>
+          <Button
+            icon={<UploadOutlined />}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {t('Import')}
+          </Button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json,.json"
+            style={{ display: 'none' }}
+            onChange={handleImport}
+          />
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={openCreate}
+          >
+            {t('New legend set')}
+          </Button>
+        </Space>
       </Header>
 
       <Table
