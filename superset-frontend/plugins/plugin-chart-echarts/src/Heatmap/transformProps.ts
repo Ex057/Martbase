@@ -96,7 +96,7 @@ import { applyEnhancementsToECharts } from 'src/dhis2/chartEnhancements';
 export default function transformProps(
   rawChartProps: HeatmapChartProps,
 ): HeatmapTransformedProps {
-  const chartProps = preprocessForVariableAxis(rawChartProps, 'category_x', { autoTrigger: false });
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'category_x');
   const refs: Refs = {};
   const { width, height, formData, queriesData, datasource, theme } =
     chartProps;

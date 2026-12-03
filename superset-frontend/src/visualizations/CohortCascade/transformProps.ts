@@ -42,7 +42,7 @@ import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
 export default function transformProps(
   rawChartProps: any,
 ): CohortCascadeChartProps {
-  const chartProps = preprocessForVariableAxis(rawChartProps, 'stage', { autoTrigger: false });
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'stage');
   const { width, height, queriesData } = chartProps;
   const formData = chartProps.rawFormData ?? chartProps.formData;
   const fd = formData as CohortCascadeFormData;

@@ -23,23 +23,15 @@ export function buildLegendSection(
 ): any | null {
   if (!flags.isLegendSetType && !flags.isSingleValue) return null;
 
+  // The dedicated DHIS2 "Legend set" control (ENHANCED_FORM_KEYS.legendSet,
+  // form_data key dhis2_fx_legend_set) was removed because nothing in any
+  // transformProps consumed its value — it was a ghost control that only
+  // confused authors with an empty dropdown. Users now pick a DHIS2-synced
+  // legend set OR a custom legend set the same way they pick any colour
+  // scheme: through the stock `color_scheme` dropdown, which reads from the
+  // shared CategoricalSchemeRegistry (populated by both the dhis2 bridge
+  // and the custom-legend-set bridge).
   const rows: any[] = [
-    [
-      {
-        name: ENHANCED_FORM_KEYS.legendSet,
-        config: {
-          type: 'SelectControl',
-          label: t('Legend set'),
-          renderTrigger: true,
-          clearable: true,
-          default: null,
-          description: t(
-            'A DHIS2 legend set assigns colours to numeric ranges (e.g. coverage thresholds).',
-          ),
-          choices: [], // populated from legend sets at runtime
-        },
-      },
-    ],
     [
       {
         name: ENHANCED_FORM_KEYS.legendDisplayStrategy,
