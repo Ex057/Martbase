@@ -130,13 +130,15 @@ const RightMenu = ({
   );
   const userValues = user || {};
   const { roles } = userValues;
+  // Tolerate a missing `common.conf` slice in test environments where
+  // the redux store is a minimal stub.
   const {
     CSV_EXTENSIONS,
     COLUMNAR_EXTENSIONS,
     EXCEL_EXTENSIONS,
     ALLOWED_EXTENSIONS,
     HAS_GSHEETS_INSTALLED,
-  } = useSelector<any, ExtensionConfigs>(state => state.common.conf);
+  } = useSelector<any, ExtensionConfigs>(state => state?.common?.conf || {});
   const [showDatabaseModal, setShowDatabaseModal] = useState<boolean>(false);
   const [showCSVUploadModal, setShowCSVUploadModal] = useState<boolean>(false);
   const [showExcelUploadModal, setShowExcelUploadModal] =

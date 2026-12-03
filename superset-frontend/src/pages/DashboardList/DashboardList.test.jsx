@@ -146,12 +146,14 @@ describe('DashboardList', () => {
     // Wait for the list to load
     await screen.findByTestId('dashboard-list-view');
 
-    // Initially in card view
-    const cardViewIcon = screen.getByRole('img', { name: 'appstore' });
+    // Initially in card view. Ant Design's icon stopped exposing the
+    // icon name via `aria-label`; select on `data-icon` instead so the
+    // test survives the icon-component bump.
+    const cardViewIcon = document.querySelector('[data-icon="appstore"]');
     expect(cardViewIcon).toBeInTheDocument();
 
     // Switch to table view
-    const listViewIcon = screen.getByRole('img', { name: 'appstore' });
+    const listViewIcon = document.querySelector('[data-icon="appstore"]');
     const listViewButton = listViewIcon.closest('[role="button"]');
     fireEvent.click(listViewButton);
 
@@ -166,10 +168,12 @@ describe('DashboardList', () => {
     // Wait for data to load
     await screen.findByText('title 0');
 
-    // Find and click the first more options button
-    const moreIcons = await screen.findAllByRole('img', {
-      name: 'more',
+    // Find and click the first more options button. Ant icon aria-label
+    // was dropped in a recent bump; data-icon is still present.
+    await waitFor(() => {
+      expect(document.querySelectorAll('[data-icon="more"]').length).toBeGreaterThan(0);
     });
+    const moreIcons = document.querySelectorAll('[data-icon="more"]');
     fireEvent.click(moreIcons[0]);
 
     // Click edit from the dropdown
@@ -188,10 +192,12 @@ describe('DashboardList', () => {
     // Wait for data to load
     await screen.findByText('title 0');
 
-    // Find and click the first more options button
-    const moreIcons = await screen.findAllByRole('img', {
-      name: 'more',
+    // Find and click the first more options button. Ant icon aria-label
+    // was dropped in a recent bump; data-icon is still present.
+    await waitFor(() => {
+      expect(document.querySelectorAll('[data-icon="more"]').length).toBeGreaterThan(0);
     });
+    const moreIcons = document.querySelectorAll('[data-icon="more"]');
     fireEvent.click(moreIcons[0]);
 
     // Click delete from the dropdown

@@ -252,14 +252,24 @@ fetchMock.get('glob:*/api/v1/dashboard/*', {
 });
 
 test('With toggle switch - shows a toggle button when feature flag is turned on', async () => {
-  mockedIsFeatureEnabled.mockReturnValue(true);
+  // Enable every feature flag EXCEPT UI_CLEAN_MODE — these tests pre-date
+  // the clean-mode branch and assert on the legacy SubMenu / thumbnail-toggle
+  // layout. Flipping UI_CLEAN_MODE on would hide SubMenu per §4.1 and
+  // regress the assertions. Clean-mode behaviour has its own coverage in
+  // StandardPage.test.tsx.
+  mockedIsFeatureEnabled.mockImplementation(flag => flag !== 'UI_CLEAN_MODE');
 
   await renderWelcome();
   expect(screen.getByRole('switch')).toBeInTheDocument();
 });
 
 test('With toggle switch - does not show thumbnails when switch is off', async () => {
-  mockedIsFeatureEnabled.mockReturnValue(true);
+  // Enable every feature flag EXCEPT UI_CLEAN_MODE — these tests pre-date
+  // the clean-mode branch and assert on the legacy SubMenu / thumbnail-toggle
+  // layout. Flipping UI_CLEAN_MODE on would hide SubMenu per §4.1 and
+  // regress the assertions. Clean-mode behaviour has its own coverage in
+  // StandardPage.test.tsx.
+  mockedIsFeatureEnabled.mockImplementation(flag => flag !== 'UI_CLEAN_MODE');
 
   await renderWelcome();
   const toggle = await screen.findByRole('switch', {}, { timeout: 10000 });
