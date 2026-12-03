@@ -205,6 +205,51 @@ function moveXAxisToCategoryAxis(config: any): any {
   };
 }
 
+/**
+ * Phase 2 Fix #4 — strip the ``stack`` control from every section
+ * that is NOT the shared DHIS2 Axes section.  buildAxesSection
+ * already surfaces ``stack`` as "Stacking" for column-based /
+ * stacked families; leaving the plugin's own ``stack`` row in
+ * place would render two controls bound to the same form key.
+ *
+ * Idempotent and side-effect-free: a config that never carried a
+ * ``stack`` row is returned unchanged.
+ */
+function stripStackControlFromSections(config: any): any {
+  if (!config?.controlPanelSections) return config;
+  const sections = config.controlPanelSections as any[];
+  const nameOf = (entry: unknown): string | undefined => {
+    if (typeof entry === 'string') return entry;
+    if (entry && typeof entry === 'object')
+      return (entry as any).name as string | undefined;
+    return undefined;
+  };
+  const containsStack = sections.some(section =>
+    (section?.controlSetRows ?? []).some(
+      (row: unknown) =>
+        Array.isArray(row) && row.some(entry => nameOf(entry) === 'stack'),
+    ),
+  );
+  if (!containsStack) return config;
+  const newSections = sections
+    .map(section => {
+      if (!section?.controlSetRows) return section;
+      // Leave the DHIS2 Axes section alone — it owns the promoted
+      // Stacking row.  Everything else is trimmed.
+      if ((section as any).__dhis2_axes_section__) return section;
+      const rows = (section.controlSetRows as unknown[])
+        .map(row => {
+          if (!Array.isArray(row)) return row;
+          return row.filter(entry => nameOf(entry) !== 'stack');
+        })
+        .filter((row: any) => !Array.isArray(row) || row.length > 0);
+      if (!rows.length) return null;
+      return { ...section, controlSetRows: rows };
+    })
+    .filter(Boolean);
+  return { ...config, controlPanelSections: newSections };
+}
+
 export function applyChartEnhancementsGlobally(): void {
   const registry = getChartControlPanelRegistry();
   const keys: string[] = ((registry as any).keys?.() ?? []) as string[];
@@ -222,12 +267,17 @@ export function applyChartEnhancementsGlobally(): void {
     //   (5) moveXAxisToCategoryAxis — Phase 2 Fix #1. Pull x_axis
     //       out of Query and surface it as the "Category Axis"
     //       section at the top of the Data tab.
+    //   (6) stripStackControlFromSections — Phase 2 Fix #4. The
+    //       shared Axes section now owns the promoted "Stacking"
+    //       row; drop the plugin's own ``stack`` entry so the
+    //       control isn't rendered twice.
     const withAdvanced: any = withEnhancedControls(current as any);
     const composed: any = getOptionsByType(key, withAdvanced);
     const deduped: any = stripAdhocFiltersFromSections(composed);
     const trimmed: any = dropRemovedSections(deduped);
     const categorised: any = moveXAxisToCategoryAxis(trimmed);
-    registry.registerValue(key, categorised as any);
+    const stackPromoted: any = stripStackControlFromSections(categorised);
+    registry.registerValue(key, stackPromoted as any);
   }
 }
 
