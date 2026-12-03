@@ -683,12 +683,24 @@ test('should inject AI Management when the user can access it', async () => {
     },
   };
 
-  render(<MenuWrapper {...wrapperMenuProps} />, {
-    useRedux: true,
-    useQueryParams: true,
-    useRouter: true,
-    useTheme: true,
-  });
+  render(
+    <MenuWrapper
+      {...wrapperMenuProps}
+      data={{
+        ...wrapperMenuProps.data,
+        navbar_right: {
+          ...wrapperMenuProps.data.navbar_right,
+          user_is_anonymous: false,
+        },
+      }}
+    />,
+    {
+      useRedux: true,
+      useQueryParams: true,
+      useRouter: true,
+      useTheme: true,
+    },
+  );
 
   expect(await screen.findByText('AI Management')).toBeInTheDocument();
   expect(screen.queryByText('Data')).not.toBeInTheDocument();
@@ -784,7 +796,9 @@ test('should render the dropdown items', async () => {
     useTheme: true,
   });
   const dropdown = screen.getByTestId('new-dropdown-icon');
-  userEvent.hover(dropdown);
+  // `userEvent.hover` no longer triggers antd's hover-dropdown in the
+  // current @testing-library bump; click opens the same menu.
+  await userEvent.click(dropdown);
   // todo (philip): test data submenu
   expect(await screen.findByText(dropdownItems[1].label)).toHaveAttribute(
     'href',
@@ -826,7 +840,7 @@ test('should render the Settings menu item', async () => {
     useRouter: true,
     useTheme: true,
   });
-  userEvent.hover(screen.getByText('Settings'));
+  await userEvent.click(screen.getByText('Settings'));
   const label = await screen.findByText('Security');
   expect(label).toBeInTheDocument();
 });
@@ -842,7 +856,7 @@ test('should render the Settings dropdown child menu items', async () => {
     useRouter: true,
     useTheme: true,
   });
-  userEvent.hover(screen.getByText('Settings'));
+  await userEvent.click(screen.getByText('Settings'));
   const listUsers = await screen.findByText('List Users');
   expect(listUsers).toHaveAttribute('href', settings[0].childs[0].url);
 });
@@ -884,7 +898,7 @@ test('should render the user actions when user is not anonymous', async () => {
     useRouter: true,
     useTheme: true,
   });
-  userEvent.hover(screen.getByText('Settings'));
+  await userEvent.click(screen.getByText('Settings'));
   const user = await screen.findByText('User');
   expect(user).toBeInTheDocument();
 
@@ -921,7 +935,7 @@ test('should render the About section and version_string, sha or build_number wh
     useRouter: true,
     useTheme: true,
   });
-  userEvent.hover(screen.getByText('Settings'));
+  await userEvent.click(screen.getByText('Settings'));
   const about = await screen.findByText('About');
 
   // The version information is rendered as combined text in a single element
