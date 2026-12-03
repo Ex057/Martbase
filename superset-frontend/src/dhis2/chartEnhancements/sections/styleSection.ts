@@ -134,6 +134,18 @@ export function buildStyleSection(
           ],
         },
       },
+    ]);
+  }
+
+  // Phase 3 Fix #6 follow-up C — font-size control.  Previously
+  // bundled inside the isPivotTable block above; split out and
+  // gated on ``isPivotTable || hasFontSize`` so non-pivot plugins
+  // (CohortCascade, StockStatus, …) can opt in via the capability
+  // flag.  Form key unchanged (``dhis2_fx_font_size``); choices
+  // and default unchanged so pivot-table saved charts render
+  // identically.
+  if (flags.isPivotTable || flags.hasFontSize) {
+    rows.push([
       {
         name: ENHANCED_FORM_KEYS.fontSize,
         config: {
@@ -150,6 +162,9 @@ export function buildStyleSection(
         },
       },
     ]);
+  }
+
+  if (flags.isPivotTable) {
     rows.push([
       {
         name: ENHANCED_FORM_KEYS.digitGroupSeparator,
