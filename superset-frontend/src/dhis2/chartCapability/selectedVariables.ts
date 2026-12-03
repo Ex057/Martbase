@@ -196,7 +196,17 @@ export function preprocessForVariableAxis<T extends { formData: any; queriesData
   role: VariableAxisRole,
   options: { autoTrigger?: boolean } = {},
 ): T {
-  const formData = chartProps.formData;
+  // Superset's chart runtime strips any form_data key that the host
+  // plugin hasn't declared as one of its control fields — DHIS2's
+  // `dhis2_use_variable_axis`, `x_axis` (sometimes), etc. are not
+  // declared on every generic plugin and so get dropped from
+  // chartProps.formData. The original payload survives on
+  // `rawFormData`, so merge the two with raw winning for the DHIS2
+  // custom fields the flag check needs. Without this the tri-state
+  // falls through to "auto" every time and multi-metric charts pivot
+  // into variable-axis mode even when the author explicitly set Off.
+  const initialRawFormData = (chartProps as any).rawFormData || {};
+  const formData = { ...chartProps.formData, ...initialRawFormData };
   const { autoTrigger = true } = options;
   if (!autoTrigger) {
     const explicit = (formData as Record<string, unknown>)?.[USE_VARIABLE_AXIS_KEY];

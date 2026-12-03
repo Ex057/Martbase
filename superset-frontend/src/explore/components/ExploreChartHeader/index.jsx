@@ -109,6 +109,19 @@ export const ExploreChartHeader = ({
       // clean up color namespace and shared color maps
       // to avoid colors spill outside of dashboard context
       resetColors(metadata?.color_namespace);
+      // ...then re-apply the chart's own saved label_colors. Without
+      // this the resetColors wipe above makes Explore render the chart
+      // in fresh scheme-default order, which the viewer perceives as
+      // "colours changed on edit" relative to how the chart renders in
+      // a dashboard (where the dashboard's custom colours are applied).
+      const chartLabelColors = formData?.label_colors;
+      if (chartLabelColors && Object.keys(chartLabelColors).length) {
+        applyColors({
+          color_scheme: formData?.color_scheme,
+          color_namespace: metadata?.color_namespace,
+          label_colors: chartLabelColors,
+        });
+      }
     }
 
     if (dashboard) {
@@ -128,7 +141,13 @@ export const ExploreChartHeader = ({
         logging.info(t('Unable to retrieve dashboard colors'));
       }
     }
-  }, [dashboardColorScheme, dashboardId, metadata]);
+  }, [
+    dashboardColorScheme,
+    dashboardId,
+    formData?.color_scheme,
+    formData?.label_colors,
+    metadata,
+  ]);
 
   useEffect(() => {
     updateCategoricalNamespace();

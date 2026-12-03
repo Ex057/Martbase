@@ -19,8 +19,10 @@
 
 import { ChartProps, QueryFormData } from '@superset-ui/core';
 import {
+  activeMetric,
   activeMetricIndex,
   allMetricLabels,
+  allMetrics,
   readMapFallbackState,
 } from 'src/dhis2/chartCapability';
 import { colorValueToCss } from 'src/utils/colorValue';
@@ -608,7 +610,6 @@ export default function transformProps(chartProps: ChartProps): DHIS2MapProps {
   const formDataAny = formData as any;
 
   const {
-    metric,
     org_unit_column,
     aggregation_method,
     boundary_levels,
@@ -616,6 +617,15 @@ export default function transformProps(chartProps: ChartProps): DHIS2MapProps {
     enable_drill,
     tooltip_columns,
   } = formData as QueryFormData;
+  // Resolve the rendered metric from metrics[activeMetricIndex] with the
+  // legacy formData.metric as a last-resort fallback for saved charts that
+  // predate the metrics[] field. Reading formData.metric directly would let
+  // the legacy single-metric control point at a different column than the
+  // one the query actually SELECTed (metrics[0]), which was the root cause
+  // of "No Data" on maps with the dual legacy+metrics configuration.
+  const metric =
+    activeMetric(formData) ??
+    ((formData as unknown as { metric: unknown }).metric as any);
   const region_column = formDataAny?.region_column;
   const district_column = formDataAny?.district_column;
   const entityColumn =
@@ -1290,6 +1300,21 @@ export default function transformProps(chartProps: ChartProps): DHIS2MapProps {
     // G16 / G28 — fallback state surfaced to the banner wrapper.
     metricFallbackState: readMapFallbackState(formData),
     availableMetricLabels: allMetricLabels(formData),
+    availableMetricColumns: allMetrics(formData).map(m => {
+      const candidates = [
+        resolveDHIS2MetricLabel(m as any),
+        typeof m === 'string' ? m : (m as any)?.label,
+        typeof m === 'string' ? undefined : (m as any)?.column?.verbose_name,
+        typeof m === 'string' ? undefined : (m as any)?.sqlExpression,
+      ]
+        .map(v => String(v || '').trim())
+        .filter(Boolean);
+      for (const c of candidates) {
+        const found = findMetricColumn(c, allColumns);
+        if (found) return found;
+      }
+      return metricColumn;
+    }),
     activeMetricIndex: activeMetricIndex(formData),
   };
 }

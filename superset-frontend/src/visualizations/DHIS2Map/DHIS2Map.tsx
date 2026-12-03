@@ -4321,6 +4321,11 @@ function DHIS2Map({
           boxZoom={interactionEnabled}
           keyboard={interactionEnabled}
           touchZoom={interactionEnabled}
+          // Attribution control hidden — the active-metric selector
+          // floats in the same bottom-right corner. Basemap attribution
+          // is still propagated through to the image exporter via
+          // BASE_MAPS[...].attribution.
+          attributionControl={false}
         >
           {/* @ts-ignore - React 19 compatibility */}
           <BaseMapLayer mapType={currentBasemap as any} />

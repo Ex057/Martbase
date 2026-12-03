@@ -316,11 +316,42 @@ function getState(
           renderTrigger: true,
           default: {},
           shouldMapStateToProps: () => true,
-          mapStateToProps: (state: Record<string, any>) => ({
-            metrics: state.controls?.metrics?.value ?? [],
-            colorBreakpoints: state.controls?.color_breakpoints?.value ?? [],
-            colorMode: state.controls?.color_mode?.value,
-          }),
+          mapStateToProps: (state: Record<string, any>) => {
+            // Pull the real series labels the chart is about to render.
+            // When the chart has a groupby/dimension, the series are keyed
+            // by the dimension values (and the metric when multi-metric),
+            // not the metric names — so a picker driven by metric labels
+            // alone never matches anything and the user's chosen colours
+            // appear to "not apply". The chart's latest queryResponse
+            // exposes the true label set via label_map keys.
+            const explore = state.explore || {};
+            const chartKey =
+              explore.slice?.slice_id ?? explore.form_data?.slice_id ?? 0;
+            const chartSlice = state.charts?.[chartKey];
+            const firstQuery = chartSlice?.queriesResponse?.[0];
+            const labelMap = firstQuery?.label_map;
+            const colnames: string[] = firstQuery?.colnames || [];
+            const xAxisCol =
+              state.controls?.x_axis?.value ??
+              state.controls?.granularity_sqla?.value ??
+              null;
+            const groupbyValue = state.controls?.groupby?.value ?? [];
+            const seriesLabels: string[] = labelMap
+              ? Object.keys(labelMap).filter(label => label !== xAxisCol)
+              : [];
+            void colnames;
+            return {
+              metrics: state.controls?.metrics?.value ?? [],
+              colorBreakpoints: state.controls?.color_breakpoints?.value ?? [],
+              colorMode: state.controls?.color_mode?.value,
+              seriesLabels,
+              groupbyCount: Array.isArray(groupbyValue)
+                ? groupbyValue.length
+                : groupbyValue
+                  ? 1
+                  : 0,
+            };
+          },
         },
       },
     ]);

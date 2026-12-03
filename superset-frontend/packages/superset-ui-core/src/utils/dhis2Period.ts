@@ -362,16 +362,89 @@ export function isDHIS2Period(value: string): boolean {
 /**
  * Build an Ant Design Select option label for a DHIS2 period value.
  *
- * Shows the human-readable label followed by the raw code in parentheses
- * so users can recognise both forms:
+ * Returns the human-readable form only — the raw DHIS2 code lives on
+ * the option's `title`/`value` for search, so users don't have to read
+ * "January 2025  (202501)" where the parenthetical is noise.
  *
- *   "January 2025  (202501)"
- *   "January – March 2025  (2025Q1)"
- *   "2025"  ← yearly stays as-is (no duplication)
+ *   "January 2025"
+ *   "January – March 2025"
+ *   "2025"
  */
 export function periodSelectLabel(raw: string): string {
-  const label = formatDHIS2Period(raw);
-  // Avoid "2025  (2025)"
-  if (label === raw) return raw;
-  return `${label}  (${raw})`;
+  return formatDHIS2Period(raw);
 }
+
+/**
+ * Classify a DHIS2 period code into a grouping bucket for the filter
+ * dropdown. Order matches the natural reading order a health-sector
+ * user would expect (daily → weekly → monthly → quarterly → …).
+ */
+export type DHIS2PeriodType =
+  | 'daily'
+  | 'weekly'
+  | 'biweekly'
+  | 'monthly'
+  | 'bimonthly'
+  | 'quarterly'
+  | 'sixmonthly'
+  | 'yearly'
+  | 'financial'
+  | 'unknown';
+
+export function detectPeriodType(raw: string): DHIS2PeriodType {
+  if (!raw || typeof raw !== 'string') return 'unknown';
+  const s = raw.trim();
+  if (/^\d{8}$/.test(s)) return 'daily';
+  if (/^\d{4}(Wed|Thu|Sat|Sun)?W\d{1,2}$/.test(s)) return 'weekly';
+  if (/^\d{4}BiW\d{1,2}$/.test(s)) return 'biweekly';
+  if (/^\d{4}(0[1-9]|1[0-2])$/.test(s)) return 'monthly';
+  if (/^\d{4}(0[1-9]|1[0-2])B$/.test(s)) return 'bimonthly';
+  if (/^\d{4}(April|July|Oct)?Q[1-4]$/.test(s)) return 'quarterly';
+  if (/^\d{4}(April|Nov)?S[12]$/.test(s)) return 'sixmonthly';
+  if (/^\d{4}(April|July|Oct|Nov)$/.test(s)) return 'financial';
+  if (/^\d{4}$/.test(s)) return 'yearly';
+  return 'unknown';
+}
+
+/**
+ * Human label for each period-type bucket (used as the group heading
+ * in the filter dropdown).
+ */
+export function periodTypeLabel(type: DHIS2PeriodType): string {
+  switch (type) {
+    case 'daily':
+      return 'Daily';
+    case 'weekly':
+      return 'Weekly';
+    case 'biweekly':
+      return 'Bi-weekly';
+    case 'monthly':
+      return 'Monthly';
+    case 'bimonthly':
+      return 'Bi-monthly';
+    case 'quarterly':
+      return 'Quarterly';
+    case 'sixmonthly':
+      return 'Six-monthly';
+    case 'financial':
+      return 'Financial year';
+    case 'yearly':
+      return 'Yearly';
+    default:
+      return 'Other';
+  }
+}
+
+/** Reading order the filter dropdown should display groups in. */
+export const PERIOD_TYPE_ORDER: DHIS2PeriodType[] = [
+  'daily',
+  'weekly',
+  'biweekly',
+  'monthly',
+  'bimonthly',
+  'quarterly',
+  'sixmonthly',
+  'financial',
+  'yearly',
+  'unknown',
+];

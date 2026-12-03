@@ -10,61 +10,57 @@
  *   http://www.apache.org/licenses/LICENSE-2.0
  */
 
-import { ReactElement } from 'react';
+import { ChangeEvent, ReactElement } from 'react';
 import { styled, t } from '@superset-ui/core';
 
 /**
- * Shared active-metric selector for intentional single-metric charts
- * (Big Number, Gauge, Map, …). Renders an accessible row of radio chips
- * above the chart canvas. When only one metric is supplied the component
- * returns null so charts with a single metric stay visually unchanged.
+ * Compact active-metric selector for intentional single-metric charts
+ * (Map, Big Number, Gauge…). Renders as a native select dropdown so it
+ * fits inside the chart canvas — specifically in the map's bottom-right
+ * corner where the Leaflet attribution brand used to sit. When fewer
+ * than two metrics are supplied the component returns null so
+ * single-metric charts stay visually unchanged.
  */
 
 type Props = {
   labels: string[];
   activeIndex: number;
   onSelect: (index: number) => void;
-  compact?: boolean;
 };
 
-const Bar = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 4px 8px;
-  margin: 0 8px 8px;
-  border-bottom: 1px solid ${({ theme }) => theme.colorBorder};
-  font-size: 12px;
+const Wrapper = styled.div`
+  display: inline-flex;
   align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: ${({ theme }) => theme.colorBgContainer};
+  border: 1px solid ${({ theme }) => theme.colorBorder};
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  font-size: 12px;
+  line-height: 1.4;
 `;
 
 const Label = styled.span`
-  color: ${({ theme }) => theme.colorText};
-  font-weight: 600;
-  margin-right: 4px;
+  color: ${({ theme }) => theme.colorTextSecondary};
+  font-weight: 500;
+  white-space: nowrap;
 `;
 
-const Chip = styled.button<{ $active: boolean }>`
-  padding: 2px 10px;
-  border-radius: 999px;
-  border: 1px solid
-    ${({ theme, $active }) =>
-      $active ? theme.colorPrimary : theme.colorBorder};
-  background: ${({ theme, $active }) =>
-    $active ? theme.colorPrimaryBg : 'transparent'};
-  color: ${({ theme, $active }) =>
-    $active ? theme.colorPrimaryActive : theme.colorText};
-  cursor: pointer;
+const Select = styled.select`
+  border: none;
+  background: transparent;
+  color: ${({ theme }) => theme.colorText};
+  font-weight: 600;
   font-size: 12px;
-  line-height: 1.4;
-
-  &:hover {
-    border-color: ${({ theme }) => theme.colorPrimary};
-  }
+  cursor: pointer;
+  padding: 2px 4px;
+  max-width: 200px;
 
   &:focus-visible {
     outline: 2px solid ${({ theme }) => theme.colorPrimary};
     outline-offset: 2px;
+    border-radius: 3px;
   }
 `;
 
@@ -72,24 +68,26 @@ export default function MetricSelector({
   labels,
   activeIndex,
   onSelect,
-  compact = false,
 }: Props): ReactElement | null {
   if (!labels || labels.length < 2) return null;
+  const handleChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    const next = Number(event.target.value);
+    if (Number.isFinite(next)) onSelect(next);
+  };
   return (
-    <Bar role="radiogroup" aria-label={t('Active metric')}>
-      {!compact && <Label>{t('Active metric')}</Label>}
-      {labels.map((label, index) => (
-        <Chip
-          key={`${index}:${label}`}
-          type="button"
-          role="radio"
-          aria-checked={index === activeIndex}
-          $active={index === activeIndex}
-          onClick={() => onSelect(index)}
-        >
-          {label}
-        </Chip>
-      ))}
-    </Bar>
+    <Wrapper>
+      <Label>{t('Metric')}</Label>
+      <Select
+        aria-label={t('Active metric')}
+        value={activeIndex}
+        onChange={handleChange}
+      >
+        {labels.map((label, index) => (
+          <option key={`${index}:${label}`} value={index}>
+            {label}
+          </option>
+        ))}
+      </Select>
+    </Wrapper>
   );
 }
