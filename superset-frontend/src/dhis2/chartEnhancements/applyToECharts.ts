@@ -192,6 +192,120 @@ function applyDarkMode(option: ChartOption, theme: ThemeLike): void {
 }
 
 /**
+ * Phase 3 follow-up — collapse compound ``"<metric>, <dim>"`` series
+ * into a grouped-legend render.
+ *
+ * Context: when a chart has 2+ metrics AND a groupby dimension AND
+ * an x_axis set, the backend pivotOperator produces compound column
+ * names ``"metric, dimvalue"``.  With N metrics × M dims that's
+ * N×M series at (typically) a single x position, which clutters
+ * the legend and collapses axis labels.  This helper:
+ *
+ *   - Detects any series whose ``name`` matches ``/^(.+?), (.+)$/``.
+ *   - Rewrites each series' ``name`` to just the metric prefix, so
+ *     ECharts' legend merges same-named series into one chip.
+ *   - Picks one colour per metric prefix from the existing chart
+ *     palette so bars sharing a metric share a hue.
+ *   - Installs a tooltip formatter that still shows the original
+ *     compound name per data point so no information is lost.
+ *
+ * Opt-out via ``dhis2_fx_nest_compound_series: false`` for authors
+ * who explicitly want the flat view.  Default on.
+ */
+function applyNestedSeriesGrouping(
+  option: ChartOption,
+  formData: any,
+): void {
+  if (formData?.dhis2_fx_nest_compound_series === false) return;
+  const series = option.series;
+  if (!Array.isArray(series) || series.length < 2) return;
+  const re = /^(.+?), (.+)$/;
+  // Detect: at least 2 series share a metric prefix.
+  const prefixCounts = new Map<string, number>();
+  const parsed: Array<{ prefix: string; dim: string } | null> = series.map(
+    s => {
+      const n = typeof s?.name === 'string' ? s.name : '';
+      const m = n.match(re);
+      return m ? { prefix: m[1], dim: m[2] } : null;
+    },
+  );
+  for (const p of parsed) {
+    if (!p) continue;
+    prefixCounts.set(p.prefix, (prefixCounts.get(p.prefix) ?? 0) + 1);
+  }
+  const groupingWorth =
+    [...prefixCounts.values()].some(count => count >= 2) &&
+    prefixCounts.size >= 2;
+  if (!groupingWorth) return;
+
+  // Assign one colour per prefix from the palette already supplied
+  // by the plugin / theme.  Falling back to a small default family
+  // keeps saved charts readable even when no color is provided.
+  const palette: string[] =
+    Array.isArray(option.color) && option.color.length
+      ? option.color
+      : [
+          '#5470c6',
+          '#91cc75',
+          '#fac858',
+          '#ee6666',
+          '#73c0de',
+          '#3ba272',
+          '#fc8452',
+          '#9a60b4',
+        ];
+  const prefixColor = new Map<string, string>();
+  let prefixIndex = 0;
+  for (const prefix of prefixCounts.keys()) {
+    prefixColor.set(prefix, palette[prefixIndex % palette.length]);
+    prefixIndex += 1;
+  }
+
+  // Rewrite series.  Keep the original compound name under
+  // __dhis2DimLabel so the tooltip formatter can surface it later.
+  option.series = series.map((s, i) => {
+    const p = parsed[i];
+    if (!p) return s;
+    const colour = prefixColor.get(p.prefix);
+    return {
+      ...s,
+      name: p.prefix,
+      __dhis2DimLabel: p.dim,
+      itemStyle: { ...(s.itemStyle || {}), color: colour },
+      lineStyle: { ...(s.lineStyle || {}), color: colour },
+    };
+  });
+
+  // Tooltip: show the compound label when available.
+  const existingTooltip =
+    option.tooltip && typeof option.tooltip === 'object'
+      ? (option.tooltip as Record<string, any>)
+      : {};
+  option.tooltip = {
+    ...existingTooltip,
+    formatter: (params: any) => {
+      const list = Array.isArray(params) ? params : [params];
+      const header = list[0]?.axisValueLabel ?? list[0]?.axisValue ?? '';
+      const lines = list
+        .map((p: any) => {
+          const label =
+            p?.seriesId &&
+            option.series.find((s: any) => s?.id === p.seriesId)
+              ?.__dhis2DimLabel;
+          const prefix = p?.seriesName ?? '';
+          const dim = p?.__dhis2DimLabel || label;
+          const dot = `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${p?.color};margin-right:6px;"></span>`;
+          const name = dim ? `${prefix} / ${dim}` : prefix;
+          const val = typeof p?.value === 'number' ? p.value : p?.value?.[1];
+          return `${dot}${name}: <b>${val ?? '—'}</b>`;
+        })
+        .join('<br/>');
+      return `${header ? `<div>${header}</div>` : ''}${lines}`;
+    },
+  };
+}
+
+/**
  * Apply every shared enhancement to an ECharts option object. Returns a
  * new object; the input is not mutated.
  */
@@ -208,6 +322,7 @@ export function applyEnhancementsToECharts(
   applyDataLabels(next, formData);
   applyReferenceLines(next, formData);
   applyLegendResponsive(next, formData);
+  applyNestedSeriesGrouping(next, formData);
   applyDarkMode(next, theme);
   return next;
 }
