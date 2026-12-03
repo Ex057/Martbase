@@ -26,11 +26,32 @@
 
 export const USE_VARIABLE_AXIS_KEY = 'dhis2_use_variable_axis';
 
+/**
+ * Phase 2 Fix #5 PR A introduced two new role-assignment form keys
+ * backing the Category Axis section's Series / Panel dropdowns.
+ * PR B (this change) wires the Series key into the variable-axis
+ * bridge. The Panel key is still inert; its facet renderer ships
+ * in PR C.
+ */
+export const SERIES_DIMENSION_KEY = 'dhis2_series_dimension';
+export const SERIES_DIM_AUTO = '__auto__';
+export const SERIES_DIM_METRIC_NAMES = '__metric_names__';
+
 type QueryRow = Record<string, unknown>;
 
 export function usesVariableAxis(formData: unknown): boolean {
   if (!formData || typeof formData !== 'object') return false;
   const fd = formData as Record<string, unknown>;
+  // Series role dropdown (Phase 2 Fix #5 PR B) wins over the
+  // older tri-state when the author set it explicitly. "Metric
+  // names" is the Excel-style rename of tri-state=on; any specific
+  // column pick is an explicit statement that THIS dim is the
+  // series split, so variable-axis mode must stay off.
+  const seriesDim = fd[SERIES_DIMENSION_KEY];
+  if (typeof seriesDim === 'string' && seriesDim.length > 0) {
+    if (seriesDim === SERIES_DIM_METRIC_NAMES) return true;
+    if (seriesDim !== SERIES_DIM_AUTO) return false;
+  }
   const flag = fd[USE_VARIABLE_AXIS_KEY];
   // Tri-state: 'off' / false → never; 'on' / true → always; 'auto' /
   // undefined → auto-trigger ONLY when multiple metrics are selected
@@ -54,6 +75,22 @@ export function usesVariableAxis(formData: unknown): boolean {
   if (xAxisSet) return false;
   const metrics = Array.isArray(fd.metrics) ? fd.metrics : [];
   return metrics.length > 1;
+}
+
+/**
+ * Return the column name the author picked as the Series role, or
+ * null for Auto / Metric names / unset.  Callers patch this into
+ * ``groupby`` before query time so the plugin sees the field as
+ * the series split.
+ */
+export function pickedSeriesDimension(formData: unknown): string | null {
+  if (!formData || typeof formData !== 'object') return null;
+  const fd = formData as Record<string, unknown>;
+  const seriesDim = fd[SERIES_DIMENSION_KEY];
+  if (typeof seriesDim !== 'string' || !seriesDim.length) return null;
+  if (seriesDim === SERIES_DIM_AUTO) return null;
+  if (seriesDim === SERIES_DIM_METRIC_NAMES) return null;
+  return seriesDim;
 }
 
 /**

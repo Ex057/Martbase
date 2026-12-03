@@ -348,6 +348,45 @@ describe('chartCapability — Selected variables bridge', () => {
       usesVariableAxis({ metrics: [{ label: 'a' }, { label: 'b' }] }),
     ).toBe(true);
   });
+
+  it('usesVariableAxis: Series dim = "metric names" forces on', () => {
+    // Even with the tri-state off and no metrics, the Series role
+    // pick is the author's explicit statement.
+    expect(
+      usesVariableAxis({
+        dhis2_series_dimension: '__metric_names__',
+        dhis2_use_variable_axis: 'off',
+        metrics: [{ label: 'only' }],
+      }),
+    ).toBe(true);
+  });
+
+  it('usesVariableAxis: Series dim = column picks suppress auto', () => {
+    // 2+ metrics would normally auto-trigger (no x_axis), but the
+    // author's explicit column pick overrides the heuristic.
+    expect(
+      usesVariableAxis({
+        dhis2_series_dimension: 'region',
+        metrics: [{ label: 'a' }, { label: 'b' }],
+      }),
+    ).toBe(false);
+  });
+
+  it('usesVariableAxis: Series dim = "__auto__" falls through to tri-state', () => {
+    expect(
+      usesVariableAxis({
+        dhis2_series_dimension: '__auto__',
+        dhis2_use_variable_axis: true,
+        metrics: [{ label: 'a' }],
+      }),
+    ).toBe(true);
+    expect(
+      usesVariableAxis({
+        dhis2_series_dimension: '__auto__',
+        metrics: [{ label: 'a' }, { label: 'b' }],
+      }),
+    ).toBe(true);
+  });
 });
 
 describe('chartCapability — preprocessForVariableAxis', () => {
