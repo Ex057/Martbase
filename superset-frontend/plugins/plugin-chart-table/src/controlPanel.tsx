@@ -57,6 +57,17 @@ import { isEmpty, last } from 'lodash';
 import { PAGE_SIZE_OPTIONS, SERVER_PAGE_SIZE_OPTIONS } from './consts';
 import { ColorSchemeEnum } from './types';
 
+// Inlined from src/explore/components/controls/DHIS2ColumnFilterControl/shared.ts
+// — the Table plugin's tsconfig rootDir is "src" so it can't import
+// from the top-level src/ tree the way the echarts plugin can. Keeping
+// this a tiny literal in sync is cheaper than widening rootDir across
+// every downstream build.
+const dhis2DataFiltersSection = {
+  label: t('Filters'),
+  expanded: true,
+  controlSetRows: [['adhoc_filters']],
+};
+
 function getQueryMode(controls: ControlStateMapping): QueryMode {
   const mode = controls?.query_mode?.value;
   if (mode === QueryMode.Aggregate || mode === QueryMode.Raw) {
@@ -959,6 +970,31 @@ const config: ControlPanelConfig = {
     sections.matrixifyRowSection,
     sections.matrixifyColumnSection,
     sections.matrixifySection,
+    // Modern DHIS2 filters section — adhoc_filters with DHIS2
+    // period/org-unit aware clauses. Mirrors the Pie / Bar / Line
+    // wiring; the legacy ['dhis2_column_filters'] row above stays
+    // for backwards compat but new filters flow through here.
+    dhis2DataFiltersSection,
+    {
+      label: t('Color scheme'),
+      tabOverride: 'customize',
+      expanded: false,
+      controlSetRows: [
+        [
+          {
+            name: 'color_scheme',
+            config: {
+              ...sharedControls.color_scheme,
+              label: t('Color scheme'),
+              description: t(
+                'Palette used for cell / text colouring. Custom legend sets authored under Data Engine → Custom Legend Sets appear here with the "Custom:" prefix.',
+              ),
+              renderTrigger: true,
+            },
+          },
+        ],
+      ],
+    },
   ],
   formDataOverrides: formData => ({
     ...formData,
