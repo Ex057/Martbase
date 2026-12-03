@@ -19,6 +19,7 @@
 
 import { ChartProps, QueryFormData } from '@superset-ui/core';
 import {
+  activeMetric,
   activeMetricIndex,
   allMetricLabels,
   readMapFallbackState,
@@ -608,7 +609,6 @@ export default function transformProps(chartProps: ChartProps): DHIS2MapProps {
   const formDataAny = formData as any;
 
   const {
-    metric,
     org_unit_column,
     aggregation_method,
     boundary_levels,
@@ -616,6 +616,15 @@ export default function transformProps(chartProps: ChartProps): DHIS2MapProps {
     enable_drill,
     tooltip_columns,
   } = formData as QueryFormData;
+  // Resolve the rendered metric from metrics[activeMetricIndex] with the
+  // legacy formData.metric as a last-resort fallback for saved charts that
+  // predate the metrics[] field. Reading formData.metric directly would let
+  // the legacy single-metric control point at a different column than the
+  // one the query actually SELECTed (metrics[0]), which was the root cause
+  // of "No Data" on maps with the dual legacy+metrics configuration.
+  const metric =
+    activeMetric(formData) ??
+    ((formData as unknown as { metric: unknown }).metric as any);
   const region_column = formDataAny?.region_column;
   const district_column = formDataAny?.district_column;
   const entityColumn =
