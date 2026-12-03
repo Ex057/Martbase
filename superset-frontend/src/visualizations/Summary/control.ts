@@ -94,6 +94,10 @@ const config: ControlPanelConfig = {
     // restructure (docs/osx-dec-changes/Chart_Options_Gap_Analysis.md).
     {
       label: t('Chart Layout'),
+      // Pin to the Data tab. ControlPanelsContainer routes
+      // sections to Customize by default when every control is
+      // renderTrigger-only; this override keeps it next to Query.
+      tabOverride: 'data',
       expanded: true,
       controlSetRows: [
         [
@@ -194,57 +198,15 @@ const config: ControlPanelConfig = {
     },
 
     /* ── Layout ─────────────────────────────────────── */
+    // Layout Mode + Grid Columns are intentionally NOT duplicated here —
+    // they were promoted to the "Chart Layout" section on the Data tab
+    // above (Phase 1 of the Chart Options UX restructure). The remaining
+    // knobs stay on Customize where authors expect secondary styling.
     {
       label: t('Layout'),
       tabOverride: 'customize',
       expanded: true,
       controlSetRows: [
-        [
-          {
-            name: 'layout_mode',
-            config: {
-              type: 'SelectControl',
-              label: t('Layout Mode'),
-              default: 'grid',
-              choices: [
-                ['grid', t('Grid')],
-                ['horizontal', t('Horizontal Row')],
-                ['vertical', t('Vertical List')],
-                ['split', t('Split (Label ← → Value)')],
-                ['summary-row', t('Summary Row (Label Left · Value Right)')],
-                ['micro-card', t('Micro Cards')],
-                ['compact-kpi', t('Compact KPI Matrix')],
-              ],
-              renderTrigger: true,
-            },
-          },
-          {
-            name: 'grid_columns',
-            config: {
-              type: 'SelectControl',
-              label: t('Grid Columns'),
-              default: 3,
-              choices: [
-                [1, '1'],
-                [2, '2'],
-                [3, '3'],
-                [4, '4'],
-                [5, '5'],
-                [6, '6'],
-                ['auto', t('Auto')],
-              ],
-              renderTrigger: true,
-              visibility: ({ controls }: any) => {
-                const mode = controls?.layout_mode?.value;
-                return (
-                  mode === 'grid' ||
-                  mode === 'micro-card' ||
-                  mode === 'compact-kpi'
-                );
-              },
-            },
-          },
-        ],
         [
           {
             name: 'value_position',
