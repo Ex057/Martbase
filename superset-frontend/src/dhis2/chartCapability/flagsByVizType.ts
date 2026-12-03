@@ -129,6 +129,7 @@ const FLAGS: Record<string, VizFlags> = {
     isColumnBased: true,
     isStacked: true,
     hasValueFormat: true,
+    hasFontSize: true,
   },
   stock_status: { isSingleValue: true, hasValueFormat: true },
   age_sex_pyramid: { isColumnBased: true, isVertical: true },
