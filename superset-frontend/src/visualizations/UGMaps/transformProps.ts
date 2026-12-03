@@ -22,6 +22,7 @@ import {
   activeMetric,
   activeMetricIndex,
   allMetricLabels,
+  allMetrics,
   readMapFallbackState,
 } from 'src/dhis2/chartCapability';
 import { colorValueToCss } from 'src/utils/colorValue';
@@ -1299,6 +1300,21 @@ export default function transformProps(chartProps: ChartProps): DHIS2MapProps {
     // G16 / G28 — fallback state surfaced to the banner wrapper.
     metricFallbackState: readMapFallbackState(formData),
     availableMetricLabels: allMetricLabels(formData),
+    availableMetricColumns: allMetrics(formData).map(m => {
+      const candidates = [
+        resolveDHIS2MetricLabel(m as any),
+        typeof m === 'string' ? m : (m as any)?.label,
+        typeof m === 'string' ? undefined : (m as any)?.column?.verbose_name,
+        typeof m === 'string' ? undefined : (m as any)?.sqlExpression,
+      ]
+        .map(v => String(v || '').trim())
+        .filter(Boolean);
+      for (const c of candidates) {
+        const found = findMetricColumn(c, allColumns);
+        if (found) return found;
+      }
+      return metricColumn;
+    }),
     activeMetricIndex: activeMetricIndex(formData),
   };
 }
