@@ -86,6 +86,16 @@ export type VizFlags = {
   isOutlierType?: boolean;
   /** pie / funnel / sunburst / treemap family (part-of-whole) */
   isPartOfWhole?: boolean;
+  /** choropleth / vector map family — shading, no axes */
+  isMap?: boolean;
+  /** layout-presentational (Summary, Marquee, Slideshow) — authored
+   *  layout drives the render, no data-axis mapping */
+  isPresentational?: boolean;
+  /** mixed / combo plugin with two independently-queried datasets
+   *  (primary + secondary). The variable-axis reshape has to pivot
+   *  both simultaneously and the host plugin doesn't line them up
+   *  afterwards, so the x-axis ends up bifurcated. */
+  isMixedType?: boolean;
   /** radar / polar family */
   isRadar?: boolean;
 };

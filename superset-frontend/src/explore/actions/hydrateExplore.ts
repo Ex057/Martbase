@@ -99,6 +99,46 @@ export const hydrateExplore =
       initialFormData.dashboardId = dashboardId;
     }
 
+    // DHIS2 map legacy metric → metrics[] migration.
+    // Saved charts that predate the single-metrics-field consolidation
+    // carry both `metric` (legacy single-metric control) and `metrics`
+    // (new multi-metric array). Since the control panel now exposes
+    // only `metrics`, editing + re-saving such a chart drops the
+    // legacy entry — the author perceives a metric disappearing.
+    // Merge the legacy value into `metrics[]` once at hydrate time so
+    // the picker shows both, next Save persists them, and there's no
+    // data loss on edit.
+    if (
+      initialFormData.viz_type === 'dhis2_map' ||
+      initialFormData.viz_type === 'ug_maps'
+    ) {
+      const legacyMetric = (initialFormData as any).metric;
+      const metricsArray = Array.isArray((initialFormData as any).metrics)
+        ? ((initialFormData as any).metrics as unknown[])
+        : [];
+      if (legacyMetric) {
+        const metricKey = (candidate: unknown): string => {
+          if (!candidate) return '';
+          if (typeof candidate === 'string') return candidate;
+          const obj = candidate as Record<string, unknown>;
+          return String(
+            obj.label ??
+              obj.optionName ??
+              (obj.column as Record<string, unknown> | undefined)?.column_name ??
+              obj.sqlExpression ??
+              '',
+          );
+        };
+        const legacyKey = metricKey(legacyMetric);
+        const alreadyPresent =
+          legacyKey &&
+          metricsArray.some(entry => metricKey(entry) === legacyKey);
+        if (!alreadyPresent) {
+          (initialFormData as any).metrics = [legacyMetric, ...metricsArray];
+        }
+      }
+    }
+
     const initialDatasource = dataset;
     initialDatasource.currency_formats = Object.fromEntries(
       (initialDatasource.metrics ?? [])

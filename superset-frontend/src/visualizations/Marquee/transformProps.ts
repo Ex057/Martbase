@@ -83,7 +83,11 @@ function formatDelta(value: number | null | undefined): { str: string; positive:
 import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
 
 export default function transformProps(rawChartProps: ChartProps): MarqueeChartProps {
-  const chartProps = preprocessForVariableAxis(rawChartProps as any, 'row') as ChartProps;
+  // Opt-in only — auto-firing would rewrite the 2+ metric payload into
+  // a groupby-driven layout and break the marquee's horizontal flow.
+  const chartProps = preprocessForVariableAxis(rawChartProps as any, 'row', {
+    autoTrigger: false,
+  }) as ChartProps;
   const { formData, queriesData, height, width } = chartProps;
   const fd = formData as MarqueeFormData;
 

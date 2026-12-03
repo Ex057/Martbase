@@ -143,6 +143,13 @@ const DHIS2Downloads = lazy(
     import(/* webpackChunkName: "DHIS2Downloads" */ 'src/pages/DHIS2Downloads'),
 );
 
+const CustomLegendSets = lazy(
+  () =>
+    import(
+      /* webpackChunkName: "CustomLegendSets" */ 'src/pages/CustomLegendSets'
+    ),
+);
+
 const LocalStagingSettings = lazy(
   () =>
     import(
@@ -390,6 +397,10 @@ export const routes: Routes = [
   {
     path: '/superset/dhis2/downloads/',
     Component: DHIS2Downloads,
+  },
+  {
+    path: '/superset/dhis2/legend-sets/',
+    Component: CustomLegendSets,
   },
   {
     path: '/superset/local-staging/',

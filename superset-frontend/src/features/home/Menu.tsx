@@ -604,6 +604,11 @@ export default function MenuWrapper({ data, ...rest }: MenuProps) {
           label: 'Staging Engine',
           url: '/superset/local-staging/',
         },
+        {
+          name: 'Custom Legend Sets',
+          label: 'Custom Legend Sets',
+          url: '/superset/dhis2/legend-sets/',
+        },
         // SQL Lab is appended after the separator (see normalizedDataMenu.childs below)
       ]
     : [];

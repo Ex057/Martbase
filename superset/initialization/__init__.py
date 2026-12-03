@@ -183,6 +183,7 @@ class SupersetAppInitializer:  # pylint: disable=too-many-public-methods
         from superset.dhis2.chart_capability_api import (
             DHIS2ChartCapabilityRestApi,
         )
+        from superset.dhis2.custom_legend_set_api import CustomLegendSetApi
         from superset.dhis2.data_values_api import DHIS2DataValuesRestApi
         from superset.dhis2.diagnostics_api import DHIS2DiagnosticsApi
         from superset.dhis2.instance_api import DHIS2InstanceApi
@@ -326,6 +327,7 @@ class SupersetAppInitializer:  # pylint: disable=too-many-public-methods
         appbuilder.add_api(DHIS2CacheApi)
         appbuilder.add_api(DHIS2BoundariesRestApi)
         appbuilder.add_api(DHIS2ChartCapabilityRestApi)
+        appbuilder.add_api(CustomLegendSetApi)
         appbuilder.add_api(DHIS2DataValuesRestApi)
         appbuilder.add_api(DHIS2DiagnosticsApi)
         appbuilder.add_api(DHIS2InstanceApi)
@@ -431,6 +433,21 @@ class SupersetAppInitializer:  # pylint: disable=too-many-public-methods
             icon="fa-download",
             category="Settings",
             category_label=_("Settings"),
+        )
+        # Custom Legend Sets — admin-authored reusable colour schemes
+        # surfaced in the Customize tab of every chart. Lives under the
+        # DHIS2 admin menu umbrella so the frontend Menu normalisation
+        # folds it under "Data Engine" alongside the other DHIS2 hubs.
+        appbuilder.add_link(
+            "Custom Legend Sets",
+            label=_("Custom Legend Sets"),
+            href=f"{app_root}/dhis2admin/legend-sets/",
+            icon="fa-palette",
+            category="Settings",
+            category_label=_("Settings"),
+            cond=lambda: appbuilder.sm.can_access(
+                "can_list", "CustomLegendSet"
+            ),
         )
         appbuilder.add_view(
             DashboardModelView,

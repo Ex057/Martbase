@@ -33,12 +33,23 @@ export function buildDataSection(
   const rows: any[] = [];
 
   // Data Variables (metric-names-as-X-axis) — visible tri-state control.
-  // Shown on every chart family that supports the variable-axis bridge,
-  // which excludes KPI / pivot / outlier where the mode is meaningless.
+  // Only shown on chart families where the variable-axis bridge does
+  // something meaningful: axis-oriented plugins (bar, line, area,
+  // scatter, pie, sunburst, treemap, funnel, heatmap, box plot,
+  // histogram, waterfall, cohort cascade, …). Excludes:
+  //   - isSingleValue (Big Number, Gauge, Bullet, Summary, Marquee KPI)
+  //   - isPivotTable (Pivot Table has its own row/column pivots)
+  //   - isOutlierType (outlier analysis UI owns the layout)
+  //   - isMap (choropleth shading isn't axis-mappable)
+  //   - isPresentational (Summary, Marquee, Slideshow drive their own
+  //     authored layout and setting "on" would break it)
   if (
     !flags.isSingleValue &&
     !flags.isPivotTable &&
-    !flags.isOutlierType
+    !flags.isOutlierType &&
+    !flags.isMap &&
+    !flags.isPresentational &&
+    !flags.isMixedType
   ) {
     rows.push([
       {

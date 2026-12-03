@@ -157,7 +157,7 @@ import { applyEnhancementsToECharts } from 'src/dhis2/chartEnhancements';
 export default function transformProps(
   rawChartProps: EchartsWaterfallChartProps,
 ): WaterfallChartTransformedProps {
-  const chartProps = preprocessForVariableAxis(rawChartProps, 'category_x');
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'category_x', { autoTrigger: false });
   const {
     width,
     height,
