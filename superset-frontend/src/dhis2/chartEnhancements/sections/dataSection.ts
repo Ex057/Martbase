@@ -48,7 +48,8 @@ export function buildDataSection(
     !flags.isPivotTable &&
     !flags.isOutlierType &&
     !flags.isMap &&
-    !flags.isPresentational
+    !flags.isPresentational &&
+    !flags.isMixedType
   ) {
     rows.push([
       {

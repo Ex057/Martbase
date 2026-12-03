@@ -72,6 +72,7 @@ const FLAGS: Record<string, VizFlags> = {
   mixed_timeseries: {
     isDualAxis: true,
     isMultiType: true,
+    isMixedType: true,
   },
 
   // ---- Part-of-whole / composition -------------------------------------

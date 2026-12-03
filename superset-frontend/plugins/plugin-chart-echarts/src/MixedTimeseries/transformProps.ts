@@ -133,9 +133,15 @@ import { applyEnhancementsToECharts } from 'src/dhis2/chartEnhancements';
 export default function transformProps(
   rawChartProps: EchartsMixedTimeseriesProps,
 ): EchartsMixedTimeseriesChartTransformedProps {
-  const chartProps = preprocessForVariableAxis(rawChartProps, 'category_x', {
-    autoTrigger: false,
-  });
+  // Variable-axis is permanently disabled on Mixed charts: the host
+  // plugin runs two independent queries (primary + secondary) and the
+  // reshape would pivot each in isolation, ending up with a bifurcated
+  // x-axis the renderer can't line up. The Data Variables control is
+  // already hidden in the Customize tab for isMixedType plugins; this
+  // skip also protects charts whose form_data still carries a legacy
+  // `dhis2_use_variable_axis: on` saved from before the gate.
+  void preprocessForVariableAxis;
+  const chartProps = rawChartProps;
   const {
     width,
     height,
