@@ -329,7 +329,7 @@ export function Menu({
       case path.startsWith(Paths.DHIS2) ||
         path.startsWith(Paths.SqlLab) ||
         path.startsWith('/superset/local-staging/'):
-        setActiveTabs(['Data']);
+        setActiveTabs(['Data Engine']);
         break;
       case path.startsWith(Paths.Datasets):
         setActiveTabs(['Datasets']);
@@ -629,7 +629,10 @@ export default function MenuWrapper({ data, ...rest }: MenuProps) {
   };
 
   const isDataMenu = (item: MenuObjectProps) =>
-    item.name === 'Data' || item.label === 'Data';
+    item.name === 'Data' ||
+    item.label === 'Data' ||
+    item.name === 'Data Engine' ||
+    item.label === 'Data Engine';
   const isCmsPagesMenu = (item: MenuObjectProps) =>
     item.name === CMS_PAGES_MENU_LABEL || item.label === CMS_PAGES_MENU_LABEL;
   const isAiManagementMenu = (item: MenuObjectProps) =>
@@ -1006,11 +1009,13 @@ export default function MenuWrapper({ data, ...rest }: MenuProps) {
   const hasTopLevelDatasets = cleanedMenuWithoutData.some(isDatasetsItem);
   const hasTopLevelDatabases = cleanedMenuWithoutData.some(isDatabasesItem);
 
-  const normalizedDataMenu = existingDataMenu || {
-    name: 'Data',
-    label: 'Data',
-    childs: [],
-  };
+  const normalizedDataMenu = existingDataMenu
+    ? { ...existingDataMenu, name: 'Data Engine', label: 'Data Engine' }
+    : {
+        name: 'Data Engine',
+        label: 'Data Engine',
+        childs: [],
+      };
   // SQL Lab entry hardcoded to the frontend SPA route so it renders as a
   // React Router NavLink rather than an <a href> full-page reload.  The server
   // may provide a different URL (e.g. /superset/sqllab/) that doesn't match the

@@ -59,7 +59,7 @@ jest.mock('src/utils/getBootstrapData', () => ({
 
 const dropdownItems = [
   {
-    label: 'Data',
+    label: 'Data Engine',
     icon: 'fa-database',
     childs: [
       {
@@ -182,9 +182,9 @@ const mockedProps = {
         index: 4,
       },
       {
-        name: 'Data',
+        name: 'Data Engine',
         icon: 'fa-database',
-        label: 'Data',
+        label: 'Data Engine',
         childs: [
           {
             name: 'Databases',
@@ -505,7 +505,7 @@ test('should keep Data visible in the top navbar and include the local workspace
     useTheme: true,
   });
 
-  const dataMenu = await screen.findByText('Data');
+  const dataMenu = await screen.findByText('Data Engine');
   userEvent.hover(dataMenu);
 
   expect(await screen.findByText('Datasets')).toHaveAttribute(
@@ -542,7 +542,7 @@ test('should keep Datasets top-level while grouping DHIS2 and SQL in Data', asyn
   const datasetsTab = await screen.findByText('Datasets');
   expect(datasetsTab).toHaveAttribute('href', '/tablemodelview/list/');
 
-  const dataTab = await screen.findByText('Data');
+  const dataTab = await screen.findByText('Data Engine');
   userEvent.hover(dataTab);
 
   expect(await screen.findByText('Instances')).toHaveAttribute(
@@ -649,7 +649,7 @@ test('should remove legacy DHIS2 admin links from Settings and normalize them in
     useTheme: true,
   });
 
-  const dataTab = await screen.findByText('Data');
+  const dataTab = await screen.findByText('Data Engine');
   userEvent.hover(dataTab);
 
   expect(await screen.findByText('Download Datasets')).toHaveAttribute(
@@ -703,7 +703,7 @@ test('should inject AI Management when the user can access it', async () => {
   );
 
   expect(await screen.findByText('AI Management')).toBeInTheDocument();
-  expect(screen.queryByText('Data')).not.toBeInTheDocument();
+  expect(screen.queryByText('Data Engine')).not.toBeInTheDocument();
 });
 
 test('should hide DHIS2 workspace links without DHIS2 admin permission', async () => {
@@ -727,7 +727,7 @@ test('should hide DHIS2 workspace links without DHIS2 admin permission', async (
     useTheme: true,
   });
 
-  const dataMenu = await screen.findByText('Data');
+  const dataMenu = await screen.findByText('Data Engine');
   userEvent.hover(dataMenu);
 
   expect(screen.queryByText('Staged Datasets')).not.toBeInTheDocument();
@@ -743,7 +743,7 @@ test('should add CMS Pages after Data for authenticated users', async () => {
     useTheme: true,
   });
 
-  const dataTab = await screen.findByText('Data');
+  const dataTab = await screen.findByText('Data Engine');
   const cmsPagesTab = await screen.findByText('Dynamic Pages');
 
   expect(
@@ -783,7 +783,7 @@ test('should not add CMS Pages for anonymous users', async () => {
     useTheme: true,
   });
 
-  await screen.findByText('Data');
+  await screen.findByText('Data Engine');
   expect(screen.queryByText('Dynamic Pages')).not.toBeInTheDocument();
 });
 
