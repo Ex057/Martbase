@@ -434,6 +434,21 @@ class SupersetAppInitializer:  # pylint: disable=too-many-public-methods
             category="Settings",
             category_label=_("Settings"),
         )
+        # Custom Legend Sets — admin-authored reusable colour schemes
+        # surfaced in the Customize tab of every chart. Lives under the
+        # DHIS2 admin menu umbrella so the frontend Menu normalisation
+        # folds it under "Data Engine" alongside the other DHIS2 hubs.
+        appbuilder.add_link(
+            "Custom Legend Sets",
+            label=_("Custom Legend Sets"),
+            href=f"{app_root}/dhis2admin/legend-sets/",
+            icon="fa-palette",
+            category="Settings",
+            category_label=_("Settings"),
+            cond=lambda: appbuilder.sm.can_access(
+                "can_list", "CustomLegendSet"
+            ),
+        )
         appbuilder.add_view(
             DashboardModelView,
             "Dashboards",
