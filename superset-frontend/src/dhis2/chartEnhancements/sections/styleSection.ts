@@ -17,6 +17,7 @@
  */
 
 import { t } from '@superset-ui/core';
+import { D3_FORMAT_OPTIONS } from '@superset-ui/chart-controls';
 import type { VizFlags } from 'src/dhis2/chartCapability';
 import { ENHANCED_FORM_KEYS } from '../types';
 import { getVocabularyFromFlags, type VizVocabulary } from '../vocabulary';
@@ -35,6 +36,33 @@ export function buildStyleSection(
     [ENHANCED_FORM_KEYS.density],
     [ENHANCED_FORM_KEYS.nullDisplay],
   ];
+
+  // Phase 3 Fix #6 — D3 value formatter shared across every plugin
+  // that opts in via the ``hasValueFormat`` capability flag.  Form
+  // key ``value_format`` matches what CohortCascade and StockStatus
+  // already wrote into form_data today, so saved charts keep
+  // rendering unchanged once the plugins drop their bespoke rows.
+  // Opt-in rather than always-on so cartesian plugins (which have
+  // their own axis-label format controls) don't suddenly expose a
+  // duplicate knob.
+  if (flags.hasValueFormat) {
+    rows.push([
+      {
+        name: 'value_format',
+        config: {
+          type: 'SelectControl',
+          freeform: true,
+          label: t('Value format'),
+          description: t(
+            'D3 number format applied to values rendered in labels, tooltips and table cells. Choose a preset or type a custom D3 specifier.',
+          ),
+          default: 'SMART_NUMBER',
+          choices: D3_FORMAT_OPTIONS,
+          renderTrigger: true,
+        },
+      },
+    ]);
+  }
 
   rows.push([
     {

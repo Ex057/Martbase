@@ -19,7 +19,6 @@
 import { t } from '@superset-ui/core';
 import {
   ControlPanelConfig,
-  D3_FORMAT_OPTIONS,
   getStandardizedControls,
   sharedControls,
 } from '@superset-ui/chart-controls';
@@ -299,26 +298,10 @@ const config: ControlPanelConfig = {
         ],
       ],
     },
-    {
-      label: t('Formatting'),
-      tabOverride: 'customize',
-      expanded: false,
-      controlSetRows: [
-        [
-          {
-            name: 'value_format',
-            config: {
-              type: 'SelectControl',
-              freeform: true,
-              label: t('Value Format'),
-              default: 'SMART_NUMBER',
-              choices: D3_FORMAT_OPTIONS,
-              renderTrigger: true,
-            },
-          },
-        ],
-      ],
-    },
+    // Formatting section removed in Phase 3 Fix #6 — the shared
+    // Style section now owns the value_format row for every plugin.
+    // CohortCascade keeps writing into the same ``value_format``
+    // form key, so saved charts render identically.
   ],
   formDataOverrides: formData => ({
     ...formData,

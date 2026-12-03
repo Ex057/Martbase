@@ -125,8 +125,12 @@ const FLAGS: Record<string, VizFlags> = {
 
   // ---- DHIS2 bespoke ---------------------------------------------------
   ranked_variance: { isColumnBased: true },
-  cohort_cascade: { isColumnBased: true, isStacked: true },
-  stock_status: { isSingleValue: true },
+  cohort_cascade: {
+    isColumnBased: true,
+    isStacked: true,
+    hasValueFormat: true,
+  },
+  stock_status: { isSingleValue: true, hasValueFormat: true },
   age_sex_pyramid: { isColumnBased: true, isVertical: true },
 };
 
