@@ -95,6 +95,47 @@ function listAvailableDimensions(
   return [...names].map(n => [n, n] as [string, string]);
 }
 
+/**
+ * Memoise the choices array produced by the Series / Panel
+ * ``mapStateToProps`` so React sees a stable reference across
+ * renders when the author's inputs haven't changed.  Without this
+ * the SelectControl trigger receives a fresh ``choices`` array
+ * every render and rc-select logs a "Cannot update a component
+ * while rendering a different component" warning.
+ *
+ * Key is a cheap serialisation of only the inputs that actually
+ * influence the choices list.  Module-level WeakMap would work
+ * too but the key would need to be formData itself, which is
+ * shallow-cloned frequently by Superset's reducers.
+ */
+const choiceMemo = new Map<string, [string, string][]>();
+
+function memoisedChoices(
+  prefix: string,
+  key: string,
+  build: () => [string, string][],
+): [string, string][] {
+  const fullKey = `${prefix}::${key}`;
+  const cached = choiceMemo.get(fullKey);
+  if (cached) return cached;
+  const next = build();
+  // Cap the memo so long-lived explore sessions don't leak.
+  if (choiceMemo.size > 128) {
+    const firstKey = choiceMemo.keys().next().value as string | undefined;
+    if (firstKey) choiceMemo.delete(firstKey);
+  }
+  choiceMemo.set(fullKey, next);
+  return next;
+}
+
+function formDataFingerprint(formData: any): string {
+  const nameOf = (entry: unknown) => columnLabel(entry) ?? '';
+  const g = (formData?.groupby ?? []).map(nameOf).join('|');
+  const c = (formData?.columns ?? []).map(nameOf).join('|');
+  const x = nameOf(formData?.x_axis);
+  return `${g}>${c}>${x}`;
+}
+
 export function buildCategoryAxisSection(): any {
   return {
     label: t('Category Axis'),
@@ -128,27 +169,33 @@ export function buildCategoryAxisSection(): any {
             type: 'SelectControl',
             label: t('Series / Legend'),
             description: t(
-              'What drives the series split and the legend. "Auto" keeps each plugin\'s existing behaviour; "Metric names" turns selected metrics into legend entries (identical to Data Variables = On); picking a dimension groups rows by that field.',
+              'The sole control for what drives the series split and the legend. "Auto" fires the metric-names reshape when 2+ metrics are selected AND no Category Axis is set — matching the old Data Variables tri-state in Auto mode. "Metric names" always shows metrics as the legend. Picking a column uses that field as the series split.',
             ),
             renderTrigger: true,
             clearable: false,
             default: SERIES_DIM_AUTO,
             mapStateToProps: (state: any) => {
-              const panel =
-                state?.form_data?.[PANEL_DIMENSION_FORM_KEY] ?? PANEL_DIM_NONE;
-              const dimChoices = listAvailableDimensions(
-                state?.form_data ?? {},
-                panel && panel !== PANEL_DIM_NONE ? [panel] : [],
-              );
+              const fd = state?.form_data ?? {};
+              const panel = fd[PANEL_DIMENSION_FORM_KEY] ?? PANEL_DIM_NONE;
+              const key = `${formDataFingerprint(fd)}|panel=${panel}`;
               return {
-                choices: [
-                  [SERIES_DIM_AUTO, t('Auto (follow plugin default)')],
-                  [
-                    SERIES_DIM_METRIC_NAMES,
-                    t('Metric names (same as Data Variables: On)'),
-                  ],
-                  ...dimChoices,
-                ],
+                choices: memoisedChoices('series', key, () => {
+                  const dimChoices = listAvailableDimensions(
+                    fd,
+                    panel && panel !== PANEL_DIM_NONE ? [panel] : [],
+                  );
+                  return [
+                    [
+                      SERIES_DIM_AUTO,
+                      t('Auto (metric names on 2+ metrics & no x-axis)'),
+                    ] as [string, string],
+                    [
+                      SERIES_DIM_METRIC_NAMES,
+                      t('Metric names'),
+                    ] as [string, string],
+                    ...dimChoices,
+                  ];
+                }),
               };
             },
           },
@@ -159,26 +206,26 @@ export function buildCategoryAxisSection(): any {
             type: 'SelectControl',
             label: t('Panel / Small Multiples'),
             description: t(
-              'Split the chart into one facet per value of this dimension. "None" renders a single chart. (Facet rendering ships in a follow-up PR; the pick is persisted now so authors can set it up ahead of time.)',
+              'Split the chart into one facet per value of this dimension. "None" renders a single chart. Works best on long-format families (pie, funnel, treemap, sunburst, non-x_axis bar); cartesian plugins with x_axis set receive pre-pivoted rows and the facet renderer passes through — follow-up PR decodes those compound columns.',
             ),
             renderTrigger: true,
             clearable: false,
             default: PANEL_DIM_NONE,
             mapStateToProps: (state: any) => {
-              const series =
-                state?.form_data?.[SERIES_DIMENSION_FORM_KEY] ??
-                SERIES_DIM_AUTO;
+              const fd = state?.form_data ?? {};
+              const series = fd[SERIES_DIMENSION_FORM_KEY] ?? SERIES_DIM_AUTO;
               const skip =
                 series &&
                 series !== SERIES_DIM_AUTO &&
                 series !== SERIES_DIM_METRIC_NAMES
                   ? [series]
                   : [];
+              const key = `${formDataFingerprint(fd)}|series=${series}`;
               return {
-                choices: [
-                  [PANEL_DIM_NONE, t('None (single chart)')],
-                  ...listAvailableDimensions(state?.form_data ?? {}, skip),
-                ],
+                choices: memoisedChoices('panel', key, () => [
+                  [PANEL_DIM_NONE, t('None (single chart)')] as [string, string],
+                  ...listAvailableDimensions(fd, skip),
+                ]),
               };
             },
           },

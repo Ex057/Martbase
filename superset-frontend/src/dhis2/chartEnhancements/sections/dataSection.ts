@@ -32,82 +32,19 @@ export function buildDataSection(
 ): any | null {
   const rows: any[] = [];
 
-  // Categorical dimension (formerly "Data Variables") — visible tri-
-  // state control.  Decides what the chart's category axis represents:
-  //   - the metric NAMES themselves (On)
-  //   - the configured x_axis / groupby dimension (Off)
-  //   - whichever makes sense for the author's current selection (Auto)
-  // Only shown on chart families where the reshape produces something
-  // sensible. Excludes:
-  //   - isSingleValue (Big Number, Gauge, Bullet, Summary, Marquee KPI)
-  //   - isPivotTable (Pivot Table has its own row/column pivots)
-  //   - isOutlierType (outlier analysis UI owns the layout)
-  //   - isMap (choropleth shading isn't axis-mappable)
-  //   - isPresentational (Summary, Marquee, Slideshow drive their own
-  //     authored layout and setting "on" would break it)
-  //   - isMixedType (Mixed Timeseries runs two independent queries +
-  //     composes them onto a shared x-axis; pivoting them individually
-  //     bifurcates the axis, so the reshape is never useful there)
-  if (
-    !flags.isSingleValue &&
-    !flags.isPivotTable &&
-    !flags.isOutlierType &&
-    !flags.isMap &&
-    !flags.isPresentational &&
-    !flags.isMixedType
-  ) {
-    rows.push([
-      {
-        // Form-data key kept as-is for backwards-compat with saved
-        // charts; UI label is the new, author-friendly wording.
-        name: 'dhis2_use_variable_axis',
-        config: {
-          type: 'SelectControl',
-          label: t('Categorical dimension'),
-          description: t(
-            'Decides what the chart\'s category axis represents. ' +
-              '"Metric names" puts every selected metric on the axis ' +
-              'and reuses the dimension as a series split; "Dimension" ' +
-              'keeps the x-axis / dimension you configured. Auto = ' +
-              'switch to metric names when 2+ metrics are selected and ' +
-              'no x-axis is configured.',
-          ),
-          renderTrigger: true,
-          clearable: false,
-          default: 'auto',
-          choices: [
-            ['auto', t('Auto (activate with 2+ metrics & no x-axis)')],
-            ['on', t('Metric names (categories are metrics)')],
-            ['off', t('Dimension (categories are the x-axis / dimension)')],
-          ],
-        },
-      },
-    ]);
-    // Phase 3 Fix #7 — Auto-trigger mode checkbox.
-    // Exposes the implicit "2+ metrics && no x_axis" heuristic
-    // behind tri-state = Auto so authors can disable it without
-    // flipping the tri-state to Off (which would also prevent
-    // the explicit On choice from being reached by Save/Load).
-    // Default on; saved charts without the key keep their current
-    // behaviour.  Visibility-gated to tri-state = Auto so the
-    // checkbox only appears when it actually does something.
-    rows.push([
-      {
-        name: 'dhis2_variable_axis_auto_trigger',
-        config: {
-          type: 'CheckboxControl',
-          label: t('Auto-trigger on 2+ metrics'),
-          description: t(
-            'When Data Variables is set to "Auto", activate the metric-names reshape as soon as 2 or more metrics are selected. Uncheck to require an explicit "On" instead.',
-          ),
-          renderTrigger: true,
-          default: true,
-          visibility: ({ controls }: any) =>
-            (controls?.dhis2_use_variable_axis?.value ?? 'auto') === 'auto',
-        },
-      },
-    ]);
-  }
+  // Data Variables tri-state and the Auto-trigger checkbox were
+  // removed in the UX cleanup.  The Series / Legend dropdown in
+  // the Category Axis section is now the single source of truth
+  // for "what drives the series split" — it covers the same three
+  // semantics (Auto / Metric names / specific column) in a cleaner
+  // way, and it sits next to the Category Axis field-role
+  // assignment where authors expect it.
+  //
+  // Backwards compat: ``usesVariableAxis`` in selectedVariables.ts
+  // continues to honour saved charts that stored
+  // ``dhis2_use_variable_axis`` (treats it as a fallback when
+  // ``dhis2_series_dimension`` is in the Auto sentinel), so no
+  // saved chart changes its render after this cleanup.
 
   // Sort direction (every chart)
   rows.push([
