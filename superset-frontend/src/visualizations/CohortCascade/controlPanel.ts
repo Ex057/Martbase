@@ -237,25 +237,11 @@ const config: ControlPanelConfig = {
             },
           },
         ],
-        [
-          {
-            name: 'density_tier',
-            config: {
-              type: 'SelectControl',
-              label: t('Density Tier'),
-              default: 'standard',
-              choices: [
-                ['compact', t('Compact')],
-                ['standard', t('Standard')],
-                ['presentation', t('Presentation')],
-              ],
-              renderTrigger: true,
-            },
-          },
-          // null_value_text row removed in Phase 3 Fix #6 fold —
-          // shared Style's "Null value display" (freeform) owns it
-          // now via dhis2_fx_null_display + resolveNullDisplayText.
-        ],
+        // density_tier row removed in Phase 3 Fix #6 fold —
+        // shared Style's Display density owns it now via
+        // dhis2_fx_density + normalizeDensityTier.  Saved charts
+        // keep their visual density via the fallback to the
+        // legacy ``density_tier`` key.
       ],
     },
     {

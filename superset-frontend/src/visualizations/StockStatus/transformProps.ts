@@ -18,7 +18,10 @@
  */
 /* eslint-disable theme-colors/no-literal-colors */
 import { getMetricLabel, getNumberFormatter, t } from '@superset-ui/core';
-import { resolveNullDisplayText } from 'src/dhis2/chartEnhancements';
+import {
+  normalizeDensityTier,
+  resolveNullDisplayText,
+} from 'src/dhis2/chartEnhancements';
 import { resolveChartTitle } from 'src/utils/chartAutoSubtitle';
 import { dimensions, numericValue } from '../DHIS2Charts/roles';
 import {
@@ -59,7 +62,13 @@ export default function transformProps(chartProps: any): StockStatusChartProps {
     (fd as any).dhis2_fx_null_display ?? fd.null_value_text,
     '–',
   );
-  const densityTier = fd.density_tier ?? 'compact';
+  // Phase 3 Fix #6 fold — read from the shared density form key
+  // with fallback to the legacy ``density_tier`` key so saved
+  // charts render unchanged.  normalizeDensityTier maps either to
+  // the shared ``compact / comfortable / spacious`` set.
+  const densityTier = normalizeDensityTier(
+    (fd as any).dhis2_fx_density ?? fd.density_tier,
+  );
   const valueFmt = getNumberFormatter(fd.value_format || 'SMART_NUMBER');
 
   const understockThreshold = fd.understock_threshold ?? 2;
