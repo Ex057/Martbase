@@ -92,7 +92,7 @@ import { applyEnhancementsToECharts } from 'src/dhis2/chartEnhancements';
 export default function transformProps(
   rawChartProps: EchartsFunnelChartProps,
 ): FunnelChartTransformedProps {
-  const chartProps = preprocessForVariableAxis(rawChartProps, 'stage');
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'stage', { autoTrigger: false });
   const {
     formData,
     height,

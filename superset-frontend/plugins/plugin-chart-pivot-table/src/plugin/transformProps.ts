@@ -62,7 +62,12 @@ function isNumeric(key: string, data: DataRecord[] = []) {
 export default function transformProps(
   rawChartProps: ChartProps<QueryFormData>,
 ) {
-  const chartProps = preprocessForVariableAxis(rawChartProps as any, 'row');
+  // Opt-in only — auto-firing turned the flat multi-metric pivot into a
+  // "Metric"-row-dimension layout, overriding the Rows / Columns pivots
+  // the author configured.
+  const chartProps = preprocessForVariableAxis(rawChartProps as any, 'row', {
+    autoTrigger: false,
+  });
   /**
    * This function is called after a successful response has been
    * received from the chart data endpoint, and is used to transform

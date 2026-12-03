@@ -17,6 +17,7 @@ import {
 } from '@superset-ui/core';
 import { PRO_THEME_PRESET_SCHEME_ID } from 'src/theme/applyChartPalette';
 import { refreshLabelsColorMap, resetColors } from 'src/utils/colorScheme';
+import { CUSTOM_LEGEND_SCHEME_PREFIX } from 'src/utils/customLegendColorSchemes';
 
 /** Prefix used for all auto-registered DHIS2 legend scheme ids. */
 export const DHIS2_SCHEME_PREFIX = 'dhis2_legendset_';
@@ -36,6 +37,7 @@ export function isDeferredColorScheme(
   if (!schemeId) return false;
   return (
     schemeId.startsWith(DHIS2_SCHEME_PREFIX) ||
+    schemeId.startsWith(CUSTOM_LEGEND_SCHEME_PREFIX) ||
     schemeId === PRO_THEME_PRESET_SCHEME_ID
   );
 }

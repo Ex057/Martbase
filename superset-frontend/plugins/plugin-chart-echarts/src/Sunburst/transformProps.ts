@@ -163,7 +163,7 @@ import { applyEnhancementsToECharts } from 'src/dhis2/chartEnhancements';
 export default function transformProps(
   rawChartProps: EchartsSunburstChartProps,
 ): SunburstTransformedProps {
-  const chartProps = preprocessForVariableAxis(rawChartProps, 'slice');
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'slice', { autoTrigger: false });
   const {
     formData,
     height,

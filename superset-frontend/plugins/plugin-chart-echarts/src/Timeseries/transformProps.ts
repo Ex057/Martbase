@@ -129,7 +129,7 @@ export default function transformProps(
   // Selected variables bridge — when the author opts in, rewrite the
   // query result into one point per metric so the existing cartesian
   // renderer treats the metric names as its X-axis categories.
-  const chartProps = preprocessForVariableAxis(rawChartProps, 'category_x');
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'category_x', { autoTrigger: false });
   const {
     width,
     height,

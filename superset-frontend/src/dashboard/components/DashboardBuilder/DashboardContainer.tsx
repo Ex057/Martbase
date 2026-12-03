@@ -63,6 +63,7 @@ import {
 import { CHART_TYPE } from 'src/dashboard/util/componentTypes';
 import { getColorNamespace, resetColors } from 'src/utils/colorScheme';
 import { registerDHIS2SchemesForDatasources } from 'src/utils/dhis2LegendColorSchemes';
+import { syncCustomLegendSchemes } from 'src/utils/customLegendColorSchemes';
 import { NATIVE_FILTER_DIVIDER_PREFIX } from '../nativeFilters/FiltersConfigModal/utils';
 import { findTabsWithChartsInScope } from '../nativeFilters/utils';
 import { getRootLevelTabsComponent } from './utils';
@@ -126,6 +127,10 @@ const DashboardContainer: FC<DashboardContainerProps> = ({ topLevelTabs }) => {
   // src/dashboard registers these, and non-map charts have no self-registration.
   useEffect(() => {
     registerDHIS2SchemesForDatasources(datasources);
+    // Custom (admin-authored) legend sets are tenant-wide, not scoped to
+    // a datasource. The sync is idempotent and TTL-guarded so calling it
+    // here alongside the DHIS2 one is cheap.
+    syncCustomLegendSchemes().catch(() => {});
   }, [datasources]);
 
   const renderedChartIds = useRenderedChartIds();

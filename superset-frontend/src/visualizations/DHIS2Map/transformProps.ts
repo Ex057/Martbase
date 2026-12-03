@@ -515,6 +515,55 @@ function resolveCachedLegendSetDefinition(
   );
 }
 
+interface CustomLegendSetPayload {
+  uuid: string;
+  scheme_id?: string;
+  name?: string;
+  scheme_type?: 'categorical' | 'linear';
+  bands?: Array<{
+    sort_order?: number;
+    label?: string;
+    color?: string;
+    start_value?: number | null;
+    end_value?: number | null;
+  }>;
+}
+
+/** Read the warm-cache registry written by syncCustomLegendSchemes. */
+function readCachedCustomLegendSets(): CustomLegendSetPayload[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem('custom_legend_sets_registry_v1');
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as { data?: CustomLegendSetPayload[] };
+    return Array.isArray(parsed.data) ? parsed.data : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Convert a custom legend set's ordered bands into a DHIS2LegendDefinition. */
+function customLegendSetToDefinition(
+  customSet: CustomLegendSetPayload,
+): DHIS2LegendDefinition | undefined {
+  const bands = (customSet.bands || [])
+    .slice()
+    .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+  if (!bands.length) return undefined;
+  return {
+    source: 'custom_legend_set',
+    setId: customSet.uuid,
+    setName: customSet.name ?? null,
+    items: bands.map(band => ({
+      id: null,
+      label: band.label ?? null,
+      startValue: band.start_value ?? null,
+      endValue: band.end_value ?? null,
+      color: band.color || '#cccccc',
+    })),
+  } as DHIS2LegendDefinition;
+}
+
 function resolveSelectedStagedLegendDefinition(
   datasourceColumns: DatasourceColumn[],
   metricColumnName: string,
@@ -523,6 +572,22 @@ function resolveSelectedStagedLegendDefinition(
 ): DHIS2LegendDefinition | undefined {
   const availableDefinitions =
     collectStagedLegendDefinitions(datasourceColumns);
+
+  // Custom (admin-authored) legend sets take precedence over any
+  // DHIS2-synced set when the author picked `custom:<uuid>`. The
+  // custom cache is tenant-wide so we don't need the database id.
+  if (selectedLegendColumn?.startsWith('custom:')) {
+    const uuid = selectedLegendColumn.slice('custom:'.length).trim();
+    if (uuid) {
+      const customSet = readCachedCustomLegendSets().find(
+        set => set.uuid === uuid,
+      );
+      if (customSet) {
+        const customDefinition = customLegendSetToDefinition(customSet);
+        if (customDefinition) return customDefinition;
+      }
+    }
+  }
 
   const cachedLegendSetDefinition = resolveCachedLegendSetDefinition(
     stagedLegendSets,
@@ -540,6 +605,7 @@ function resolveSelectedStagedLegendDefinition(
     selectedLegendColumn &&
     selectedLegendColumn !== '__metric__' &&
     !selectedLegendColumn.startsWith('legendset:') &&
+    !selectedLegendColumn.startsWith('custom:') &&
     selectedLegendColumn.trim()
   ) {
     const matched = availableDefinitions.find(

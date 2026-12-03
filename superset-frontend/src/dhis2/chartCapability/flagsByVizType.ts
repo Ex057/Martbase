@@ -72,6 +72,7 @@ const FLAGS: Record<string, VizFlags> = {
   mixed_timeseries: {
     isDualAxis: true,
     isMultiType: true,
+    isMixedType: true,
   },
 
   // ---- Part-of-whole / composition -------------------------------------
@@ -89,8 +90,10 @@ const FLAGS: Record<string, VizFlags> = {
   big_number: { isSingleValue: true, isLegendSetType: true },
   big_number_total: { isSingleValue: true, isLegendSetType: true },
   comparison_kpi: { isSingleValue: true },
-  marquee_kpi: { isSingleValue: true },
-  summary: { isSingleValue: true },
+  marquee_kpi: { isSingleValue: true, isPresentational: true },
+  summary: { isSingleValue: true, isPresentational: true },
+  marquee: { isPresentational: true },
+  slideshow: { isPresentational: true },
   gauge_chart: {
     isSingleValue: true,
     isVertical: true,
@@ -111,10 +114,10 @@ const FLAGS: Record<string, VizFlags> = {
   tree_chart: {},
 
   // ---- Geo -------------------------------------------------------------
-  dhis2_map: {},
-  ug_maps: {},
-  country_map: {},
-  world_map: {},
+  dhis2_map: { isMap: true },
+  ug_maps: { isMap: true },
+  country_map: { isMap: true },
+  world_map: { isMap: true },
   cal_heatmap: {},
 
   // ---- Small multiples / repeated panels -------------------------------

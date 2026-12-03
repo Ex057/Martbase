@@ -83,7 +83,12 @@ import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
 export default function transformProps(
   rawChartProps: ChartProps,
 ): SlideshowChartProps {
-  const chartProps = preprocessForVariableAxis(rawChartProps as any, 'row') as ChartProps;
+  // Opt-in only — auto-firing pivoted the slideshow's flat metric list
+  // into a groupby layout, so the viewer saw one slide per metric
+  // stacked rather than cycled.
+  const chartProps = preprocessForVariableAxis(rawChartProps as any, 'row', {
+    autoTrigger: false,
+  }) as ChartProps;
   const { width, height, queriesData, formData } = chartProps;
   const fd = formData as SlideshowFormData;
 

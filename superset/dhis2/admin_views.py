@@ -100,6 +100,12 @@ class DHIS2AdminView(BaseView):
         """Redirect to the React DHIS2 SQL Workspace page."""
         return redirect(self._frontend_path("/superset/dhis2/sql-workspace/"))
 
+    @expose("/legend-sets/")
+    @has_access
+    def legend_sets(self) -> object:
+        """Redirect to the Custom Legend Sets admin page."""
+        return redirect(self._frontend_path("/superset/dhis2/legend-sets/"))
+
 dhis2_frontend_blueprint = Blueprint(
     "dhis2_frontend",
     __name__,
@@ -155,6 +161,17 @@ def dhis2_local_data() -> FlaskResponse:
 
 @dhis2_frontend_blueprint.route("/downloads/")
 def dhis2_downloads() -> FlaskResponse:
+    return _render_authenticated_shell()
+
+
+@dhis2_frontend_blueprint.route("/legend-sets/")
+def dhis2_legend_sets() -> FlaskResponse:
+    """Render the Custom Legend Sets admin shell.
+
+    Gated on the standard DHIS2 workspace permission so palette authors
+    don't need a dedicated Instance-admin role to curate reusable
+    colour schemes.
+    """
     return _render_authenticated_shell()
 
 

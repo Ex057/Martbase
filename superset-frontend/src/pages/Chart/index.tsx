@@ -47,6 +47,7 @@ import {
   registerLegendSetsAsColorSchemes,
   syncDHIS2LegendSchemesForDatabase,
 } from 'src/utils/dhis2LegendColorSchemes';
+import { syncCustomLegendSchemes } from 'src/utils/customLegendColorSchemes';
 import type Chart from 'src/types/Chart';
 import { getExploreApiParams } from './getExploreApiParams';
 
@@ -218,13 +219,24 @@ export default function ExplorePage() {
               // so a slow/hanging legend endpoint can't block the chart.
               const LEGEND_SYNC_TIMEOUT_MS = 2500;
               await Promise.race([
-                syncDHIS2LegendSchemesForDatabase(sourceDatabaseId).catch(
-                  () => {},
-                ),
+                Promise.all([
+                  syncDHIS2LegendSchemesForDatabase(sourceDatabaseId).catch(
+                    () => {},
+                  ),
+                  // Custom (admin-authored) legend sets — tenant-wide, not
+                  // scoped to a datasource. Same timeout race so a slow
+                  // registry endpoint can't stall hydration.
+                  syncCustomLegendSchemes().catch(() => {}),
+                ]),
                 new Promise(resolve => {
                   setTimeout(resolve, LEGEND_SYNC_TIMEOUT_MS);
                 }),
               ]);
+            } else {
+              // Non-DHIS2 chart: still register any custom (admin-authored)
+              // legend sets, since they apply to every chart type. Don't
+              // block hydration on this — fire-and-forget.
+              syncCustomLegendSchemes().catch(() => {});
             }
           } catch (_e) {
             // Non-fatal — legend sets fall back to column-attached legends
