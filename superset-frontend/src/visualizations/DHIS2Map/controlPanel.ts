@@ -152,9 +152,26 @@ function getLegendSetSelectionValue(legendSet: StagedLegendSet): string | null {
   return identity ? `legendset:${identity}` : null;
 }
 
+type CustomLegendBand = {
+  sort_order?: number;
+  label?: string;
+  color?: string;
+  start_value?: number | null;
+  end_value?: number | null;
+};
+
+type CustomLegendSetPayload = {
+  uuid: string;
+  scheme_id: string;
+  name: string;
+  scheme_type: 'categorical' | 'linear';
+  bands?: CustomLegendBand[];
+};
+
 function getStagedLegendChoices(
   columns: DatasourceColumn[] = [],
   legendSets: StagedLegendSet[] = [],
+  customSets: CustomLegendSetPayload[] = [],
 ) {
   const seenValues = new Set<string>();
   const choices: Array<[string, string]> = [
@@ -209,7 +226,38 @@ function getStagedLegendChoices(
     pushChoice(selectionValue, `${legendLabel} (${t('DHIS2 legend set')})`);
   });
 
+  // Custom (admin-authored) legend sets authored under Data Engine → Custom
+  // Legend Sets. Only `linear` ones are useful for map shading because they
+  // carry start/end values that drive the value-range breaks; a categorical
+  // set would just enumerate colours without ranges.
+  customSets.forEach(customSet => {
+    if (customSet.scheme_type !== 'linear') return;
+    const bands = customSet.bands || [];
+    if (!bands.length) return;
+    pushChoice(
+      `custom:${customSet.uuid}`,
+      `${customSet.name} (${t('Custom legend set')})`,
+    );
+  });
+
   return choices;
+}
+
+/** Read the warm-cache registry payload written by syncCustomLegendSchemes. */
+function readCachedCustomLegendSets(): CustomLegendSetPayload[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(
+      'custom_legend_sets_registry_v1',
+    );
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as {
+      data?: CustomLegendSetPayload[];
+    };
+    return Array.isArray(parsed.data) ? parsed.data : [];
+  } catch {
+    return [];
+  }
 }
 
 const categoricalSchemeRegistry = getCategoricalSchemeRegistry();
@@ -889,11 +937,27 @@ const config: ControlPanelConfig = {
                     );
                   }, 0);
                 }
+                // Also warm the Custom Legend Sets registry so linear
+                // admin-authored sets show up in the DHIS2 staged legend
+                // picker without needing a page reload.
+                if (typeof window !== 'undefined') {
+                  setTimeout(() => {
+                    import('src/utils/customLegendColorSchemes').then(
+                      ({ syncCustomLegendSchemes }) => {
+                        syncCustomLegendSchemes().catch(() => {
+                          // Non-fatal — picker falls back to whatever is
+                          // already in the warm cache.
+                        });
+                      },
+                    );
+                  }, 0);
+                }
 
                 return {
                   choices: getStagedLegendChoices(
                     datasourceColumns,
                     cachedLegendSets,
+                    readCachedCustomLegendSets(),
                   ),
                 };
               },
