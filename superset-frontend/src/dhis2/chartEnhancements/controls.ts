@@ -74,9 +74,17 @@ export const nullDisplayRow = [
     name: ENHANCED_FORM_KEYS.nullDisplay,
     config: {
       type: 'SelectControl',
+      // Phase 3 Fix #6 follow-up A — freeform enabled so authors
+      // can type an arbitrary display string (e.g. "—", "·", "n/d"
+      // or a locale-specific null glyph) instead of being locked
+      // to the four presets.  Unblocks folding CohortCascade /
+      // StockStatus's plugin-local ``null_value_text`` TextControl
+      // into this shared row.  Keys match the presets so saved
+      // charts resolve via resolveNullDisplayText() in callers.
+      freeform: true,
       label: t('Null value display'),
       description: t(
-        'How missing values render in tables, labels and tooltips.',
+        'How missing values render in tables, labels and tooltips. Pick a preset or type a custom string.',
       ),
       renderTrigger: true,
       default: 'dash',
@@ -89,6 +97,34 @@ export const nullDisplayRow = [
     },
   },
 ];
+
+/**
+ * Phase 3 Fix #6 follow-up A — resolve a nullDisplay form-data
+ * value to the actual display string a chart should render.  The
+ * four preset keys map to their canonical glyphs; anything else
+ * is treated as the author's freeform choice and returned as-is.
+ * Plugins that previously read ``null_value_text`` can migrate to
+ * this helper + the shared ``nullDisplay`` form key without
+ * losing the custom-text affordance.
+ */
+export function resolveNullDisplayText(
+  value: unknown,
+  fallback: string = '—',
+): string {
+  if (typeof value !== 'string' || !value.length) return fallback;
+  switch (value) {
+    case 'dash':
+      return '—';
+    case 'na':
+      return 'N/A';
+    case 'zero':
+      return '0';
+    case 'empty':
+      return '';
+    default:
+      return value;
+  }
+}
 
 export const densityRow = [
   {
