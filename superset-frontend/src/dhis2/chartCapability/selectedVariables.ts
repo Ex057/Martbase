@@ -219,22 +219,98 @@ export function preprocessForVariableAxis<T extends { formData: any; queriesData
   if (metrics.length < 2) return chartProps;
 
   const metricLabels = metrics.map(labelForMetric).filter(Boolean);
-  const rawRows: QueryRow[] =
+  let rawRows: QueryRow[] =
     chartProps.queriesData?.[0]?.data && Array.isArray(chartProps.queriesData[0].data)
       ? (chartProps.queriesData[0].data as QueryRow[])
       : [];
 
-  // The reshape only makes sense when each metric label is a direct
-  // column key in the raw rows. When the backend pivoted beforehand
-  // (x_axis + groupby set → column names like "m1, Acholi" instead of
-  // "m1"), we can't find the raw metric values and the reshape
-  // produces all-null points, yielding a blank chart. Bail out in
-  // that case — the author's current layout is already using the
-  // pivoted response, nothing to pivot a second time.
+  // Backend already pivoted? When x_axis + groupby are both set the
+  // query returns rows with compound column names like "m1, Acholi",
+  // "m2, Ankole" instead of the raw metric labels. Un-pivot in place
+  // so the rest of the reshape (which expects raw metric keys) works
+  // and the author's ON choice renders metric-names-as-category as
+  // promised. Each (x_axis, metric) combo becomes one output row and
+  // every dim value becomes a column.
   if (rawRows[0] && metricLabels.length > 0) {
-    const rowKeys = new Set(Object.keys(rawRows[0]));
-    const anyMetricFound = metricLabels.some(label => rowKeys.has(label));
-    if (!anyMetricFound) return chartProps;
+    const rowKeys = Object.keys(rawRows[0]);
+    const rowKeySet = new Set(rowKeys);
+    const anyMetricFound = metricLabels.some(label => rowKeySet.has(label));
+    if (!anyMetricFound) {
+      // Look for compound columns prefixed by a metric label and
+      // suffixed with ", <dimvalue>" — the pivotOperator convention.
+      const compoundByMetric = new Map<
+        string,
+        Array<{ column: string; dim: string }>
+      >();
+      metricLabels.forEach(label => compoundByMetric.set(label, []));
+      rowKeys.forEach(key => {
+        for (const label of metricLabels) {
+          const prefix = `${label}, `;
+          if (key.startsWith(prefix)) {
+            const dim = key.slice(prefix.length);
+            compoundByMetric.get(label)!.push({ column: key, dim });
+            break;
+          }
+        }
+      });
+      const totalCompound = Array.from(compoundByMetric.values()).reduce(
+        (n, arr) => n + arr.length,
+        0,
+      );
+      if (totalCompound === 0) {
+        // Backend didn't use the compound naming — bail out, nothing
+        // we can map safely.
+        return chartProps;
+      }
+      // Un-pivot into LONG format: one row per (input × metric × dim
+      // value). Each output row has the raw metric label as a key
+      // with its scalar value, plus a dim-column (from formData's
+      // groupby) that carries the dim value. That's the shape the
+      // WIDE-reshape path below expects — groupby values on a single
+      // key it can group on.
+      const groupbySource =
+        (formData as Record<string, unknown>).groupby ??
+        (formData as Record<string, unknown>).groupby_rows;
+      const groupbyCols = Array.isArray(groupbySource)
+        ? (groupbySource as unknown[])
+            .map(g => {
+              if (typeof g === 'string') return g;
+              if (g && typeof g === 'object') {
+                return (
+                  (g as Record<string, unknown>).label ||
+                  (g as Record<string, unknown>).column_name ||
+                  ''
+                );
+              }
+              return '';
+            })
+            .filter((g): g is string => typeof g === 'string' && !!g)
+        : [];
+      const dimColumn = groupbyCols[0] || 'dim';
+      const unpivoted: QueryRow[] = [];
+      for (const inputRow of rawRows) {
+        for (const label of metricLabels) {
+          const entries = compoundByMetric.get(label) || [];
+          entries.forEach(({ column, dim }) => {
+            // Include every metric label as a key (nulls for others)
+            // so the downstream WIDE reshape can tell "this row
+            // doesn't carry metric X" from "this row carries 0 for
+            // metric X" and doesn't overwrite a real value with a
+            // missing one.
+            const out: QueryRow = { [dimColumn]: dim };
+            metricLabels.forEach(lbl => {
+              out[lbl] = lbl === label ? inputRow[column] : null;
+            });
+            unpivoted.push(out);
+          });
+        }
+      }
+      if (unpivoted.length > 0) {
+        rawRows = unpivoted;
+      } else {
+        return chartProps;
+      }
+    }
   }
 
   // Series keys = non-metric columns on each input row. These are the
@@ -295,7 +371,15 @@ export function preprocessForVariableAxis<T extends { formData: any; queriesData
         out[group] = null;
       }
       for (const row of rawRows) {
-        out[groupKeyFor(row)] = row[label] ?? null;
+        // Only write when the row actually carries a value for this
+        // metric. Un-pivoted long-format rows have the specific
+        // metric filled and all siblings nulled; without this guard
+        // a sibling's null would clobber the real value set by an
+        // earlier row that did carry the metric.
+        const value = row[label];
+        if (value !== undefined && value !== null) {
+          out[groupKeyFor(row)] = value;
+        }
       }
       return out;
     });

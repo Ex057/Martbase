@@ -498,6 +498,55 @@ describe('chartCapability — preprocessForVariableAxis', () => {
     const result = preprocessForVariableAxis(props as any, 'category_x');
     expect(result).toBe(props);
   });
+
+  it('un-pivots backend compound columns ("<metric>, <dim>") and reshapes into one metric-row with dim columns when Data Variables is ON', () => {
+    // Slice 165 shape: backend ran GROUP BY (period, region) with 2
+    // metrics and pivoted → 1 row with 4 compound columns + period.
+    // With ON, we want metric names on the category axis and dim
+    // values as series, so the WIDE reshape produces one row per
+    // metric name with each region projected into its own column.
+    const props = {
+      formData: {
+        metrics: [
+          { label: 'Confirmed Malaria' },
+          { label: 'Microscopy Positive' },
+        ],
+      },
+      rawFormData: {
+        dhis2_use_variable_axis: 'on',
+        x_axis: 'period',
+        groupby: ['region'],
+        metrics: [
+          { label: 'Confirmed Malaria' },
+          { label: 'Microscopy Positive' },
+        ],
+      },
+      queriesData: [
+        {
+          data: [
+            {
+              period: '202611',
+              'Confirmed Malaria, Acholi': 2030,
+              'Confirmed Malaria, Ankole': 1364,
+              'Microscopy Positive, Acholi': 50,
+              'Microscopy Positive, Ankole': 73,
+            },
+          ],
+        },
+      ],
+    };
+    const result = preprocessForVariableAxis(props as any, 'category_x');
+    const resultQD = (result as any).queriesData[0];
+    expect(resultQD.data).toHaveLength(2);
+    const byVariable = (resultQD.data as any[]).reduce<Record<string, any>>(
+      (acc, row) => ({ ...acc, [row[VARIABLE_AXIS_COLUMN]]: row }),
+      {},
+    );
+    expect(byVariable['Confirmed Malaria'].Acholi).toBe(2030);
+    expect(byVariable['Confirmed Malaria'].Ankole).toBe(1364);
+    expect(byVariable['Microscopy Positive'].Acholi).toBe(50);
+    expect(byVariable['Microscopy Positive'].Ankole).toBe(73);
+  });
 });
 
 describe('chartCapability — overlap detection', () => {
