@@ -97,8 +97,18 @@ export default function DHIS2MapWithBanner(props: Props): ReactElement {
         </ValidationBanner>
       )}
       <MapArea>
-        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-        <DHIS2Map {...(rest as any)} metric={activeMetricColumn as any} />
+        {/* Keying on the active metric forces a full re-mount when the
+            viewer switches metrics. Memoised selectors inside DHIS2Map
+            (aggregated value maps, legend buckets, feature colour fn)
+            otherwise keep stale closures over the previous metric column.
+            A remount costs one extra render but guarantees the choropleth
+            repaints without a round-trip to the backend. */
+            /* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+        <DHIS2Map
+          key={String(activeMetricColumn ?? 'default')}
+          {...(rest as any)}
+          metric={activeMetricColumn as any}
+        />
         {labels.length >= 2 && (
           <FloatingSelector>
             <MetricSelector
