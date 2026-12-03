@@ -129,7 +129,7 @@ export default function transformProps(
   // Selected variables bridge — when the author opts in, rewrite the
   // query result into one point per metric so the existing cartesian
   // renderer treats the metric names as its X-axis categories.
-  const chartProps = preprocessForVariableAxis(rawChartProps, 'category_x', { autoTrigger: false });
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'category_x');
   const {
     width,
     height,
@@ -244,7 +244,24 @@ export default function transformProps(
     isPhysicalColumn(chartProps.rawFormData?.x_axis) &&
     isDefined(verboseMap[xAxisLabel])
   ) {
-    xAxisLabel = verboseMap[xAxisLabel];
+    // Only substitute to the verbose_name when the query result rows
+    // are actually keyed by the verbose label (upstream Superset path).
+    // For DHIS2 staged datasets rows stay keyed by the raw column_name
+    // ("period"), and substituting to the verbose ("Period") leaves
+    // extractSeries without a matching x-axis key — then it treats the
+    // whole row as one phantom series and the chart renders one
+    // giant concatenated legend entry (repro: slice 165 with x_axis +
+    // groupby + 2 metrics on a DHIS2 staged dataset).
+    const verbose = verboseMap[xAxisLabel];
+    const resultColnames = Array.isArray(queryData.colnames)
+      ? queryData.colnames
+      : [];
+    if (
+      resultColnames.includes(verbose) &&
+      !resultColnames.includes(xAxisLabel)
+    ) {
+      xAxisLabel = verbose;
+    }
   }
   const isHorizontal = orientation === OrientationType.Horizontal;
   const displayLabelMap: { [key: string]: string[] } = { ...labelMap };
@@ -272,13 +289,27 @@ export default function transformProps(
       {},
     );
 
-    return extractGroupbyLabel({
+    const base = extractGroupbyLabel({
       datum: labelDatum,
       groupby: stringGroupBy,
       coltypeMapping: dataTypes,
       timeFormatter: getTimeFormatter(xAxisTimeFormat),
       dhis2PeriodColumns,
     });
+
+    // When 2+ metrics are selected AND the labelMap carries a metric
+    // prefix (slice(-groupby.length) leaves the leading metric name
+    // behind), include it so the legend stays unambiguous. Without
+    // this the series "Metric1, Acholi" and "Metric2, Acholi" both
+    // format to just "Acholi" and ECharts dedupes them — halving the
+    // visible series count on x_axis + groupby + multi-metric charts
+    // (slice 165's shape).
+    const prefixLen = (labelValues?.length ?? 0) - groupBy.length;
+    if ((metrics?.length ?? 0) > 1 && prefixLen > 0 && labelValues) {
+      const metricPrefix = labelValues.slice(0, prefixLen).join(', ');
+      if (metricPrefix) return `${metricPrefix}, ${base}`;
+    }
+    return base;
   };
   const { totalStackedValues, thresholdValues } = extractDataTotalValues(
     rebasedData,

@@ -267,6 +267,7 @@ export default function transformProps(
     currentGroupBy: QueryFormColumn[],
     currentLabelMap: Record<string, string[]>,
     labelLookupKey = rawSeriesName,
+    currentMetricCount = 1,
   ): string => {
     if (!currentGroupBy.length) {
       return rawSeriesName;
@@ -291,13 +292,24 @@ export default function transformProps(
       {},
     );
 
-    return extractGroupbyLabel({
+    const base = extractGroupbyLabel({
       datum: labelDatum,
       groupby: stringGroupBy,
       coltypeMapping,
       timeFormatter: getTimeFormatter(xAxisTimeFormat),
       dhis2PeriodColumns,
     });
+
+    // Include the metric prefix when 2+ metrics are selected so each
+    // (metric × dim-value) series stays uniquely named. Without this
+    // "Metric1, Acholi" and "Metric2, Acholi" both format to "Acholi"
+    // and ECharts dedupes them. Same fix as Timeseries plugin.
+    const prefixLen = (labelValues?.length ?? 0) - currentGroupBy.length;
+    if (currentMetricCount > 1 && prefixLen > 0 && labelValues) {
+      const metricPrefix = labelValues.slice(0, prefixLen).join(', ');
+      if (metricPrefix) return `${metricPrefix}, ${base}`;
+    }
+    return base;
   };
 
   let xAxisLabel = getXAxisLabel(
@@ -477,6 +489,8 @@ export default function transformProps(
       seriesName,
       groupby,
       labelMap || {},
+      seriesName,
+      (metrics || []).length,
     );
 
     let displayName: string;
@@ -558,6 +572,7 @@ export default function transformProps(
       groupbyB,
       labelMapB || {},
       seriesName,
+      (metricsB || []).length,
     );
 
     let displayName: string;
