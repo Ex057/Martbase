@@ -372,6 +372,25 @@ describe('chartCapability — Selected variables bridge', () => {
     ).toBe(false);
   });
 
+  it('usesVariableAxis: Auto-trigger off suppresses the 2+ metrics heuristic', () => {
+    expect(
+      usesVariableAxis({
+        metrics: [{ label: 'a' }, { label: 'b' }],
+        dhis2_variable_axis_auto_trigger: false,
+      }),
+    ).toBe(false);
+  });
+
+  it('usesVariableAxis: Auto-trigger off does NOT override explicit On', () => {
+    expect(
+      usesVariableAxis({
+        dhis2_use_variable_axis: 'on',
+        metrics: [{ label: 'a' }],
+        dhis2_variable_axis_auto_trigger: false,
+      }),
+    ).toBe(true);
+  });
+
   it('usesVariableAxis: Series dim = "__auto__" falls through to tri-state', () => {
     expect(
       usesVariableAxis({
