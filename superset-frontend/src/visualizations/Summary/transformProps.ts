@@ -117,7 +117,18 @@ import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
 export default function transformProps(
   rawChartProps: any,
 ): SummaryTransformedProps {
-  const chartProps = preprocessForVariableAxis(rawChartProps, 'row');
+  // Variable-axis bridge is OPT-IN for Summary charts.
+  //
+  // Auto-triggering pivots the flat N-metric result into N rows keyed by
+  // a synthetic "Metric" groupby column, which flips Summary.tsx's
+  // `hasGroupby` to true and renders each metric as its own
+  // vertically-stacked GroupSection — bypassing the Grid layout the
+  // author selected under Customize → Layout. Authors who want the
+  // metric-names-on-rows reshape can still set dhis2_use_variable_axis
+  // to "on" explicitly; Off / Auto preserve the flat grid.
+  const chartProps = preprocessForVariableAxis(rawChartProps, 'row', {
+    autoTrigger: false,
+  });
   const { width, height, formData, queriesData } = chartProps;
   const fd = formData as SummaryChartFormData;
   const data = queriesData?.[0]?.data || [];
