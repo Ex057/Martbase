@@ -177,9 +177,23 @@ RELATIVE_PERIOD_GROUPS.forEach(group =>
   }),
 );
 
+/**
+ * Convert a raw token name into a Title-Case label with spaces as the
+ * last-resort fallback: e.g. "QUARTERS_LAST_YEAR" → "Quarters last year",
+ * "LAST_3_MONTHS" → "Last 3 months". Keeps numbers intact. Only kicks in
+ * when the token isn't in `RELATIVE_TOKEN_LABELS`, so authored labels
+ * ("Last quarter" etc.) still win.
+ */
+function humanizeRelativeToken(token: string): string {
+  if (!token) return '';
+  const lower = token.toLowerCase().replace(/_/g, ' ').trim();
+  if (!lower) return '';
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
+
 /** The human label for a relative token, e.g. "Last 4 quarters". */
 export function relativeTokenLabel(token: string): string {
-  return RELATIVE_TOKEN_LABELS[token] || '';
+  return RELATIVE_TOKEN_LABELS[token] || humanizeRelativeToken(token);
 }
 
 /**

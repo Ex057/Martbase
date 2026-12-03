@@ -224,6 +224,19 @@ export function preprocessForVariableAxis<T extends { formData: any; queriesData
       ? (chartProps.queriesData[0].data as QueryRow[])
       : [];
 
+  // The reshape only makes sense when each metric label is a direct
+  // column key in the raw rows. When the backend pivoted beforehand
+  // (x_axis + groupby set → column names like "m1, Acholi" instead of
+  // "m1"), we can't find the raw metric values and the reshape
+  // produces all-null points, yielding a blank chart. Bail out in
+  // that case — the author's current layout is already using the
+  // pivoted response, nothing to pivot a second time.
+  if (rawRows[0] && metricLabels.length > 0) {
+    const rowKeys = new Set(Object.keys(rawRows[0]));
+    const anyMetricFound = metricLabels.some(label => rowKeys.has(label));
+    if (!anyMetricFound) return chartProps;
+  }
+
   // Series keys = non-metric columns on each input row. These are the
   // groupby dimensions (e.g. region, orgUnit) that split the series.
   const metricColumnSet = new Set(metricLabels);

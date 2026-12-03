@@ -289,13 +289,27 @@ export default function transformProps(
       {},
     );
 
-    return extractGroupbyLabel({
+    const base = extractGroupbyLabel({
       datum: labelDatum,
       groupby: stringGroupBy,
       coltypeMapping: dataTypes,
       timeFormatter: getTimeFormatter(xAxisTimeFormat),
       dhis2PeriodColumns,
     });
+
+    // When 2+ metrics are selected AND the labelMap carries a metric
+    // prefix (slice(-groupby.length) leaves the leading metric name
+    // behind), include it so the legend stays unambiguous. Without
+    // this the series "Metric1, Acholi" and "Metric2, Acholi" both
+    // format to just "Acholi" and ECharts dedupes them — halving the
+    // visible series count on x_axis + groupby + multi-metric charts
+    // (slice 165's shape).
+    const prefixLen = (labelValues?.length ?? 0) - groupBy.length;
+    if ((metrics?.length ?? 0) > 1 && prefixLen > 0 && labelValues) {
+      const metricPrefix = labelValues.slice(0, prefixLen).join(', ');
+      if (metricPrefix) return `${metricPrefix}, ${base}`;
+    }
+    return base;
   };
   const { totalStackedValues, thresholdValues } = extractDataTotalValues(
     rebasedData,
