@@ -24,6 +24,8 @@ import {
   styled,
   SupersetClient,
   t,
+  isFeatureEnabled,
+  FeatureFlag,
 } from '@superset-ui/core';
 import {
   AppstoreOutlined,
@@ -456,10 +458,24 @@ const ComponentCard = styled.button<{ $active?: boolean; $depth?: number }>`
   cursor: pointer;
 `;
 
-const TinyMeta = styled.div`
+const TinyMetaStyled = styled.div`
   color: ${({ theme }) => theme.colorTextSecondary};
   font-size: 12px;
 `;
+
+/**
+ * Descriptive helper paragraph shown throughout the CMS composer.
+ * Under UI_CLEAN_MODE these first-time hints are hidden so the admin
+ * surface reads like a flat utilitarian editor; power users recover
+ * the hints via the (i) tooltip Week 3 plan step. Suppressing the
+ * wrapper removes ~17 paragraphs on the Studio tab alone.
+ */
+const TinyMeta: typeof TinyMetaStyled = (({ children, ...rest }: any) => {
+  if (isFeatureEnabled(FeatureFlag.UiCleanMode)) {
+    return null;
+  }
+  return <TinyMetaStyled {...rest}>{children}</TinyMetaStyled>;
+}) as any;
 
 const FieldLabel = styled.div`
   margin-bottom: 6px;
@@ -3862,6 +3878,13 @@ export default function CMSAdminPage() {
                   }
                 />
               </FieldBlock>
+              {isFeatureEnabled(FeatureFlag.UiCleanMode) && (
+                <FieldBlock style={{ gridColumn: '1 / -1' }}>
+                  <h3 style={{ margin: '16px 0 0', fontWeight: 600 }}>
+                    {t('Layout & access')}
+                  </h3>
+                </FieldBlock>
+              )}
               <FieldBlock>
                 <FieldLabel>{t('Page Max Width')}</FieldLabel>
                 <InputNumber
@@ -4111,6 +4134,11 @@ export default function CMSAdminPage() {
                 'These controls set the default visual language for public pages and authenticated portal views. Page Studio can still override them per page or block.',
               )}
             </TinyMeta>
+            {isFeatureEnabled(FeatureFlag.UiCleanMode) && (
+              <h3 style={{ margin: '24px 0 0', fontWeight: 600 }}>
+                {t('Appearance')}
+              </h3>
+            )}
             <FieldGrid>
               <FieldBlock>
                 <FieldLabel>{t('Accent Color')}</FieldLabel>
@@ -4457,6 +4485,11 @@ export default function CMSAdminPage() {
                 />
               </FieldBlock>
             </FieldGrid>
+            {isFeatureEnabled(FeatureFlag.UiCleanMode) && (
+              <h3 style={{ margin: '24px 0 0', fontWeight: 600 }}>
+                {t('Advanced')}
+              </h3>
+            )}
             <FieldGrid>
               <FieldBlock>
                 <FieldLabel>{t('Custom CSS')}</FieldLabel>
@@ -4779,18 +4812,26 @@ export default function CMSAdminPage() {
   return (
     <AdminShell style={SHELL_STYLE}>
       {contextHolder}
-      <TopBar>
-        <TopBarBrand>
-          <TopBarBrandIcon>
-            <LayoutOutlined />
-          </TopBarBrandIcon>
-          <div className="brand-text">
-            <span className="brand-label">{t('Portal Administration')}</span>
-            <span className="brand-title">{t('CMS Pages')}</span>
-          </div>
-        </TopBarBrand>
-        <TopBarActions>{adminActions}</TopBarActions>
-      </TopBar>
+      {/*
+        UI_CLEAN_MODE drops the green secondary TopBar entirely — the
+        CMS page title is already surfaced via the Header below, and
+        action buttons move alongside the tab bar through adminActions.
+        Non-clean mode keeps the original two-header layout.
+      */}
+      {!isFeatureEnabled(FeatureFlag.UiCleanMode) && (
+        <TopBar>
+          <TopBarBrand>
+            <TopBarBrandIcon>
+              <LayoutOutlined />
+            </TopBarBrandIcon>
+            <div className="brand-text">
+              <span className="brand-label">{t('Portal Administration')}</span>
+              <span className="brand-title">{t('CMS Pages')}</span>
+            </div>
+          </TopBarBrand>
+          <TopBarActions>{adminActions}</TopBarActions>
+        </TopBar>
+      )}
       <ShellBody>
         <TabBar>
           {adminNavItems.map(item => (
@@ -4853,14 +4894,27 @@ export default function CMSAdminPage() {
           <ContentStack>
             <Header>
               <TitleGroup>
-                <Eyebrow>{tabTitleMap[requestedTab]}</Eyebrow>
+                {/* UI_CLEAN_MODE drops the redundant Eyebrow (small gray
+                    text above the Title that just repeats the tab name)
+                    and the Subtitle (one-line description that moves
+                    into tooltips per the plan). */}
+                {!isFeatureEnabled(FeatureFlag.UiCleanMode) && (
+                  <Eyebrow>{tabTitleMap[requestedTab]}</Eyebrow>
+                )}
                 <Title>
                   {requestedTab === 'studio'
                     ? draftPage?.title || t('Page Studio')
                     : tabTitleMap[requestedTab]}
                 </Title>
-                <Subtitle>{tabSubtitleMap[requestedTab]}</Subtitle>
+                {!isFeatureEnabled(FeatureFlag.UiCleanMode) && (
+                  <Subtitle>{tabSubtitleMap[requestedTab]}</Subtitle>
+                )}
               </TitleGroup>
+              {/* In clean mode the TopBar is gone, so render the admin
+                  action buttons here next to the title. */}
+              {isFeatureEnabled(FeatureFlag.UiCleanMode) && (
+                <Space wrap>{adminActions}</Space>
+              )}
               {requestedTab === 'pages' ? (
                 <Tag color="blue">{t('%s pages', data?.pages.length || 0)}</Tag>
               ) : requestedTab === 'studio' && draftPage ? (

@@ -374,8 +374,8 @@ class SupersetAppInitializer:  # pylint: disable=too-many-public-methods
             "Databases",
             label=_("Database Connections"),
             icon="fa-database",
-            category="Data",
-            category_label=_("Data"),
+            category="Data Engine",
+            category_label=_("Data Engine"),
             menu_cond=lambda: appbuilder.sm.can_access("can_list", "DatabaseView"),
         )
         appbuilder.add_view(

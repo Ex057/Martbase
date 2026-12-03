@@ -600,9 +600,10 @@ export class ThemeController {
    * Loads and validates bootstrap theme data.
    */
   private loadBootstrapData(): BootstrapThemeData {
-    const {
-      common: { theme = {} as BootstrapThemeDataConfig },
-    } = getBootstrapData();
+    // Guard against stub bootstrap data in test environments.
+    const bootstrap = getBootstrapData() || ({} as any);
+    const { theme = {} as BootstrapThemeDataConfig } =
+      (bootstrap.common as any) || {};
 
     const { default: defaultTheme, dark: darkTheme } = theme;
 

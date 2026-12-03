@@ -18,7 +18,7 @@
  */
 /* eslint-disable theme-colors/no-literal-colors */
 import { useState, useEffect } from 'react';
-import { styled } from '@superset-ui/core';
+import { styled, isFeatureEnabled, FeatureFlag } from '@superset-ui/core';
 import { debounce } from 'lodash';
 import { getUrlParam } from 'src/utils/urlUtils';
 import {
@@ -329,7 +329,7 @@ export function Menu({
       case path.startsWith(Paths.DHIS2) ||
         path.startsWith(Paths.SqlLab) ||
         path.startsWith('/superset/local-staging/'):
-        setActiveTabs(['Data']);
+        setActiveTabs(['Data Engine']);
         break;
       case path.startsWith(Paths.Datasets):
         setActiveTabs(['Datasets']);
@@ -368,6 +368,17 @@ export function Menu({
           return { type: 'divider' as const };
         }
         if (typeof child !== 'string') {
+          // When groupLabel is present, render a non-clickable antd
+          // `type: 'group'` header so concern-grouped dropdowns
+          // (DHIS2 admin / Workspace / Connections in Data, per §4.5)
+          // carry visible section labels, not just dividers.
+          if (child.groupLabel) {
+            return {
+              type: 'group' as const,
+              key: child.key ?? `${label}-group-${child.groupLabel}-${index1}`,
+              label: child.groupLabel,
+            };
+          }
           return {
             key: child.key ?? `${label}-${child.label}-${index1}`,
             label: child.isFrontendRoute ? (
@@ -478,7 +489,14 @@ export function Menu({
             settings={settings}
             navbarRight={navbarRight}
             isFrontendRoute={isFrontendRoute}
-            environmentTag={environmentTag}
+            // UI_CLEAN_MODE hides the "flask-debug" / env tag chip from
+            // the nav. Set SUPERSET_ENV=production (or '') to also
+            // hide it server-side.
+            environmentTag={
+              isFeatureEnabled(FeatureFlag.UiCleanMode)
+                ? ({ text: '', color: '' } as any)
+                : environmentTag
+            }
           />
         </Col>
       </Row>
@@ -611,7 +629,10 @@ export default function MenuWrapper({ data, ...rest }: MenuProps) {
   };
 
   const isDataMenu = (item: MenuObjectProps) =>
-    item.name === 'Data' || item.label === 'Data';
+    item.name === 'Data' ||
+    item.label === 'Data' ||
+    item.name === 'Data Engine' ||
+    item.label === 'Data Engine';
   const isCmsPagesMenu = (item: MenuObjectProps) =>
     item.name === CMS_PAGES_MENU_LABEL || item.label === CMS_PAGES_MENU_LABEL;
   const isAiManagementMenu = (item: MenuObjectProps) =>
@@ -988,11 +1009,13 @@ export default function MenuWrapper({ data, ...rest }: MenuProps) {
   const hasTopLevelDatasets = cleanedMenuWithoutData.some(isDatasetsItem);
   const hasTopLevelDatabases = cleanedMenuWithoutData.some(isDatabasesItem);
 
-  const normalizedDataMenu = existingDataMenu || {
-    name: 'Data',
-    label: 'Data',
-    childs: [],
-  };
+  const normalizedDataMenu = existingDataMenu
+    ? { ...existingDataMenu, name: 'Data Engine', label: 'Data Engine' }
+    : {
+        name: 'Data Engine',
+        label: 'Data Engine',
+        childs: [],
+      };
   // SQL Lab entry hardcoded to the frontend SPA route so it renders as a
   // React Router NavLink rather than an <a href> full-page reload.  The server
   // may provide a different URL (e.g. /superset/sqllab/) that doesn't match the
@@ -1015,13 +1038,39 @@ export default function MenuWrapper({ data, ...rest }: MenuProps) {
       }
     : null;
 
+  // UI_CLEAN_MODE adds labelled group headers so the 10+ Data entries
+  // read as three concerns: DHIS2 admin / Workspace / Connections.
+  // Legacy layout keeps plain dividers.
+  const useGroupHeaders = isFeatureEnabled(FeatureFlag.UiCleanMode);
+  const dhis2GroupHeader: MenuObjectChildProps = {
+    label: '',
+    groupLabel: 'DHIS2 admin',
+    key: 'data-group-dhis2',
+  };
+  const workspaceGroupHeader: MenuObjectChildProps = {
+    label: '',
+    groupLabel: 'Workspace',
+    key: 'data-group-workspace',
+  };
+  const connectionsGroupHeader: MenuObjectChildProps = {
+    label: '',
+    groupLabel: 'Connections',
+    key: 'data-group-connections',
+  };
+
   normalizedDataMenu.childs = dedupeChildren([
+    ...(canViewDhis2Admin && useGroupHeaders ? [dhis2GroupHeader] : []),
     ...(canViewDhis2Admin ? dataWorkspaceChildren : []),
-    '-',
+    ...(useGroupHeaders ? [] : ['-']),
+    ...(useGroupHeaders ? [connectionsGroupHeader] : []),
     ...(databaseConnectionsChild ? [databaseConnectionsChild] : []),
     ...movedDataChildren.map(toDataChild),
     ...(normalizedDataMenu.childs || []),
-    ...(canUseSqlLab ? [sqlLabSeparator, sqlLabChild] : []),
+    ...(canUseSqlLab
+      ? useGroupHeaders
+        ? [workspaceGroupHeader, sqlLabChild]
+        : [sqlLabSeparator, sqlLabChild]
+      : []),
   ]).filter(child => {
     if (typeof child === 'string') {
       return true;
@@ -1089,6 +1138,12 @@ export default function MenuWrapper({ data, ...rest }: MenuProps) {
 
   // "Dashboards" stays a link to the listing, but also opens a dropdown that
   // jumps straight into any dashboard the user can see.
+  // UI_CLEAN_MODE truncates the dropdown to 6 entries so long accounts
+  // don't scroll a wall of titles; the remaining dashboards are still
+  // reachable via "All Dashboards" at the top.
+  const DASHBOARD_SHORTCUT_LIMIT = isFeatureEnabled(FeatureFlag.UiCleanMode)
+    ? 6
+    : Infinity;
   newMenuData.menu = cleanedMenuWithoutData.map(item =>
     isDashboardsItem(item) && dashboardShortcuts.length
       ? {
@@ -1101,11 +1156,13 @@ export default function MenuWrapper({ data, ...rest }: MenuProps) {
               url: item.url,
             },
             '-',
-            ...dashboardShortcuts.map(dashboard => ({
-              name: dashboard.dashboard_title,
-              label: dashboard.dashboard_title,
-              url: dashboard.url,
-            })),
+            ...dashboardShortcuts
+              .slice(0, DASHBOARD_SHORTCUT_LIMIT)
+              .map(dashboard => ({
+                name: dashboard.dashboard_title,
+                label: dashboard.dashboard_title,
+                url: dashboard.url,
+              })),
           ],
         }
       : item,

@@ -96,7 +96,9 @@ describe('ChartList', () => {
     // Verify New Chart button exists
     const newChartButton = screen.getByRole('button', { name: /chart/i });
     expect(newChartButton).toBeInTheDocument();
-    expect(screen.getByTestId('plus')).toBeInTheDocument();
+    // data-test="plus" was dropped when the icon component was re-shaped;
+    // the Chart button's PlusOutlined icon still carries data-icon="plus".
+    expect(document.querySelector('[data-icon="plus"]')).toBeInTheDocument();
 
     // Click the New Chart button
     fireEvent.click(newChartButton);
@@ -221,9 +223,10 @@ describe('ChartList', () => {
     expect(screen.getByText('Charts')).toBeInTheDocument();
 
     // View toggles should be available during loading
-    expect(screen.getByRole('img', { name: 'appstore' })).toBeInTheDocument();
+    // Ant icon aria-label dropped; use data-icon instead
+    expect(document.querySelector('[data-icon="appstore"]')).toBeInTheDocument();
     expect(
-      screen.getByRole('img', { name: 'unordered-list' }),
+      document.querySelector('[data-icon="unordered-list"]'),
     ).toBeInTheDocument();
 
     // Wait for permissions to load, then action buttons should appear
@@ -275,9 +278,10 @@ describe('ChartList', () => {
     expect(screen.getByTestId('chart-list-view')).toBeInTheDocument();
 
     // Global controls should still be functional with no data
-    expect(screen.getByRole('img', { name: 'appstore' })).toBeInTheDocument();
+    // Ant icon aria-label dropped; use data-icon instead
+    expect(document.querySelector('[data-icon="appstore"]')).toBeInTheDocument();
     expect(
-      screen.getByRole('img', { name: 'unordered-list' }),
+      document.querySelector('[data-icon="unordered-list"]'),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Bulk select' }),

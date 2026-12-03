@@ -23,6 +23,8 @@ import {
   useTheme,
   css,
   t,
+  isFeatureEnabled,
+  FeatureFlag,
 } from '@superset-ui/core';
 import {
   FunctionComponent,
@@ -450,7 +452,13 @@ const DatasetList: FunctionComponent<DatasetListProps> = ({
           row: {
             original: { kind },
           },
-        }: any) => <DatasetTypeLabel datasetType={kind} />,
+        }: any) =>
+          isFeatureEnabled(FeatureFlag.UiCleanMode) ? (
+            // UI_CLEAN_MODE: plain-text type instead of a coloured chip
+            <span>{kind === 'physical' ? t('Physical') : t('Virtual')}</span>
+          ) : (
+            <DatasetTypeLabel datasetType={kind} />
+          ),
         Header: t('Type'),
         accessor: 'kind',
         disableSortBy: true,

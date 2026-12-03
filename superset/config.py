@@ -527,6 +527,12 @@ DEFAULT_FEATURE_FLAGS: dict[str, bool] = {
     "TAGGING_SYSTEM": False,
     "SQLLAB_BACKEND_PERSISTENCE": True,
     "LISTVIEWS_DEFAULT_CARD_VIEW": False,
+    # UI_CLEAN_MODE — flatten AI-styled admin chrome across every top-level
+    # nav page (Home, Dashboards, Charts, Datasets, Data, Dynamic Pages,
+    # AI Management) and standardise the layout per docs/osx-dec-changes/
+    # UI_Enhancements_Plan.md. Default False so nothing changes on
+    # existing deployments. Flip to True to opt a deployment in.
+    "UI_CLEAN_MODE": False,
     # When True, this escapes HTML (rather than rendering it) in Markdown components
     "ESCAPE_MARKDOWN_HTML": False,
     "DASHBOARD_VIRTUALIZATION": True,

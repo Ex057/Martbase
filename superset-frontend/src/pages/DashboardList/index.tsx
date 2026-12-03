@@ -814,9 +814,11 @@ function DashboardList(props: DashboardListProps) {
                 }
                 renderCard={renderCard}
                 defaultViewMode={
-                  isFeatureEnabled(FeatureFlag.ListviewsDefaultCardView)
-                    ? 'card'
-                    : 'table'
+                  isFeatureEnabled(FeatureFlag.UiCleanMode)
+                    ? 'table'
+                    : isFeatureEnabled(FeatureFlag.ListviewsDefaultCardView)
+                      ? 'card'
+                      : 'table'
                 }
                 enableBulkTag={enableBulkTag}
                 bulkTagResourceName="dashboard"

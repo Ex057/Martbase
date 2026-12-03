@@ -128,6 +128,13 @@ export interface MenuObjectChildProps {
   perm?: string | boolean;
   view?: string;
   disable?: boolean;
+  /**
+   * When present, renders as a non-clickable antd `type: 'group'` header
+   * inside its parent submenu — used to label concern-grouped sub-items
+   * (e.g. "DHIS2 admin", "Workspace", "Connections" inside the Data
+   * dropdown) under UI_CLEAN_MODE.
+   */
+  groupLabel?: string;
 }
 
 export interface MenuObjectProps extends MenuObjectChildProps {
