@@ -170,6 +170,9 @@ export interface TableChartTransformedProps<D extends DataRecord = DataRecord> {
   isUsingTimeComparison?: boolean;
   basicColorFormatters?: { [Key: string]: BasicColorFormatterType }[];
   basicColorColumnFormatters?: { [Key: string]: BasicColorFormatterType }[];
+  // OA-46 wire-up — resolved threshold spec; applied as cell
+  // background in TableChart.tsx (text format stays authoritative).
+  thresholdSpec?: unknown;
   startDateOffset?: string;
   // For explore page to reset the server Pagination data
   // if server page length is changed from control panel

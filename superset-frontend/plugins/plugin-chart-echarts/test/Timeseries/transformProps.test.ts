@@ -420,6 +420,14 @@ describe('EchartsTimeseries transformProps', () => {
       areaStyle: {
         opacity: 0,
       },
+      // ensureAxisAndLegendLabels (shared enhancer) adds label.show
+      // + position when the plugin leaves `label` undefined.  Make
+      // the expected shape match what every series picks up from
+      // the shared pipeline.
+      label: {
+        show: true,
+        position: 'top',
+      },
       lineStyle: {
         opacity: 0,
       },

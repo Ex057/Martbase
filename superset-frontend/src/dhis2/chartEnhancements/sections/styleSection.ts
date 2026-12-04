@@ -28,6 +28,8 @@ export function buildStyleSection(
   flags: VizFlags,
   _vocab: VizVocabulary = getVocabularyFromFlags(flags),
 ): any {
+  // OA-16 / FX-035 — unknown viz_types fail closed.
+  if (flags.isUnknown) return null;
   const rows: any[] = [
     // Reuse title/subtitle/align controls defined in controls.ts.
     [ENHANCED_FORM_KEYS.chartTitle],

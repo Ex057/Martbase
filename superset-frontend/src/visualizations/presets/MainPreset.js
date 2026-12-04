@@ -108,6 +108,10 @@ import {
   applyChartEnhancementsGlobally,
   applyPanelFacetsGlobally,
   applyFacetedTransformPropsGlobally,
+  applyAggregationOverrideGlobally,
+  applyCompletedOnlyGlobally,
+  applyTopLimitGlobally,
+  applyPivotAliasesGlobally,
 } from 'src/dhis2/chartEnhancements';
 
 export default class MainPreset extends Preset {
@@ -253,6 +257,23 @@ export default class MainPreset extends Preset {
     // __dhis2_facets prop bag), then component (consumes it).
     applyFacetedTransformPropsGlobally();
     applyPanelFacetsGlobally();
+    // OA-08 / FX-003 — wrap every plugin's buildQuery so the author's
+    // `dhis2_fx_aggregation_type` override rewrites simple metrics
+    // before the query is assembled.  Idempotent; safe to re-run.
+    applyAggregationOverrideGlobally();
+    // OA-09 / FX-004 — wrap every plugin's buildQuery so the author's
+    // `dhis2_fx_completed_only` adds a filter on an authoritative
+    // completion column when (and only when) the dataset carries one.
+    applyCompletedOnlyGlobally();
+    // OA-10 / FX-022 — caps SQL row_limit via `dhis2_fx_top_limit`
+    // at the query stage; smaller of (authored row_limit, top_limit)
+    // wins so exports and chart render share identical scope.
+    applyTopLimitGlobally();
+    // OA-33 / FX-023 — pivot_table_v2's transformProps gets its
+    // formData pre-mapped: DHIS2 shared total/subtotal keys project
+    // onto the pivot plugin's native camelCase keys so the shared
+    // controls actually drive the renderer.
+    applyPivotAliasesGlobally();
     return this;
   }
 }

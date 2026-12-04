@@ -23,6 +23,7 @@ import { t } from '@superset-ui/core';
 import type { VizFlags } from 'src/dhis2/chartCapability';
 import { ENHANCED_FORM_KEYS } from '../types';
 import { getVocabularyFromFlags, type VizVocabulary } from '../vocabulary';
+import { hasCompletionColumn } from '../completion/completionMetadata';
 
 const DATA_SECTION_MARKER = '__dhis2_data_section__';
 
@@ -30,6 +31,10 @@ export function buildDataSection(
   flags: VizFlags,
   _vocab: VizVocabulary = getVocabularyFromFlags(flags),
 ): any | null {
+  // OA-16 / FX-035 — unknown viz_types fail closed on the shared
+  // Data section.  Author's chart stays within its plugin's native
+  // controls until the viz_type is registered.
+  if (flags.isUnknown) return null;
   const rows: any[] = [];
 
   // Data Variables tri-state and the Auto-trigger checkbox were
@@ -178,6 +183,109 @@ export function buildDataSection(
         },
       },
     ]);
+    rows.push([
+      {
+        name: ENHANCED_FORM_KEYS.regressionLoessSpan,
+        config: {
+          type: 'SelectControl',
+          label: t('LOESS span'),
+          renderTrigger: true,
+          clearable: false,
+          default: 0.5,
+          choices: [
+            [0.25, t('Narrow (0.25)')],
+            [0.5, t('Default (0.50)')],
+            [0.75, t('Wide (0.75)')],
+            [1.0, t('All points (1.00)')],
+          ],
+          description: t(
+            'Only applied when Trend line is LOESS. Larger span = smoother curve; smaller span = follows local variation.',
+          ),
+          visibility: ({ controls }: { controls: any }) =>
+            controls?.[ENHANCED_FORM_KEYS.regressionType]?.value === 'loess',
+        },
+      },
+    ]);
+    rows.push([
+      {
+        name: ENHANCED_FORM_KEYS.regressionPolynomialDegree,
+        config: {
+          type: 'SelectControl',
+          label: t('Polynomial degree'),
+          renderTrigger: true,
+          clearable: false,
+          default: 2,
+          choices: [
+            [2, t('Quadratic (2)')],
+            [3, t('Cubic (3)')],
+            [4, t('Quartic (4)')],
+          ],
+          description: t(
+            'Only applied when Trend line is Polynomial. Higher degrees need at least degree+1 distinct x values.',
+          ),
+          visibility: ({ controls }: { controls: any }) =>
+            controls?.[ENHANCED_FORM_KEYS.regressionType]?.value ===
+            'polynomial',
+        },
+      },
+    ]);
+    // Trendline styling — visible whenever a trend algorithm is set.
+    const trendlineActive = ({ controls }: { controls: any }) => {
+      const v = controls?.[ENHANCED_FORM_KEYS.regressionType]?.value;
+      return v && v !== 'none';
+    };
+    rows.push([
+      {
+        name: ENHANCED_FORM_KEYS.regressionLineStyle,
+        config: {
+          type: 'SelectControl',
+          label: t('Trend line style'),
+          renderTrigger: true,
+          clearable: false,
+          default: 'dashed',
+          choices: [
+            ['solid', t('Solid')],
+            ['dashed', t('Dashed')],
+            ['dotted', t('Dotted')],
+          ],
+          visibility: trendlineActive,
+        },
+      },
+    ]);
+    rows.push([
+      {
+        name: ENHANCED_FORM_KEYS.regressionLineWidth,
+        config: {
+          type: 'SelectControl',
+          label: t('Trend line thickness'),
+          renderTrigger: true,
+          clearable: false,
+          default: 1.5,
+          choices: [
+            [1, t('Thin')],
+            [1.5, t('Medium')],
+            [2.5, t('Thick')],
+            [4, t('Extra thick')],
+          ],
+          visibility: trendlineActive,
+        },
+      },
+    ]);
+    rows.push([
+      {
+        name: ENHANCED_FORM_KEYS.regressionLineColor,
+        config: {
+          type: 'ColorSwatchControl',
+          label: t('Trend line colour'),
+          renderTrigger: true,
+          default: '',
+          description: t(
+            'Optional colour override.  Leave blank to inherit from each series.',
+          ),
+          visibility: trendlineActive,
+        },
+      },
+    ]);
   }
 
   // Aggregation + completed-only + skip rounding (universal)
@@ -211,7 +319,27 @@ export function buildDataSection(
         label: t('Completed records only'),
         renderTrigger: false,
         default: false,
-        description: t('Exclude in-progress/unapproved records.'),
+        description: t(
+          'Exclude in-progress/unapproved records.  Requires the dataset to carry an authoritative completion column (e.g. `completed`).',
+        ),
+        // OA-09 / FX-004 — disable when the dataset carries no
+        // authoritative completion column, instead of silently
+        // offering a checkbox that produces no filter.  The audit
+        // §3 explicitly warns against conflating statuses — so we
+        // never guess which column represents completion; a dataset
+        // must declare a canonical name (completionMetadata.ts).
+        mapStateToProps: (state: any) => {
+          const ds = state?.datasource ?? null;
+          const eligible = hasCompletionColumn(ds);
+          return {
+            disabled: !eligible,
+            description: eligible
+              ? t('Exclude in-progress/unapproved records.')
+              : t(
+                  'This dataset carries no completion column, so the filter cannot be applied.  Add a `completed` column to enable.',
+                ),
+          };
+        },
       },
     },
     {

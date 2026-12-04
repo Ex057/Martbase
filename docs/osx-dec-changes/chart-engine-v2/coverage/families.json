@@ -1,0 +1,317 @@
+{
+  "baseline": "1962d14b55abbaf1e22ad369b5436d83d3479d21",
+  "status": "REFERENCE_ONLY_REFRESH_WP00",
+  "note": "No implementation or test execution asserted; discover actual HEAD and individual controls.",
+  "families": [
+    {
+      "id": "bar",
+      "name": "Bar & Column",
+      "legacy_keys": [
+        "echarts_timeseries_bar"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "line",
+      "name": "Line",
+      "legacy_keys": [
+        "echarts_timeseries_line",
+        "echarts_timeseries_smooth",
+        "echarts_timeseries_step"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "area",
+      "name": "Area",
+      "legacy_keys": [
+        "echarts_area"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "combination",
+      "name": "Combination Chart",
+      "legacy_keys": [
+        "echarts_timeseries",
+        "mixed_timeseries"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "scatter",
+      "name": "Scatter & Bubble",
+      "legacy_keys": [
+        "echarts_timeseries_scatter",
+        "bubble_v2",
+        "bubble"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "waterfall",
+      "name": "Waterfall",
+      "legacy_keys": [
+        "waterfall"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "heatmap",
+      "name": "Heatmap",
+      "legacy_keys": [
+        "heatmap_v2",
+        "cal_heatmap"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "histogram",
+      "name": "Histogram",
+      "legacy_keys": [
+        "histogram_v2"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "box",
+      "name": "Box Plot",
+      "legacy_keys": [
+        "box_plot"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "violin",
+      "name": "Violin Plot",
+      "legacy_keys": [
+        "violin_distribution"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "parallel",
+      "name": "Parallel Coordinates",
+      "legacy_keys": [
+        "para"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "radar",
+      "name": "Radar",
+      "legacy_keys": [
+        "radar"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "statistical_test",
+      "name": "Statistical Test",
+      "legacy_keys": [
+        "paired_ttest"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "control",
+      "name": "Control Chart",
+      "legacy_keys": [
+        "control_chart"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "pie",
+      "name": "Pie & Polar",
+      "legacy_keys": [
+        "pie",
+        "rose"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "funnel",
+      "name": "Funnel",
+      "legacy_keys": [
+        "funnel"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "hierarchy",
+      "name": "Hierarchy Chart",
+      "legacy_keys": [
+        "treemap_v2",
+        "sunburst_v2",
+        "partition",
+        "tree_chart"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "flow",
+      "name": "Flow Diagram",
+      "legacy_keys": [
+        "sankey_v2",
+        "chord"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "network",
+      "name": "Network Graph",
+      "legacy_keys": [
+        "graph_chart"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "word_cloud",
+      "name": "Word Cloud",
+      "legacy_keys": [
+        "word_cloud"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "cohort",
+      "name": "Cohort Cascade",
+      "legacy_keys": [
+        "cohort_cascade"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "table",
+      "name": "Table",
+      "legacy_keys": [
+        "table",
+        "ag-grid-table",
+        "time_table"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "pivot",
+      "name": "Pivot Table",
+      "legacy_keys": [
+        "pivot_table_v2",
+        "time_pivot"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "template",
+      "name": "Custom Template",
+      "legacy_keys": [
+        "handlebars"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "kpi",
+      "name": "KPI",
+      "legacy_keys": [
+        "big_number_total",
+        "big_number",
+        "pop_kpi",
+        "comparison_kpi"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "performance",
+      "name": "Performance Indicator",
+      "legacy_keys": [
+        "gauge_chart",
+        "bullet"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "metric_display",
+      "name": "Metric Display",
+      "legacy_keys": [
+        "marquee_kpi",
+        "slideshow",
+        "summary"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "ranked_variance",
+      "name": "Ranked Variance",
+      "legacy_keys": [
+        "ranked_variance"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "inventory",
+      "name": "Inventory Status",
+      "legacy_keys": [
+        "stock_status"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "gantt",
+      "name": "Gantt",
+      "legacy_keys": [
+        "gantt_chart"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "population",
+      "name": "Population Pyramid",
+      "legacy_keys": [
+        "age_sex_pyramid"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "small_multiples",
+      "name": "Small Multiples",
+      "legacy_keys": [
+        "small_multiples"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "time_analysis",
+      "name": "Time Series Analysis",
+      "legacy_keys": [
+        "compare",
+        "horizon"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "id": "map",
+      "name": "Map",
+      "legacy_keys": [
+        "dhis2_map",
+        "ug_maps",
+        "vital_maps",
+        "deck_multi",
+        "cartodiagram",
+        "country_map",
+        "world_map",
+        "mapbox",
+        "deck_arc",
+        "deck_geojson",
+        "deck_grid",
+        "deck_hex",
+        "deck_heatmap",
+        "deck_path",
+        "deck_polygon",
+        "deck_scatter",
+        "deck_screengrid",
+        "deck_contour"
+      ],
+      "status": "NOT_STARTED"
+    }
+  ]
+}

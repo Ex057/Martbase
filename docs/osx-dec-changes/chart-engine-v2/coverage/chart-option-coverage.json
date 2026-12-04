@@ -1,0 +1,5116 @@
+{
+  "generated_at": "2026-12-04T19:52:17.445Z",
+  "head": "d892db370a8d26594bdbb29438f0dd6044cab7c0",
+  "tool": "tools/chart-engine-v2/inventory-options.mjs",
+  "canonical_key_count": 64,
+  "extra_key_count": 10,
+  "scanned_file_count": 3006,
+  "summary": {
+    "WIRED": 16,
+    "SHARED_APPLY_ONLY": 43,
+    "READER_ONLY": 2,
+    "DECLARED_NO_CONSUMER": 11,
+    "UNDECLARED": 2,
+    "ORPHAN": 0
+  },
+  "diagnostics": [
+    {
+      "key": "dhis2_fx_reference_lines",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_per_metric_formatters",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 3,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_per_metric_colors",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 3,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_enabled_interactions",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_enabled_exports",
+      "status": "READER_ONLY",
+      "declaration_count": 1,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_responsive_legend",
+      "status": "READER_ONLY",
+      "declaration_count": 3,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_data_labels",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_sort_direction",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 3,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_cumulative_values",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_regression_type",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_regression_polynomial_degree",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_regression_loess_span",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_aggregation_type",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_hide_empty_rows",
+      "status": "DECLARED_NO_CONSUMER",
+      "declaration_count": 2,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_fx_hide_empty_columns",
+      "status": "DECLARED_NO_CONSUMER",
+      "declaration_count": 2,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_fx_show_column_totals",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_fx_show_row_totals",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_fx_show_column_subtotals",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_fx_show_row_subtotals",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_fx_completed_only",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_skip_rounding",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_range_axis_min",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_range_axis_max",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_range_axis_steps",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_range_axis_decimals",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_range_axis_title",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_range_axis_title_mode",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 1,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_range_axis_secondary_enabled",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_domain_axis_title",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_target_line_value",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_target_line_label",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_base_line_value",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_base_line_label",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_per_series_axis",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_per_series_type",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_color_set",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_fx_font_style",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_fx_no_space_between_columns",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_fx_legend_display_strategy",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_fx_legend_display_style",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_fx_display_density",
+      "status": "DECLARED_NO_CONSUMER",
+      "declaration_count": 2,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_fx_digit_group_separator",
+      "status": "DECLARED_NO_CONSUMER",
+      "declaration_count": 2,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_fx_fix_column_headers",
+      "status": "DECLARED_NO_CONSUMER",
+      "declaration_count": 2,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_fx_fix_row_headers",
+      "status": "DECLARED_NO_CONSUMER",
+      "declaration_count": 2,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_fx_show_hierarchy",
+      "status": "DECLARED_NO_CONSUMER",
+      "declaration_count": 2,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_fx_show_dimension_labels",
+      "status": "DECLARED_NO_CONSUMER",
+      "declaration_count": 2,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_fx_measure_criteria",
+      "status": "DECLARED_NO_CONSUMER",
+      "declaration_count": 2,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_fx_top_limit",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_outlier_analysis",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_outlier_threshold",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_threshold_mode",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 1,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_fx_threshold_direction",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 1,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_fx_threshold_fallback_color",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 1,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_series_dimension",
+      "status": "DECLARED_NO_CONSUMER",
+      "declaration_count": 2,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_panel_dimension",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 1,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_category_mode",
+      "status": "DECLARED_NO_CONSUMER",
+      "declaration_count": 2,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_fx_force_axis_legend",
+      "status": "UNDECLARED",
+      "declaration_count": 0,
+      "reader_count": 0
+    },
+    {
+      "key": "dhis2_fx_nest_compound_series",
+      "status": "UNDECLARED",
+      "declaration_count": 0,
+      "reader_count": 0
+    }
+  ],
+  "per_key": {
+    "dhis2_fx_chart_title": {
+      "camel": "chartTitle",
+      "snake": "dhis2_fx_chart_title",
+      "status": "WIRED",
+      "counts": {
+        "declaration": 3,
+        "reader": 1,
+        "query": 0,
+        "transform": 34,
+        "shared_apply": 2,
+        "test": 5,
+        "docs": 0,
+        "other": 35
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/controls.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/sections/styleSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [
+          "superset-frontend/plugins/plugin-chart-echarts/src/BigNumber/BigNumberPeriodOverPeriod/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/BigNumber/BigNumberTotal/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/BigNumber/BigNumberWithTrendline/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/BoxPlot/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Bubble/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Funnel/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Gantt/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Gauge/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Graph/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Heatmap/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Histogram/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/MixedTimeseries/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Pie/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Radar/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Sankey/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Sunburst/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Tree/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Treemap/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Waterfall/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-pivot-table/src/plugin/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-table/src/transformProps.ts",
+          "superset-frontend/src/visualizations/AgeSexPyramid/transformProps.ts",
+          "superset-frontend/src/visualizations/CohortCascade/transformProps.ts",
+          "superset-frontend/src/visualizations/ComparisonKPI/transformProps.ts",
+          "superset-frontend/src/visualizations/DHIS2Map/transformProps.ts",
+          "superset-frontend/src/visualizations/Marquee/transformProps.ts",
+          "superset-frontend/src/visualizations/Slideshow/transformProps.ts",
+          "superset-frontend/src/visualizations/SmallMultiples/transformProps.ts",
+          "superset-frontend/src/visualizations/StockStatus/transformProps.ts",
+          "superset-frontend/src/visualizations/Summary/transformProps.ts",
+          "superset-frontend/src/visualizations/TimeTable/config/transformProps/transformProps.ts",
+          "superset-frontend/src/visualizations/UGMaps/transformProps.ts",
+          "superset-frontend/src/visualizations/ViolinDistribution/transformProps.ts"
+        ],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/ChartTitleBlock.tsx",
+          "superset-frontend/src/dhis2/chartEnhancements/precedence/resolveStyle.ts"
+        ],
+        "test": [
+          "superset-frontend/plugins/plugin-chart-echarts/test/utils/chartTitle.test.ts",
+          "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/composerDedupe.test.ts",
+          "superset-frontend/src/utils/chartAutoSubtitle.test.ts"
+        ],
+        "docs": [],
+        "other": [
+          "superset-frontend/plugins/plugin-chart-echarts/src/BigNumber/BigNumberPeriodOverPeriod/PopKPI.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/BigNumber/BigNumberPeriodOverPeriod/types.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/BigNumber/BigNumberViz.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/BigNumber/types.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/constants.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/types.ts",
+          "superset-frontend/plugins/plugin-chart-pivot-table/src/PivotTableChart.tsx",
+          "superset-frontend/plugins/plugin-chart-pivot-table/src/types.ts",
+          "superset-frontend/plugins/plugin-chart-table/lib/TableChart.js",
+          "superset-frontend/plugins/plugin-chart-table/lib/transformProps.js",
+          "superset-frontend/plugins/plugin-chart-table/lib/types.d.ts",
+          "superset-frontend/plugins/plugin-chart-table/src/TableChart.tsx",
+          "superset-frontend/plugins/plugin-chart-table/src/types.ts",
+          "superset-frontend/src/explore/components/ExploreChartHeader/index.jsx",
+          "superset-frontend/src/utils/chartAutoSubtitle.ts",
+          "superset-frontend/src/visualizations/AgeSexPyramid/types.ts",
+          "superset-frontend/src/visualizations/CohortCascade/CohortCascadeViz.tsx",
+          "superset-frontend/src/visualizations/CohortCascade/types.ts",
+          "superset-frontend/src/visualizations/ComparisonKPI/types.ts",
+          "superset-frontend/src/visualizations/DHIS2Map/DHIS2Map.tsx",
+          "superset-frontend/src/visualizations/DHIS2Map/types.ts",
+          "superset-frontend/src/visualizations/Marquee/MarqueeViz.tsx",
+          "superset-frontend/src/visualizations/Marquee/types.ts",
+          "superset-frontend/src/visualizations/Slideshow/SlideshowViz.tsx",
+          "superset-frontend/src/visualizations/Slideshow/types.ts",
+          "superset-frontend/src/visualizations/SmallMultiples/SmallMultiplesViz.tsx",
+          "superset-frontend/src/visualizations/SmallMultiples/types.ts",
+          "superset-frontend/src/visualizations/StockStatus/types.ts",
+          "superset-frontend/src/visualizations/Summary/Summary.tsx",
+          "superset-frontend/src/visualizations/Summary/types.ts",
+          "superset-frontend/src/visualizations/TimeTable/TimeTable.tsx",
+          "superset-frontend/src/visualizations/TimeTable/types.ts",
+          "superset-frontend/src/visualizations/UGMaps/DHIS2Map.tsx",
+          "superset-frontend/src/visualizations/UGMaps/types.ts",
+          "superset-frontend/src/visualizations/ViolinDistribution/types.ts"
+        ]
+      }
+    },
+    "dhis2_fx_chart_subtitle": {
+      "camel": "chartSubtitle",
+      "snake": "dhis2_fx_chart_subtitle",
+      "status": "WIRED",
+      "counts": {
+        "declaration": 3,
+        "reader": 1,
+        "query": 0,
+        "transform": 3,
+        "shared_apply": 1,
+        "test": 3,
+        "docs": 0,
+        "other": 8
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/controls.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/sections/styleSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [
+          "superset-frontend/plugins/plugin-chart-table/src/transformProps.ts",
+          "superset-frontend/src/visualizations/DHIS2Map/transformProps.ts",
+          "superset-frontend/src/visualizations/UGMaps/transformProps.ts"
+        ],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/ChartTitleBlock.tsx"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts",
+          "superset-frontend/src/visualizations/DHIS2Map/transformProps.test.ts"
+        ],
+        "docs": [],
+        "other": [
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/constants.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/types.ts",
+          "superset-frontend/plugins/plugin-chart-table/lib/transformProps.js",
+          "superset-frontend/src/utils/chartAutoSubtitle.ts",
+          "superset-frontend/src/visualizations/DHIS2Map/DHIS2Map.tsx",
+          "superset-frontend/src/visualizations/DHIS2Map/types.ts",
+          "superset-frontend/src/visualizations/UGMaps/DHIS2Map.tsx",
+          "superset-frontend/src/visualizations/UGMaps/types.ts"
+        ]
+      }
+    },
+    "dhis2_fx_chart_title_align": {
+      "camel": "chartTitleAlign",
+      "snake": "dhis2_fx_chart_title_align",
+      "status": "WIRED",
+      "counts": {
+        "declaration": 3,
+        "reader": 1,
+        "query": 0,
+        "transform": 3,
+        "shared_apply": 0,
+        "test": 2,
+        "docs": 0,
+        "other": 8
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/controls.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/sections/styleSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [
+          "superset-frontend/plugins/plugin-chart-table/src/transformProps.ts",
+          "superset-frontend/src/visualizations/DHIS2Map/transformProps.ts",
+          "superset-frontend/src/visualizations/UGMaps/transformProps.ts"
+        ],
+        "shared_apply": [],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts"
+        ],
+        "docs": [],
+        "other": [
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/constants.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/types.ts",
+          "superset-frontend/plugins/plugin-chart-table/lib/transformProps.js",
+          "superset-frontend/src/utils/chartAutoSubtitle.ts",
+          "superset-frontend/src/visualizations/DHIS2Map/DHIS2Map.tsx",
+          "superset-frontend/src/visualizations/DHIS2Map/types.ts",
+          "superset-frontend/src/visualizations/UGMaps/DHIS2Map.tsx",
+          "superset-frontend/src/visualizations/UGMaps/types.ts"
+        ]
+      }
+    },
+    "dhis2_fx_chart_title_color": {
+      "camel": "chartTitleColor",
+      "snake": "dhis2_fx_chart_title_color",
+      "status": "WIRED",
+      "counts": {
+        "declaration": 1,
+        "reader": 1,
+        "query": 0,
+        "transform": 1,
+        "shared_apply": 0,
+        "test": 2,
+        "docs": 0,
+        "other": 6
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [
+          "superset-frontend/src/visualizations/DHIS2Map/transformProps.ts"
+        ],
+        "shared_apply": [],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts"
+        ],
+        "docs": [],
+        "other": [
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/types.ts",
+          "superset-frontend/src/utils/chartAutoSubtitle.ts",
+          "superset-frontend/src/visualizations/DHIS2Map/DHIS2Map.tsx",
+          "superset-frontend/src/visualizations/DHIS2Map/types.ts",
+          "superset-frontend/src/visualizations/UGMaps/DHIS2Map.tsx",
+          "superset-frontend/src/visualizations/UGMaps/types.ts"
+        ]
+      }
+    },
+    "dhis2_fx_null_display": {
+      "camel": "nullDisplay",
+      "snake": "dhis2_fx_null_display",
+      "status": "WIRED",
+      "counts": {
+        "declaration": 3,
+        "reader": 1,
+        "query": 0,
+        "transform": 2,
+        "shared_apply": 0,
+        "test": 2,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/controls.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/sections/styleSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [
+          "superset-frontend/src/visualizations/CohortCascade/transformProps.ts",
+          "superset-frontend/src/visualizations/StockStatus/transformProps.ts"
+        ],
+        "shared_apply": [],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_density": {
+      "camel": "density",
+      "snake": "dhis2_fx_density",
+      "status": "WIRED",
+      "counts": {
+        "declaration": 6,
+        "reader": 1,
+        "query": 0,
+        "transform": 4,
+        "shared_apply": 4,
+        "test": 5,
+        "docs": 0,
+        "other": 14
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/controls.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/sections/styleSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts",
+          "superset-frontend/src/visualizations/CohortCascade/controlPanel.ts",
+          "superset-frontend/src/visualizations/StockStatus/controlPanel.ts",
+          "superset-frontend/src/visualizations/ViolinDistribution/controlPanel.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [
+          "superset-frontend/src/visualizations/CohortCascade/transformProps.ts",
+          "superset-frontend/src/visualizations/StockStatus/transformProps.ts",
+          "superset-frontend/src/visualizations/Summary/transformProps.ts",
+          "superset-frontend/src/visualizations/ViolinDistribution/transformProps.ts"
+        ],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyGlobally.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/precedence/resolveStyle.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/axisLabelDensity.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.test.ts",
+          "superset-frontend/src/visualizations/ViolinDistribution/ViolinDistributionViz.test.tsx"
+        ],
+        "docs": [],
+        "other": [
+          "superset-frontend/plugins/plugin-chart-vital-maps/lib/layers/heatmap.js",
+          "superset-frontend/plugins/plugin-chart-vital-maps/src/layers/heatmap.ts",
+          "superset-frontend/src/AppGlobalStyles.tsx",
+          "superset-frontend/src/dashboard/components/GridStackGrid.tsx",
+          "superset-frontend/src/dashboard/components/Header/index.jsx",
+          "superset-frontend/src/dashboard/components/PropertiesModal/index.tsx",
+          "superset-frontend/src/dashboard/components/SliceHeader/index.tsx",
+          "superset-frontend/src/theme/density.ts",
+          "superset-frontend/src/theme/layouts/index.ts",
+          "superset-frontend/src/visualizations/Summary/control.ts",
+          "superset-frontend/src/visualizations/Summary/index.ts",
+          "superset-frontend/src/visualizations/ViolinDistribution/ViolinDistributionViz.tsx",
+          "superset-frontend/src/visualizations/ViolinDistribution/index.ts",
+          "superset-frontend/src/visualizations/ViolinDistribution/types.ts"
+        ]
+      }
+    },
+    "dhis2_fx_reference_lines": {
+      "camel": "referenceLines",
+      "snake": "dhis2_fx_reference_lines",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 5,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/controls.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/lifecycle.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/referenceLines/applyReferenceLines.multiAxis.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/referenceLines/applyReferenceLines.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_per_metric_formatters": {
+      "camel": "perMetricFormatters",
+      "snake": "dhis2_fx_per_metric_formatters",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 3,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 3,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/controls.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/sections/seriesSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/perMetric/applyPerMetric.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/perMetric/applyPerMetric.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_per_metric_colors": {
+      "camel": "perMetricColors",
+      "snake": "dhis2_fx_per_metric_colors",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 3,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 6,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/controls.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/sections/seriesSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/perMetric/applyPerMetric.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/composerDedupe.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/lifecycle.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/perMetric/applyPerMetric.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/perPanel.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_enabled_interactions": {
+      "camel": "enabledInteractions",
+      "snake": "dhis2_fx_enabled_interactions",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 2,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/controls.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/interactions/hostHooks.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/interactions/hostHooks.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_enabled_exports": {
+      "camel": "enabledExports",
+      "snake": "dhis2_fx_enabled_exports",
+      "status": "READER_ONLY",
+      "counts": {
+        "declaration": 1,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 0,
+        "test": 2,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/interactions/hostHooks.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_responsive_legend": {
+      "camel": "responsiveLegend",
+      "snake": "dhis2_fx_responsive_legend",
+      "status": "READER_ONLY",
+      "counts": {
+        "declaration": 3,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 0,
+        "test": 3,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/controls.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/sections/legendSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/legendResponsive.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_data_labels": {
+      "camel": "dataLabels",
+      "snake": "dhis2_fx_data_labels",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 6,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/controls.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/dataLabels.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/dataLabels/computePercents.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/lifecycle.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/perPanel.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_log_axis": {
+      "camel": "logAxis",
+      "snake": "dhis2_fx_log_axis",
+      "status": "WIRED",
+      "counts": {
+        "declaration": 11,
+        "reader": 1,
+        "query": 0,
+        "transform": 2,
+        "shared_apply": 1,
+        "test": 4,
+        "docs": 0,
+        "other": 3
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/plugins/plugin-chart-echarts/src/Bubble/controlPanel.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/MixedTimeseries/controlPanel.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/Area/controlPanel.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/Regular/Bar/controlPanel.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/Regular/Line/controlPanel.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/Regular/Scatter/controlPanel.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/Regular/SmoothLine/controlPanel.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/Step/controlPanel.tsx",
+          "superset-frontend/src/dhis2/chartEnhancements/controls.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/sections/axesSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [
+          "superset-frontend/plugins/plugin-chart-echarts/src/MixedTimeseries/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/transformProps.ts"
+        ],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts"
+        ],
+        "test": [
+          "superset-frontend/plugins/plugin-chart-echarts/test/MixedTimeseries/transformProps.test.ts",
+          "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/logAxis.test.ts"
+        ],
+        "docs": [],
+        "other": [
+          "superset-frontend/plugins/plugin-chart-echarts/src/MixedTimeseries/types.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/constants.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/types.ts"
+        ]
+      }
+    },
+    "dhis2_fx_sort_direction": {
+      "camel": "sortDirection",
+      "snake": "dhis2_fx_sort_direction",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 3,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 2,
+        "test": 5,
+        "docs": 0,
+        "other": 2
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/controls.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/limits/applySeriesLimitAndSort.ts"
+        ],
+        "test": [
+          "superset-frontend/src/components/Datasource/components/DatasourceEditor/components/DatasetUsageTab/DatasetUsageTab.test.tsx",
+          "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/limits/applySeriesLimitAndSort.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/perPanel.test.ts"
+        ],
+        "docs": [],
+        "other": [
+          "superset-frontend/src/components/Datasource/components/DatasourceEditor/DatasourceEditor.jsx",
+          "superset-frontend/src/components/Datasource/components/DatasourceEditor/components/DatasetUsageTab/index.tsx"
+        ]
+      }
+    },
+    "dhis2_fx_series_limit": {
+      "camel": "seriesLimit",
+      "snake": "dhis2_fx_series_limit",
+      "status": "WIRED",
+      "counts": {
+        "declaration": 3,
+        "reader": 1,
+        "query": 1,
+        "transform": 0,
+        "shared_apply": 2,
+        "test": 5,
+        "docs": 0,
+        "other": 3
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/controls.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/sections/limitsSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [
+          "superset-frontend/plugins/plugin-chart-pivot-table/src/plugin/buildQuery.ts"
+        ],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/limits/applySeriesLimitAndSort.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/limits/applySeriesLimitAndSort.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/perPanel.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/renderTrigger.test.ts"
+        ],
+        "docs": [],
+        "other": [
+          "superset-frontend/src/dhis2/chartCapability/summary.ts",
+          "superset-frontend/src/dhis2/chartCapability/truncation.ts",
+          "superset-frontend/src/dhis2/chartCapability/types.ts"
+        ]
+      }
+    },
+    "dhis2_fx_cumulative_values": {
+      "camel": "cumulativeValues",
+      "snake": "dhis2_fx_cumulative_values",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 4,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/perPanel.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/regression/cumulative.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/renderTrigger.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_regression_type": {
+      "camel": "regressionType",
+      "snake": "dhis2_fx_regression_type",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 9,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/derivedSeries.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/lifecycle.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/limits/applySeriesLimitAndSort.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/outliers/applyOutlierMarkers.e2e.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/perPanel.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/regression/applyToECharts.trend.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/regression/cumulative.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/renderTrigger.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_regression_polynomial_degree": {
+      "camel": "regressionPolynomialDegree",
+      "snake": "dhis2_fx_regression_polynomial_degree",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 2,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/regression/applyToECharts.trend.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_regression_loess_span": {
+      "camel": "regressionLoessSpan",
+      "snake": "dhis2_fx_regression_loess_span",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 2,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/regression/applyToECharts.trend.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_aggregation_type": {
+      "camel": "aggregationType",
+      "snake": "dhis2_fx_aggregation_type",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 2,
+        "test": 4,
+        "docs": 0,
+        "other": 2
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/aggregation/applyAggregationOverride.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/aggregation/applyAggregationOverrideGlobally.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/aggregation/applyAggregationOverride.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/aggregation/applyAggregationOverrideGlobally.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/renderTrigger.test.ts"
+        ],
+        "docs": [],
+        "other": [
+          "superset-frontend/src/features/datasets/AddDataset/DHIS2DatasetWizard/steps/StepDataElements.tsx",
+          "superset-frontend/src/visualizations/presets/MainPreset.js"
+        ]
+      }
+    },
+    "dhis2_fx_hide_empty_rows": {
+      "camel": "hideEmptyRows",
+      "snake": "dhis2_fx_hide_empty_rows",
+      "status": "DECLARED_NO_CONSUMER",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 0,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_hide_empty_columns": {
+      "camel": "hideEmptyColumns",
+      "snake": "dhis2_fx_hide_empty_columns",
+      "status": "DECLARED_NO_CONSUMER",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 0,
+        "test": 0,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [],
+        "test": [],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_show_column_totals": {
+      "camel": "showColumnTotals",
+      "snake": "dhis2_fx_show_column_totals",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 2,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_show_row_totals": {
+      "camel": "showRowTotals",
+      "snake": "dhis2_fx_show_row_totals",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 2,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_show_column_subtotals": {
+      "camel": "showColumnSubTotals",
+      "snake": "dhis2_fx_show_column_subtotals",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_show_row_subtotals": {
+      "camel": "showRowSubTotals",
+      "snake": "dhis2_fx_show_row_subtotals",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_completed_only": {
+      "camel": "completedOnly",
+      "snake": "dhis2_fx_completed_only",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 3,
+        "docs": 0,
+        "other": 1
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/completion/applyCompletedOnly.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/completion/applyCompletedOnly.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/renderTrigger.test.ts"
+        ],
+        "docs": [],
+        "other": [
+          "superset-frontend/src/visualizations/presets/MainPreset.js"
+        ]
+      }
+    },
+    "dhis2_fx_skip_rounding": {
+      "camel": "skipRounding",
+      "snake": "dhis2_fx_skip_rounding",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 5,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/index.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/perMetric/applyPerMetric.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/skipRounding/applySkipRounding.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/skipRounding/formatPrecision.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/skipRounding/applySkipRounding.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_range_axis_min": {
+      "camel": "rangeAxisMin",
+      "snake": "dhis2_fx_range_axis_min",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/axesSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/axisRange/applyRangeAxis.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/axisRange/applyRangeAxis.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_range_axis_max": {
+      "camel": "rangeAxisMax",
+      "snake": "dhis2_fx_range_axis_max",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/axesSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/axisRange/applyRangeAxis.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/axisRange/applyRangeAxis.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_range_axis_steps": {
+      "camel": "rangeAxisSteps",
+      "snake": "dhis2_fx_range_axis_steps",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/axesSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/axisRange/applyRangeAxis.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/axisRange/applyRangeAxis.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_range_axis_decimals": {
+      "camel": "rangeAxisDecimals",
+      "snake": "dhis2_fx_range_axis_decimals",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/axesSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/axisRange/applyRangeAxis.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/axisRange/applyRangeAxis.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_range_axis_title": {
+      "camel": "rangeAxisTitle",
+      "snake": "dhis2_fx_range_axis_title",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/axesSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/axisRange/applyRangeAxis.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/axisRange/applyRangeAxis.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_range_axis_title_mode": {
+      "camel": "rangeAxisTitleMode",
+      "snake": "dhis2_fx_range_axis_title_mode",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 1,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/axisRange/applyRangeAxis.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/axisRange/applyRangeAxis.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_range_axis_secondary_enabled": {
+      "camel": "rangeAxisSecondary",
+      "snake": "dhis2_fx_range_axis_secondary_enabled",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 2,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/axesSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/axisRange/applyRangeAxis.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/perSeries/applyPerSeries.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/perSeries/applyPerSeries.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_domain_axis_title": {
+      "camel": "domainAxisTitle",
+      "snake": "dhis2_fx_domain_axis_title",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/axesSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/axisRange/applyRangeAxis.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/axisRange/applyRangeAxis.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_target_line_value": {
+      "camel": "targetLineValue",
+      "snake": "dhis2_fx_target_line_value",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 4,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/axesSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/lifecycle.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/perPanel.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/referenceLines/applyReferenceLines.multiAxis.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/referenceLines/applyReferenceLines.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_target_line_label": {
+      "camel": "targetLineLabel",
+      "snake": "dhis2_fx_target_line_label",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/axesSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/referenceLines/applyReferenceLines.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_base_line_value": {
+      "camel": "baseLineValue",
+      "snake": "dhis2_fx_base_line_value",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 2,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/axesSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/referenceLines/applyReferenceLines.multiAxis.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/referenceLines/applyReferenceLines.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_base_line_label": {
+      "camel": "baseLineLabel",
+      "snake": "dhis2_fx_base_line_label",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/axesSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/referenceLines/applyReferenceLines.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_per_series_axis": {
+      "camel": "perSeriesAxis",
+      "snake": "dhis2_fx_per_series_axis",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/seriesSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/perSeries/applyPerSeries.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/perSeries/applyPerSeries.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_per_series_type": {
+      "camel": "perSeriesType",
+      "snake": "dhis2_fx_per_series_type",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/seriesSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/perSeries/applyPerSeries.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/perSeries/applyPerSeries.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_color_set": {
+      "camel": "colorSet",
+      "snake": "dhis2_fx_color_set",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 2,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/styleSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/lifecycle.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_font_style": {
+      "camel": "fontStyle",
+      "snake": "dhis2_fx_font_style",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 1,
+        "docs": 0,
+        "other": 1
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/styleSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.test.ts"
+        ],
+        "docs": [],
+        "other": [
+          "superset-frontend/plugins/plugin-chart-echarts/src/Graph/constants.ts"
+        ]
+      }
+    },
+    "dhis2_fx_no_space_between_columns": {
+      "camel": "noSpaceBetweenColumns",
+      "snake": "dhis2_fx_no_space_between_columns",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/styleSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_legend_set": {
+      "camel": "legendSet",
+      "snake": "dhis2_fx_legend_set",
+      "status": "WIRED",
+      "counts": {
+        "declaration": 4,
+        "reader": 0,
+        "query": 0,
+        "transform": 2,
+        "shared_apply": 0,
+        "test": 0,
+        "docs": 0,
+        "other": 4
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/legendSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts",
+          "superset-frontend/src/visualizations/DHIS2Map/controlPanel.ts",
+          "superset-frontend/src/visualizations/UGMaps/controlPanel.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [
+          "superset-frontend/src/visualizations/DHIS2Map/transformProps.ts",
+          "superset-frontend/src/visualizations/UGMaps/transformProps.ts"
+        ],
+        "shared_apply": [],
+        "test": [],
+        "docs": [],
+        "other": [
+          "superset-frontend/src/explore/components/controls/ColorBreakpointsControl/index.tsx",
+          "superset-frontend/src/pages/CustomLegendSets/index.tsx",
+          "superset-frontend/src/utils/customLegendColorSchemes.ts",
+          "superset-frontend/src/utils/dhis2LegendColorSchemes.ts"
+        ]
+      }
+    },
+    "dhis2_fx_legend_display_strategy": {
+      "camel": "legendDisplayStrategy",
+      "snake": "dhis2_fx_legend_display_strategy",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/legendSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_legend_display_style": {
+      "camel": "legendDisplayStyle",
+      "snake": "dhis2_fx_legend_display_style",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/legendSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_display_density": {
+      "camel": "displayDensity",
+      "snake": "dhis2_fx_display_density",
+      "status": "DECLARED_NO_CONSUMER",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 0,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/styleSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_font_size": {
+      "camel": "fontSize",
+      "snake": "dhis2_fx_font_size",
+      "status": "WIRED",
+      "counts": {
+        "declaration": 4,
+        "reader": 0,
+        "query": 0,
+        "transform": 9,
+        "shared_apply": 3,
+        "test": 4,
+        "docs": 0,
+        "other": 137
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/plugins/plugin-chart-echarts/src/Gauge/controlPanel.tsx",
+          "superset-frontend/src/dhis2/chartEnhancements/sections/styleSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts",
+          "superset-frontend/src/visualizations/CohortCascade/controlPanel.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [
+          "superset-frontend/plugins/plugin-chart-echarts/src/Gauge/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Pie/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Sunburst/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Treemap/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-word-cloud/src/plugin/transformProps.ts",
+          "superset-frontend/src/visualizations/AgeSexPyramid/transformProps.ts",
+          "superset-frontend/src/visualizations/CohortCascade/transformProps.ts",
+          "superset-frontend/src/visualizations/ControlChart/transformProps.ts",
+          "superset-frontend/src/visualizations/RankedVariance/transformProps.ts"
+        ],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/withPanelFacets.tsx"
+        ],
+        "test": [
+          "superset-frontend/plugins/plugin-chart-echarts/src/utils/themeOverrides.test.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/test/Gauge/transformProps.test.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/test/utils/series.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.test.ts"
+        ],
+        "docs": [],
+        "other": [
+          "superset-frontend/plugins/legacy-preset-chart-deckgl/src/components/Tooltip.tsx",
+          "superset-frontend/plugins/legacy-preset-chart-deckgl/src/layers/Screengrid/Screengrid.tsx",
+          "superset-frontend/plugins/legacy-preset-chart-deckgl/src/utilities/HandlebarsRenderer.tsx",
+          "superset-frontend/plugins/legacy-preset-chart-nvd3/lib/ReactNVD3.js",
+          "superset-frontend/plugins/legacy-preset-chart-nvd3/src/ReactNVD3.jsx",
+          "superset-frontend/plugins/plugin-chart-ag-grid-table/lib/AgGridTable/components/CustomHeader.js",
+          "superset-frontend/plugins/plugin-chart-ag-grid-table/lib/styles/index.js",
+          "superset-frontend/plugins/plugin-chart-ag-grid-table/src/AgGridTable/components/CustomHeader.tsx",
+          "superset-frontend/plugins/plugin-chart-ag-grid-table/src/styles/index.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/BigNumber/BigNumberPeriodOverPeriod/PopKPI.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/BigNumber/BigNumberViz.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Gauge/types.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Graph/constants.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Tree/constants.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/utils/chartTitle.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/utils/series.ts",
+          "superset-frontend/plugins/plugin-chart-pivot-table/src/PivotTableChart.tsx",
+          "superset-frontend/plugins/plugin-chart-vital-maps/lib/components/BasemapSwitcher.js",
+          "superset-frontend/plugins/plugin-chart-vital-maps/lib/components/LayerPanel.js",
+          "superset-frontend/plugins/plugin-chart-vital-maps/lib/components/LegendPanel.js",
+          "superset-frontend/plugins/plugin-chart-vital-maps/lib/components/MapStatusBar.js",
+          "superset-frontend/plugins/plugin-chart-vital-maps/lib/components/TooltipCard.js",
+          "superset-frontend/plugins/plugin-chart-vital-maps/lib/components/VitalMapsChart.js",
+          "superset-frontend/plugins/plugin-chart-vital-maps/lib/components/ZoomControls.js",
+          "superset-frontend/plugins/plugin-chart-vital-maps/lib/layers/labels.d.ts",
+          "superset-frontend/plugins/plugin-chart-vital-maps/lib/layers/labels.js",
+          "superset-frontend/plugins/plugin-chart-vital-maps/src/components/BasemapSwitcher.tsx",
+          "superset-frontend/plugins/plugin-chart-vital-maps/src/components/LayerPanel.tsx",
+          "superset-frontend/plugins/plugin-chart-vital-maps/src/components/LegendPanel.tsx",
+          "superset-frontend/plugins/plugin-chart-vital-maps/src/components/MapStatusBar.tsx",
+          "superset-frontend/plugins/plugin-chart-vital-maps/src/components/TooltipCard.tsx",
+          "superset-frontend/plugins/plugin-chart-vital-maps/src/components/VitalMapsChart.tsx",
+          "superset-frontend/plugins/plugin-chart-vital-maps/src/components/ZoomControls.tsx",
+          "superset-frontend/plugins/plugin-chart-vital-maps/src/layers/labels.ts",
+          "superset-frontend/plugins/plugin-chart-word-cloud/lib/chart/WordCloud.d.ts",
+          "superset-frontend/plugins/plugin-chart-word-cloud/lib/chart/WordCloud.js",
+          "superset-frontend/plugins/plugin-chart-word-cloud/lib/plugin/transformProps.js",
+          "superset-frontend/plugins/plugin-chart-word-cloud/src/chart/WordCloud.tsx",
+          "superset-frontend/src/SqlLab/components/KeyboardShortcutButton/index.tsx",
+          "superset-frontend/src/SqlLab/components/ResultSet/index.tsx",
+          "superset-frontend/src/SqlLab/components/SqlEditor/index.tsx",
+          "superset-frontend/src/components/ChartTitleBlock/ChartTitleBlock.tsx",
+          "superset-frontend/src/components/GridTable/index.tsx",
+          "superset-frontend/src/components/ListView/Filters/NumericalRange.tsx",
+          "superset-frontend/src/components/Modal/ModalFormField.tsx",
+          "superset-frontend/src/dashboard/components/ColorSchemeSelect.tsx",
+          "superset-frontend/src/dashboard/components/FiltersBadge/Styles.tsx",
+          "superset-frontend/src/dashboard/components/MissingChart.jsx",
+          "superset-frontend/src/dashboard/components/SliceHeader/index.tsx",
+          "superset-frontend/src/dashboard/components/SliceHeaderControls/index.tsx",
+          "superset-frontend/src/dashboard/components/filterscope/FilterScopeSelector.jsx",
+          "superset-frontend/src/dashboard/components/gridComponents/Block/Block.tsx",
+          "superset-frontend/src/dashboard/components/menu/HoverMenu.tsx",
+          "superset-frontend/src/dashboard/components/menu/WithPopoverMenu.tsx",
+          "superset-frontend/src/dashboard/components/nativeFilters/ChartCustomization/GroupByFilterCard.tsx",
+          "superset-frontend/src/dashboard/components/nativeFilters/FilterBar/CrossFilters/VerticalCollapse.tsx",
+          "superset-frontend/src/dashboard/components/nativeFilters/FilterBar/FilterControls/FilterControl.tsx",
+          "superset-frontend/src/dashboard/components/nativeFilters/FilterBar/FilterControls/FilterControls.tsx",
+          "superset-frontend/src/dashboard/components/nativeFilters/FilterBar/FilterControls/FilterDivider.tsx",
+          "superset-frontend/src/dashboard/components/nativeFilters/FiltersConfigModal/DraggableFilter.tsx",
+          "superset-frontend/src/dashboard/components/nativeFilters/FiltersConfigModal/FiltersConfigForm/FilterDependencies.tsx",
+          "superset-frontend/src/dhis2/chartCapability/types.ts",
+          "superset-frontend/src/explore/components/ControlPanelsContainer.tsx",
+          "superset-frontend/src/explore/components/DatasourcePanel/DatasourcePanelItem.tsx",
+          "superset-frontend/src/explore/components/ExploreViewContainer/index.jsx",
+          "superset-frontend/src/explore/components/controls/ColorBreakpointsControl/ColorBreakpointPopoverControl.tsx",
+          "superset-frontend/src/explore/components/controls/ColorBreakpointsControl/index.tsx",
+          "superset-frontend/src/explore/components/controls/ColorSchemeControl/index.tsx",
+          "superset-frontend/src/explore/components/controls/ColumnConfigControl/ColumnConfigControl.tsx",
+          "superset-frontend/src/explore/components/controls/ColumnConfigControl/ColumnConfigItem.tsx",
+          "superset-frontend/src/explore/components/controls/ColumnConfigControl/ControlForm/index.tsx",
+          "superset-frontend/src/explore/components/controls/ComparisonRangeLabel.tsx",
+          "superset-frontend/src/explore/components/controls/DHIS2ColumnFilterControl/index.tsx",
+          "superset-frontend/src/explore/components/controls/DateFilterControl/components/DateFunctionTooltip.tsx",
+          "superset-frontend/src/explore/components/controls/SummaryImageAssetsControl.tsx",
+          "superset-frontend/src/features/ai/AIInsightPanel.tsx",
+          "superset-frontend/src/features/alerts/AlertReportModal.tsx",
+          "superset-frontend/src/features/alerts/components/NotificationMethod.tsx",
+          "superset-frontend/src/features/allEntities/AllEntitiesTable.tsx",
+          "superset-frontend/src/features/databases/DatabaseModal/DatabaseConnectionForm/DHIS2AuthenticationFields.tsx",
+          "superset-frontend/src/features/databases/DatabaseModal/styles.ts",
+          "superset-frontend/src/features/datasets/AddDataset/DHIS2DatasetWizard/index.tsx",
+          "superset-frontend/src/features/datasets/AddDataset/DHIS2DatasetWizard/steps/StepColumnPreview.tsx",
+          "superset-frontend/src/features/datasets/AddDataset/DHIS2DatasetWizard/steps/StepDataElements.tsx",
+          "superset-frontend/src/features/datasets/AddDataset/DHIS2DatasetWizard/steps/StepDataPreview.tsx",
+          "superset-frontend/src/features/datasets/AddDataset/DHIS2DatasetWizard/steps/StepInfo.tsx",
+          "superset-frontend/src/features/datasets/AddDataset/DHIS2DatasetWizard/steps/StepInstances.tsx",
+          "superset-frontend/src/features/datasets/AddDataset/DHIS2DatasetWizard/steps/StepLevelMapping.tsx",
+          "superset-frontend/src/features/datasets/AddDataset/DHIS2DatasetWizard/steps/StepOrgUnits.tsx",
+          "superset-frontend/src/features/datasets/AddDataset/DHIS2DatasetWizard/steps/StepPeriods.tsx",
+          "superset-frontend/src/features/datasets/AddDataset/DHIS2DatasetWizard/steps/StepSave.tsx",
+          "superset-frontend/src/features/datasets/AddDataset/DHIS2DatasetWizard/steps/StepVariableMapping.tsx",
+          "superset-frontend/src/features/datasets/AddDataset/DHIS2ParameterBuilder/OuSelector.tsx",
+          "superset-frontend/src/features/datasets/AddDataset/DHIS2ParameterBuilder/index.tsx",
+          "superset-frontend/src/features/datasets/DatasetSelectLabel/index.tsx",
+          "superset-frontend/src/features/dhis2/SyncProgressPanel.tsx",
+          "superset-frontend/src/features/dhis2/VariableDisaggregationEditor.tsx",
+          "superset-frontend/src/features/dhis2/WorkerStatusBanner.tsx",
+          "superset-frontend/src/features/queries/QueryPreviewModal.tsx",
+          "superset-frontend/src/features/queries/SavedQueryPreviewModal.tsx",
+          "superset-frontend/src/filters/components/Range/RangeFilterPlugin.tsx",
+          "superset-frontend/src/pages/AIManagement/LocalAIModelHub.tsx",
+          "superset-frontend/src/pages/AIManagement/index.tsx",
+          "superset-frontend/src/pages/CMSAdminPage/BlockStudio.tsx",
+          "superset-frontend/src/pages/CMSAdminPage/index.tsx",
+          "superset-frontend/src/pages/ChartCreation/index.tsx",
+          "superset-frontend/src/pages/ChartList/index.tsx",
+          "superset-frontend/src/pages/CustomLegendSets/index.tsx",
+          "superset-frontend/src/pages/DHIS2Downloads/index.tsx",
+          "superset-frontend/src/pages/DHIS2Health/index.tsx",
+          "superset-frontend/src/pages/DHIS2LocalMetadata/index.tsx",
+          "superset-frontend/src/pages/DHIS2SqlWorkspace/index.tsx",
+          "superset-frontend/src/pages/DHIS2SyncHistory/index.tsx",
+          "superset-frontend/src/pages/LocalStagingSettings/index.tsx",
+          "superset-frontend/src/pages/PublicLandingPage/BlockRenderer.tsx",
+          "superset-frontend/src/pages/PublicLandingPage/config.ts",
+          "superset-frontend/src/visualizations/ComparisonKPI/ComparisonKPIViz.tsx",
+          "superset-frontend/src/visualizations/DHIS2Map/DHIS2Map.tsx",
+          "superset-frontend/src/visualizations/DHIS2Map/components/BaseMaps.tsx",
+          "superset-frontend/src/visualizations/DHIS2Map/components/DataPreviewPanel.tsx",
+          "superset-frontend/src/visualizations/DHIS2Map/components/LabelLayer.tsx",
+          "superset-frontend/src/visualizations/DHIS2Map/components/LegendPanel.tsx",
+          "superset-frontend/src/visualizations/DHIS2Map/components/MapCompass.tsx",
+          "superset-frontend/src/visualizations/Marquee/MarqueeViz.tsx",
+          "superset-frontend/src/visualizations/Slideshow/SlideshowViz.tsx",
+          "superset-frontend/src/visualizations/SmallMultiples/MiniMapPanel.tsx",
+          "superset-frontend/src/visualizations/SmallMultiples/SmallMultiplesViz.tsx",
+          "superset-frontend/src/visualizations/SmallMultiples/chartOptions.ts",
+          "superset-frontend/src/visualizations/TimeTable/components/SparklineCell/SparklineCell.tsx",
+          "superset-frontend/src/visualizations/TimeTable/utils/sparklineHelpers/sparklineHelpers.ts",
+          "superset-frontend/src/visualizations/UGMaps/DHIS2Map.tsx",
+          "superset-frontend/src/visualizations/UGMaps/components/BaseMaps.tsx",
+          "superset-frontend/src/visualizations/UGMaps/components/DataPreviewPanel.tsx",
+          "superset-frontend/src/visualizations/UGMaps/components/LegendPanel.tsx",
+          "superset-frontend/src/visualizations/UGMaps/components/MapCompass.tsx",
+          "superset-frontend/src/visualizations/ViolinDistribution/ViolinDistributionViz.tsx",
+          "superset-frontend/src/visualizations/mapExport/MapExportLayout.tsx"
+        ]
+      }
+    },
+    "dhis2_fx_digit_group_separator": {
+      "camel": "digitGroupSeparator",
+      "snake": "dhis2_fx_digit_group_separator",
+      "status": "DECLARED_NO_CONSUMER",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 0,
+        "test": 0,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/styleSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [],
+        "test": [],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_fix_column_headers": {
+      "camel": "fixColumnHeaders",
+      "snake": "dhis2_fx_fix_column_headers",
+      "status": "DECLARED_NO_CONSUMER",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 0,
+        "test": 0,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/styleSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [],
+        "test": [],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_fix_row_headers": {
+      "camel": "fixRowHeaders",
+      "snake": "dhis2_fx_fix_row_headers",
+      "status": "DECLARED_NO_CONSUMER",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 0,
+        "test": 0,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/styleSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [],
+        "test": [],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_show_hierarchy": {
+      "camel": "showHierarchy",
+      "snake": "dhis2_fx_show_hierarchy",
+      "status": "DECLARED_NO_CONSUMER",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 0,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/styleSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_show_dimension_labels": {
+      "camel": "showDimensionLabels",
+      "snake": "dhis2_fx_show_dimension_labels",
+      "status": "DECLARED_NO_CONSUMER",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 0,
+        "test": 0,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [],
+        "test": [],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_measure_criteria": {
+      "camel": "measureCriteria",
+      "snake": "dhis2_fx_measure_criteria",
+      "status": "DECLARED_NO_CONSUMER",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 0,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/limitsSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/renderTrigger.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_top_limit": {
+      "camel": "topLimit",
+      "snake": "dhis2_fx_top_limit",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 3,
+        "docs": 0,
+        "other": 1
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/limitsSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/limits/applyTopLimit.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/limits/applyTopLimit.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/renderTrigger.test.ts"
+        ],
+        "docs": [],
+        "other": [
+          "superset-frontend/src/visualizations/presets/MainPreset.js"
+        ]
+      }
+    },
+    "dhis2_fx_outlier_analysis": {
+      "camel": "outlierAnalysis",
+      "snake": "dhis2_fx_outlier_analysis",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 3,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/outliersSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/outliers/applyOutlierMarkers.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/lifecycle.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/outliers/applyOutlierMarkers.e2e.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/perPanel.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_outlier_threshold": {
+      "camel": "outlierThreshold",
+      "snake": "dhis2_fx_outlier_threshold",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 2,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/outliersSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/outliers/applyOutlierMarkers.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/lifecycle.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/outliers/applyOutlierMarkers.e2e.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_threshold_mode": {
+      "camel": "thresholdMode",
+      "snake": "dhis2_fx_threshold_mode",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 1,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 2,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/applyThresholds.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/thresholds.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/thresholds.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_threshold_direction": {
+      "camel": "thresholdDirection",
+      "snake": "dhis2_fx_threshold_direction",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 1,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 2,
+        "test": 0,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/applyThresholds.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/thresholds.ts"
+        ],
+        "test": [],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_thresholds": {
+      "camel": "thresholds",
+      "snake": "dhis2_fx_thresholds",
+      "status": "WIRED",
+      "counts": {
+        "declaration": 1,
+        "reader": 0,
+        "query": 0,
+        "transform": 2,
+        "shared_apply": 5,
+        "test": 4,
+        "docs": 0,
+        "other": 6
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [
+          "superset-frontend/plugins/plugin-chart-echarts/src/Graph/transformProps.ts",
+          "superset-frontend/src/visualizations/RankedVariance/transformProps.ts"
+        ],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/index.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/applyThresholds.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/resolveCellStyle.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/thresholds.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/applyThresholds.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/lifecycle.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/resolveCellStyle.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/thresholds.test.ts"
+        ],
+        "docs": [],
+        "other": [
+          "superset-frontend/src/dhis2/chartCapability/capabilities.ts",
+          "superset-frontend/src/explore/components/controls/ColorBreakpointsControl/colorBreakpointUtils.ts",
+          "superset-frontend/src/explore/components/controls/ColorBreakpointsControl/index.tsx",
+          "superset-frontend/src/features/ai/AIInsightPanel.tsx",
+          "superset-frontend/src/visualizations/DHIS2Map/utils.ts",
+          "superset-frontend/src/visualizations/UGMaps/utils.ts"
+        ]
+      }
+    },
+    "dhis2_fx_threshold_fallback_color": {
+      "camel": "thresholdFallbackColor",
+      "snake": "dhis2_fx_threshold_fallback_color",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 1,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 2,
+        "test": 0,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/applyThresholds.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/thresholds.ts"
+        ],
+        "test": [],
+        "docs": [],
+        "other": []
+      }
+    },
+    "x_axis": {
+      "camel": "xAxis",
+      "snake": "x_axis",
+      "status": "WIRED",
+      "counts": {
+        "declaration": 17,
+        "reader": 0,
+        "query": 4,
+        "transform": 14,
+        "shared_apply": 8,
+        "test": 61,
+        "docs": 0,
+        "other": 38
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/plugins/legacy-plugin-chart-calendar/src/controlPanel.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/BigNumber/BigNumberWithTrendline/controlPanel.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Bubble/controlPanel.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Gantt/controlPanel.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Heatmap/controlPanel.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Histogram/controlPanel.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/MixedTimeseries/controlPanel.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/Area/controlPanel.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/Regular/Bar/controlPanel.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/Regular/Line/controlPanel.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/Regular/Scatter/controlPanel.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/Regular/SmoothLine/controlPanel.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/Step/controlPanel.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Waterfall/controlPanel.tsx",
+          "superset-frontend/src/dhis2/chartEnhancements/sections/categoryAxisSection.ts",
+          "superset-frontend/src/visualizations/ControlChart/controlPanel.ts",
+          "superset-frontend/src/visualizations/SmallMultiples/controlPanel.ts"
+        ],
+        "reader": [],
+        "query": [
+          "superset-frontend/plugins/plugin-chart-echarts/src/Heatmap/buildQuery.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Waterfall/buildQuery.ts",
+          "superset-frontend/src/visualizations/ControlChart/buildQuery.ts",
+          "superset-frontend/src/visualizations/SmallMultiples/buildQuery.ts"
+        ],
+        "transform": [
+          "superset-frontend/plugins/plugin-chart-echarts/src/BigNumber/BigNumberWithTrendline/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/BoxPlot/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Bubble/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Gantt/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Heatmap/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Histogram/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/MixedTimeseries/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/transformProps.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Waterfall/transformProps.ts",
+          "superset-frontend/src/visualizations/AgeSexPyramid/transformProps.ts",
+          "superset-frontend/src/visualizations/ControlChart/transformProps.ts",
+          "superset-frontend/src/visualizations/DHIS2Charts/transformProps.ts",
+          "superset-frontend/src/visualizations/RankedVariance/transformProps.ts",
+          "superset-frontend/src/visualizations/SmallMultiples/transformProps.ts"
+        ],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyGlobally.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/axisRange/applyRangeAxis.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/dataLabels/computePercents.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/limits/applySeriesLimitAndSort.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/outliers/applyOutlierMarkers.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/perSeries/applyPerSeries.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/applyThresholds.ts"
+        ],
+        "test": [
+          "superset-frontend/plugins/plugin-chart-cartodiagram/test/plugin/transformProps.test.ts",
+          "superset-frontend/plugins/plugin-chart-cartodiagram/test/util/transformPropsUtil.test.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/MixedTimeseries/buildQuery.test.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/buildQuery.test.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/utils/themeOverrides.test.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/test/Gantt/transformProps.test.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/test/Heatmap/transformProps.test.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/test/MixedTimeseries/buildQuery.test.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/test/MixedTimeseries/transformProps.test.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/test/Timeseries/Bar/controlPanel.test.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/test/Timeseries/Bar/transformProps.test.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/test/Timeseries/buildQuery.test.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/test/Timeseries/transformProps.test.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/test/Waterfall/buildQuery.test.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/test/Waterfall/transformProps.test.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/test/utils/series.test.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/test/utils/transformers.test.ts",
+          "superset-frontend/src/dashboard/components/nativeFilters/FiltersConfigModal/FiltersConfigForm/FilterScope/utils.test.ts",
+          "superset-frontend/src/dhis2/chartCapability/acceptanceMatrix.test.ts",
+          "superset-frontend/src/dhis2/chartCapability/chartCapability.test.ts",
+          "superset-frontend/src/dhis2/chartCapability/resolveChartLayout.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/applyGlobally.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/axisLabelDensity.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/axisRange/applyRangeAxis.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/composerDedupe.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/dataLabels.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/dataLabels/computePercents.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/derivedSeries.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/legendResponsive.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/lifecycle.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/limits/applySeriesLimitAndSort.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/logAxis.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/nestedSeries.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/outliers/applyOutlierMarkers.e2e.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/perMetric/applyPerMetric.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/perPanel.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/perSeries/applyPerSeries.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/referenceLines/applyReferenceLines.multiAxis.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/referenceLines/applyReferenceLines.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/regression/applyToECharts.trend.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/regression/cumulative.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/renderTrigger.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/skipRounding/applySkipRounding.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/applyThresholds.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/lifecycle.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/unknownVizType.test.ts",
+          "superset-frontend/src/explore/actions/hydrateExplore.test.ts",
+          "superset-frontend/src/explore/components/ExploreChartHeader/ExploreChartHeader.test.tsx",
+          "superset-frontend/src/explore/components/ExploreChartPanel/ExploreChartPanel.test.jsx",
+          "superset-frontend/src/explore/components/ExploreViewContainer/hiddenFields.test.ts",
+          "superset-frontend/src/explore/components/controls/TextAreaControl.test.jsx",
+          "superset-frontend/src/explore/controlUtils/controlUtils.test.tsx",
+          "superset-frontend/src/explore/controlUtils/standardizedFormData.test.ts",
+          "superset-frontend/src/features/ai/vizSwapParams.test.ts",
+          "superset-frontend/src/utils/resolveCssVarColors.test.ts",
+          "superset-frontend/src/visualizations/ControlChart/ControlChartViz.test.tsx",
+          "superset-frontend/src/visualizations/DHIS2Charts/layout.test.ts",
+          "superset-frontend/src/visualizations/RankedVariance/RankedVarianceViz.test.tsx",
+          "superset-frontend/src/visualizations/SmallMultiples/SmallMultiplesViz.test.tsx"
+        ],
+        "docs": [],
+        "other": [
+          "superset-frontend/plugins/legacy-plugin-chart-calendar/lib/controlPanel.js",
+          "superset-frontend/plugins/legacy-preset-chart-nvd3/lib/NVD3Controls.js",
+          "superset-frontend/plugins/legacy-preset-chart-nvd3/lib/NVD3Vis.js",
+          "superset-frontend/plugins/legacy-preset-chart-nvd3/src/NVD3Controls.tsx",
+          "superset-frontend/plugins/legacy-preset-chart-nvd3/src/NVD3Vis.js",
+          "superset-frontend/plugins/plugin-chart-cartodiagram/lib/util/transformPropsUtil.js",
+          "superset-frontend/plugins/plugin-chart-cartodiagram/src/util/transformPropsUtil.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Heatmap/types.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/MixedTimeseries/EchartsMixedTimeseries.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/MixedTimeseries/types.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/EchartsTimeseries.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/transformers.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/types.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/Waterfall/types.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/components/Echart.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/controls.tsx",
+          "superset-frontend/plugins/plugin-chart-echarts/src/utils/annotation.ts",
+          "superset-frontend/plugins/plugin-chart-echarts/src/utils/series.ts",
+          "superset-frontend/src/components/Chart/ChartContextMenu/ChartContextMenu.tsx",
+          "superset-frontend/src/dashboard/components/GroupByBadge/index.tsx",
+          "superset-frontend/src/dashboard/util/charts/getFormDataWithExtraFilters.ts",
+          "superset-frontend/src/dhis2/chartCapability/panelAndSeriesShaping.ts",
+          "superset-frontend/src/dhis2/chartCapability/resolveChartLayout.ts",
+          "superset-frontend/src/dhis2/chartCapability/selectedVariables.ts",
+          "superset-frontend/src/explore/actions/hydrateExplore.ts",
+          "superset-frontend/src/explore/components/ControlPanelsContainer.tsx",
+          "superset-frontend/src/explore/components/DataTablesPane/test/fixture.tsx",
+          "superset-frontend/src/explore/components/controls/DHIS2ColumnFilterControl/index.tsx",
+          "superset-frontend/src/explore/components/controls/DHIS2ColumnFilterControl/shared.ts",
+          "superset-frontend/src/explore/components/controls/ZoomConfigControl/ZoomConfigsChart.tsx",
+          "superset-frontend/src/explore/controlUtils/standardizedFormData.ts",
+          "superset-frontend/src/features/ai/AIChartGeneratorModal.tsx",
+          "superset-frontend/src/features/ai/context.ts",
+          "superset-frontend/src/visualizations/ControlChart/types.ts",
+          "superset-frontend/src/visualizations/DHIS2Charts/roles.ts",
+          "superset-frontend/src/visualizations/SmallMultiples/SmallMultiplesViz.tsx",
+          "superset-frontend/src/visualizations/SmallMultiples/chartOptions.ts",
+          "superset-frontend/src/visualizations/SmallMultiples/types.ts"
+        ]
+      }
+    },
+    "dhis2_series_dimension": {
+      "camel": "dhis2SeriesDimension",
+      "snake": "dhis2_series_dimension",
+      "status": "DECLARED_NO_CONSUMER",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 0,
+        "test": 3,
+        "docs": 0,
+        "other": 3
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/categoryAxisSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/acceptanceMatrix.test.ts",
+          "superset-frontend/src/dhis2/chartCapability/chartCapability.test.ts",
+          "superset-frontend/src/dhis2/chartCapability/resolveChartLayout.test.ts"
+        ],
+        "docs": [],
+        "other": [
+          "superset-frontend/src/dhis2/chartCapability/resolveChartLayout.ts",
+          "superset-frontend/src/dhis2/chartCapability/selectedVariables.ts",
+          "superset-frontend/src/explore/actions/hydrateExplore.ts"
+        ]
+      }
+    },
+    "dhis2_panel_dimension": {
+      "camel": "dhis2PanelDimension",
+      "snake": "dhis2_panel_dimension",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 1,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 2,
+        "test": 3,
+        "docs": 0,
+        "other": 2
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/categoryAxisSection.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyFacetedTransformProps.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/applyPanelFacetsGlobally.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/acceptanceMatrix.test.ts",
+          "superset-frontend/src/dhis2/chartCapability/chartCapability.test.ts",
+          "superset-frontend/src/dhis2/chartCapability/resolveChartLayout.test.ts"
+        ],
+        "docs": [],
+        "other": [
+          "superset-frontend/src/dhis2/chartCapability/panelAndSeriesShaping.ts",
+          "superset-frontend/src/dhis2/chartCapability/resolveChartLayout.ts"
+        ]
+      }
+    },
+    "dhis2_use_variable_axis": {
+      "camel": "dhis2UseVariableAxis",
+      "snake": "dhis2_use_variable_axis",
+      "status": "WIRED",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 0,
+        "transform": 2,
+        "shared_apply": 0,
+        "test": 3,
+        "docs": 0,
+        "other": 4
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/controls.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [
+          "superset-frontend/plugins/plugin-chart-echarts/src/MixedTimeseries/transformProps.ts",
+          "superset-frontend/src/visualizations/Summary/transformProps.ts"
+        ],
+        "shared_apply": [],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/chartCapability.test.ts",
+          "superset-frontend/src/dhis2/chartCapability/resolveChartLayout.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts"
+        ],
+        "docs": [],
+        "other": [
+          "superset-frontend/src/dhis2/chartCapability/controlPanelExtensions.tsx",
+          "superset-frontend/src/dhis2/chartCapability/resolveChartLayout.ts",
+          "superset-frontend/src/dhis2/chartCapability/selectedVariables.ts",
+          "superset-frontend/src/explore/actions/hydrateExplore.ts"
+        ]
+      }
+    },
+    "dhis2_category_mode": {
+      "camel": "dhis2CategoryMode",
+      "snake": "dhis2_category_mode",
+      "status": "DECLARED_NO_CONSUMER",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 0,
+        "test": 3,
+        "docs": 0,
+        "other": 3
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/categoryAxisSection.ts",
+          "superset-frontend/src/visualizations/DHIS2Charts/controlPanel.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [],
+        "test": [
+          "superset-frontend/src/dhis2/chartCapability/acceptanceMatrix.test.ts",
+          "superset-frontend/src/dhis2/chartCapability/chartCapability.test.ts",
+          "superset-frontend/src/dhis2/chartCapability/resolveChartLayout.test.ts"
+        ],
+        "docs": [],
+        "other": [
+          "superset-frontend/src/dhis2/chartCapability/resolveChartLayout.ts",
+          "superset-frontend/src/dhis2/chartCapability/selectedVariables.ts",
+          "superset-frontend/src/explore/actions/hydrateExplore.ts"
+        ]
+      }
+    },
+    "dhis2_fx_force_axis_legend": {
+      "camel": "dhis2FxForceAxisLegend",
+      "snake": "dhis2_fx_force_axis_legend",
+      "status": "UNDECLARED",
+      "counts": {
+        "declaration": 0,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 2,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/axisLabelDensity.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_nest_compound_series": {
+      "camel": "dhis2FxNestCompoundSeries",
+      "snake": "dhis2_fx_nest_compound_series",
+      "status": "UNDECLARED",
+      "counts": {
+        "declaration": 0,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/nestedSeries.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "groupbyRows": {
+      "camel": "groupbyRows",
+      "snake": "groupbyRows",
+      "status": "WIRED",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 1,
+        "transform": 1,
+        "shared_apply": 1,
+        "test": 5,
+        "docs": 0,
+        "other": 5
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/plugins/plugin-chart-pivot-table/src/plugin/controlPanel.tsx",
+          "superset-frontend/src/dhis2/chartEnhancements/sections/pivotAxisSection.ts"
+        ],
+        "reader": [],
+        "query": [
+          "superset-frontend/plugins/plugin-chart-pivot-table/src/plugin/buildQuery.ts"
+        ],
+        "transform": [
+          "superset-frontend/plugins/plugin-chart-pivot-table/src/plugin/transformProps.ts"
+        ],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyGlobally.ts"
+        ],
+        "test": [
+          "superset-frontend/plugins/plugin-chart-pivot-table/test/plugin/buildQuery.test.ts",
+          "superset-frontend/plugins/plugin-chart-pivot-table/test/plugin/transformProps.test.ts",
+          "superset-frontend/src/dhis2/chartCapability/chartCapability.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/applyGlobally.test.ts",
+          "superset-frontend/src/explore/controlUtils/standardizedFormData.test.ts"
+        ],
+        "docs": [],
+        "other": [
+          "superset-frontend/plugins/plugin-chart-pivot-table/src/PivotTableChart.tsx",
+          "superset-frontend/plugins/plugin-chart-pivot-table/src/types.ts",
+          "superset-frontend/src/dhis2/chartCapability/selectedVariables.ts",
+          "superset-frontend/src/explore/components/controls/DHIS2ColumnFilterControl/shared.ts",
+          "superset-frontend/src/explore/controlUtils/standardizedFormData.ts"
+        ]
+      }
+    },
+    "groupbyColumns": {
+      "camel": "groupbyColumns",
+      "snake": "groupbyColumns",
+      "status": "WIRED",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 1,
+        "transform": 2,
+        "shared_apply": 1,
+        "test": 4,
+        "docs": 0,
+        "other": 7
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/plugins/plugin-chart-pivot-table/src/plugin/controlPanel.tsx",
+          "superset-frontend/src/dhis2/chartEnhancements/sections/pivotAxisSection.ts"
+        ],
+        "reader": [],
+        "query": [
+          "superset-frontend/plugins/plugin-chart-pivot-table/src/plugin/buildQuery.ts"
+        ],
+        "transform": [
+          "superset-frontend/plugins/plugin-chart-pivot-table/src/plugin/transformProps.ts",
+          "superset-frontend/src/visualizations/Summary/transformProps.ts"
+        ],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyGlobally.ts"
+        ],
+        "test": [
+          "superset-frontend/plugins/plugin-chart-pivot-table/test/plugin/buildQuery.test.ts",
+          "superset-frontend/plugins/plugin-chart-pivot-table/test/plugin/transformProps.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/applyGlobally.test.ts",
+          "superset-frontend/src/explore/controlUtils/standardizedFormData.test.ts"
+        ],
+        "docs": [],
+        "other": [
+          "superset-frontend/plugins/plugin-chart-pivot-table/src/PivotTableChart.tsx",
+          "superset-frontend/plugins/plugin-chart-pivot-table/src/types.ts",
+          "superset-frontend/src/dashboard/components/GroupByBadge/index.tsx",
+          "superset-frontend/src/dashboard/util/charts/getFormDataWithExtraFilters.ts",
+          "superset-frontend/src/dhis2/chartCapability/selectedVariables.ts",
+          "superset-frontend/src/explore/components/controls/DHIS2ColumnFilterControl/shared.ts",
+          "superset-frontend/src/explore/controlUtils/standardizedFormData.ts"
+        ]
+      }
+    },
+    "metricsLayout": {
+      "camel": "metricsLayout",
+      "snake": "metricsLayout",
+      "status": "WIRED",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 0,
+        "transform": 1,
+        "shared_apply": 1,
+        "test": 2,
+        "docs": 0,
+        "other": 2
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/plugins/plugin-chart-pivot-table/src/plugin/controlPanel.tsx",
+          "superset-frontend/src/dhis2/chartEnhancements/sections/pivotAxisSection.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [
+          "superset-frontend/plugins/plugin-chart-pivot-table/src/plugin/transformProps.ts"
+        ],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyGlobally.ts"
+        ],
+        "test": [
+          "superset-frontend/plugins/plugin-chart-pivot-table/test/plugin/transformProps.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/applyGlobally.test.ts"
+        ],
+        "docs": [],
+        "other": [
+          "superset-frontend/plugins/plugin-chart-pivot-table/src/PivotTableChart.tsx",
+          "superset-frontend/plugins/plugin-chart-pivot-table/src/types.ts"
+        ]
+      }
+    }
+  },
+  "per_file": {
+    "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts": [
+      "dhis2_fx_aggregation_type",
+      "dhis2_fx_chart_subtitle",
+      "dhis2_fx_chart_title",
+      "dhis2_fx_chart_title_align",
+      "dhis2_fx_chart_title_color",
+      "dhis2_fx_completed_only",
+      "dhis2_fx_cumulative_values",
+      "dhis2_fx_data_labels",
+      "dhis2_fx_density",
+      "dhis2_fx_enabled_exports",
+      "dhis2_fx_enabled_interactions",
+      "dhis2_fx_log_axis",
+      "dhis2_fx_null_display",
+      "dhis2_fx_per_metric_colors",
+      "dhis2_fx_per_metric_formatters",
+      "dhis2_fx_reference_lines",
+      "dhis2_fx_regression_loess_span",
+      "dhis2_fx_regression_polynomial_degree",
+      "dhis2_fx_regression_type",
+      "dhis2_fx_responsive_legend",
+      "dhis2_fx_series_limit",
+      "dhis2_fx_sort_direction",
+      "dhis2_fx_top_limit"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/ChartTitleBlock.tsx": [
+      "dhis2_fx_chart_subtitle",
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts": [
+      "dhis2_fx_chart_subtitle",
+      "dhis2_fx_chart_title",
+      "dhis2_fx_chart_title_align",
+      "dhis2_fx_chart_title_color",
+      "dhis2_fx_data_labels",
+      "dhis2_fx_density",
+      "dhis2_fx_force_axis_legend",
+      "dhis2_fx_log_axis",
+      "dhis2_fx_null_display",
+      "dhis2_fx_per_metric_colors",
+      "dhis2_fx_per_metric_formatters",
+      "dhis2_fx_reference_lines",
+      "dhis2_fx_responsive_legend",
+      "dhis2_fx_series_limit",
+      "dhis2_fx_show_column_totals",
+      "dhis2_fx_show_row_totals",
+      "dhis2_fx_sort_direction",
+      "dhis2_use_variable_axis",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/composerDedupe.test.ts": [
+      "dhis2_fx_chart_title",
+      "dhis2_fx_per_metric_colors",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/controls.ts": [
+      "dhis2_fx_chart_subtitle",
+      "dhis2_fx_chart_title",
+      "dhis2_fx_chart_title_align",
+      "dhis2_fx_data_labels",
+      "dhis2_fx_density",
+      "dhis2_fx_enabled_interactions",
+      "dhis2_fx_log_axis",
+      "dhis2_fx_null_display",
+      "dhis2_fx_per_metric_colors",
+      "dhis2_fx_per_metric_formatters",
+      "dhis2_fx_reference_lines",
+      "dhis2_fx_responsive_legend",
+      "dhis2_fx_series_limit",
+      "dhis2_fx_sort_direction",
+      "dhis2_use_variable_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/precedence/resolveStyle.ts": [
+      "dhis2_fx_chart_title",
+      "dhis2_fx_density"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/readers.ts": [
+      "dhis2_fx_aggregation_type",
+      "dhis2_fx_base_line_label",
+      "dhis2_fx_base_line_value",
+      "dhis2_fx_chart_subtitle",
+      "dhis2_fx_chart_title",
+      "dhis2_fx_chart_title_align",
+      "dhis2_fx_chart_title_color",
+      "dhis2_fx_completed_only",
+      "dhis2_fx_cumulative_values",
+      "dhis2_fx_data_labels",
+      "dhis2_fx_density",
+      "dhis2_fx_domain_axis_title",
+      "dhis2_fx_enabled_exports",
+      "dhis2_fx_enabled_interactions",
+      "dhis2_fx_log_axis",
+      "dhis2_fx_null_display",
+      "dhis2_fx_outlier_analysis",
+      "dhis2_fx_outlier_threshold",
+      "dhis2_fx_per_metric_colors",
+      "dhis2_fx_per_metric_formatters",
+      "dhis2_fx_per_series_axis",
+      "dhis2_fx_per_series_type",
+      "dhis2_fx_range_axis_decimals",
+      "dhis2_fx_range_axis_max",
+      "dhis2_fx_range_axis_min",
+      "dhis2_fx_range_axis_secondary_enabled",
+      "dhis2_fx_range_axis_steps",
+      "dhis2_fx_range_axis_title",
+      "dhis2_fx_range_axis_title_mode",
+      "dhis2_fx_reference_lines",
+      "dhis2_fx_regression_loess_span",
+      "dhis2_fx_regression_polynomial_degree",
+      "dhis2_fx_regression_type",
+      "dhis2_fx_responsive_legend",
+      "dhis2_fx_series_limit",
+      "dhis2_fx_skip_rounding",
+      "dhis2_fx_sort_direction",
+      "dhis2_fx_target_line_label",
+      "dhis2_fx_target_line_value",
+      "dhis2_fx_top_limit"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/sections/styleSection.ts": [
+      "dhis2_fx_chart_subtitle",
+      "dhis2_fx_chart_title",
+      "dhis2_fx_chart_title_align",
+      "dhis2_fx_color_set",
+      "dhis2_fx_density",
+      "dhis2_fx_digit_group_separator",
+      "dhis2_fx_display_density",
+      "dhis2_fx_fix_column_headers",
+      "dhis2_fx_fix_row_headers",
+      "dhis2_fx_font_size",
+      "dhis2_fx_font_style",
+      "dhis2_fx_no_space_between_columns",
+      "dhis2_fx_null_display",
+      "dhis2_fx_show_hierarchy"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/types.ts": [
+      "dhis2_fx_aggregation_type",
+      "dhis2_fx_base_line_label",
+      "dhis2_fx_base_line_value",
+      "dhis2_fx_chart_subtitle",
+      "dhis2_fx_chart_title",
+      "dhis2_fx_chart_title_align",
+      "dhis2_fx_chart_title_color",
+      "dhis2_fx_color_set",
+      "dhis2_fx_completed_only",
+      "dhis2_fx_cumulative_values",
+      "dhis2_fx_data_labels",
+      "dhis2_fx_density",
+      "dhis2_fx_digit_group_separator",
+      "dhis2_fx_display_density",
+      "dhis2_fx_domain_axis_title",
+      "dhis2_fx_enabled_exports",
+      "dhis2_fx_enabled_interactions",
+      "dhis2_fx_fix_column_headers",
+      "dhis2_fx_fix_row_headers",
+      "dhis2_fx_font_size",
+      "dhis2_fx_font_style",
+      "dhis2_fx_hide_empty_columns",
+      "dhis2_fx_hide_empty_rows",
+      "dhis2_fx_legend_display_strategy",
+      "dhis2_fx_legend_display_style",
+      "dhis2_fx_legend_set",
+      "dhis2_fx_log_axis",
+      "dhis2_fx_measure_criteria",
+      "dhis2_fx_no_space_between_columns",
+      "dhis2_fx_null_display",
+      "dhis2_fx_outlier_analysis",
+      "dhis2_fx_outlier_threshold",
+      "dhis2_fx_per_metric_colors",
+      "dhis2_fx_per_metric_formatters",
+      "dhis2_fx_per_series_axis",
+      "dhis2_fx_per_series_type",
+      "dhis2_fx_range_axis_decimals",
+      "dhis2_fx_range_axis_max",
+      "dhis2_fx_range_axis_min",
+      "dhis2_fx_range_axis_secondary_enabled",
+      "dhis2_fx_range_axis_steps",
+      "dhis2_fx_range_axis_title",
+      "dhis2_fx_range_axis_title_mode",
+      "dhis2_fx_reference_lines",
+      "dhis2_fx_regression_loess_span",
+      "dhis2_fx_regression_polynomial_degree",
+      "dhis2_fx_regression_type",
+      "dhis2_fx_responsive_legend",
+      "dhis2_fx_series_limit",
+      "dhis2_fx_show_column_subtotals",
+      "dhis2_fx_show_column_totals",
+      "dhis2_fx_show_dimension_labels",
+      "dhis2_fx_show_hierarchy",
+      "dhis2_fx_show_row_subtotals",
+      "dhis2_fx_show_row_totals",
+      "dhis2_fx_skip_rounding",
+      "dhis2_fx_sort_direction",
+      "dhis2_fx_target_line_label",
+      "dhis2_fx_target_line_value",
+      "dhis2_fx_threshold_direction",
+      "dhis2_fx_threshold_fallback_color",
+      "dhis2_fx_threshold_mode",
+      "dhis2_fx_thresholds",
+      "dhis2_fx_top_limit"
+    ],
+    "superset-frontend/src/explore/components/ExploreChartHeader/index.jsx": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/src/utils/chartAutoSubtitle.test.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/src/utils/chartAutoSubtitle.ts": [
+      "dhis2_fx_chart_subtitle",
+      "dhis2_fx_chart_title",
+      "dhis2_fx_chart_title_align",
+      "dhis2_fx_chart_title_color"
+    ],
+    "superset-frontend/src/visualizations/AgeSexPyramid/transformProps.ts": [
+      "dhis2_fx_chart_title",
+      "dhis2_fx_font_size",
+      "x_axis"
+    ],
+    "superset-frontend/src/visualizations/AgeSexPyramid/types.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/src/visualizations/CohortCascade/CohortCascadeViz.tsx": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/src/visualizations/CohortCascade/transformProps.ts": [
+      "dhis2_fx_chart_title",
+      "dhis2_fx_density",
+      "dhis2_fx_font_size",
+      "dhis2_fx_null_display"
+    ],
+    "superset-frontend/src/visualizations/CohortCascade/types.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/src/visualizations/ComparisonKPI/transformProps.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/src/visualizations/ComparisonKPI/types.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/src/visualizations/DHIS2Map/DHIS2Map.tsx": [
+      "dhis2_fx_chart_subtitle",
+      "dhis2_fx_chart_title",
+      "dhis2_fx_chart_title_align",
+      "dhis2_fx_chart_title_color",
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/visualizations/DHIS2Map/transformProps.ts": [
+      "dhis2_fx_chart_subtitle",
+      "dhis2_fx_chart_title",
+      "dhis2_fx_chart_title_align",
+      "dhis2_fx_chart_title_color",
+      "dhis2_fx_legend_set"
+    ],
+    "superset-frontend/src/visualizations/DHIS2Map/types.ts": [
+      "dhis2_fx_chart_subtitle",
+      "dhis2_fx_chart_title",
+      "dhis2_fx_chart_title_align",
+      "dhis2_fx_chart_title_color"
+    ],
+    "superset-frontend/src/visualizations/Marquee/MarqueeViz.tsx": [
+      "dhis2_fx_chart_title",
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/visualizations/Marquee/transformProps.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/src/visualizations/Marquee/types.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/src/visualizations/Slideshow/SlideshowViz.tsx": [
+      "dhis2_fx_chart_title",
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/visualizations/Slideshow/transformProps.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/src/visualizations/Slideshow/types.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/src/visualizations/SmallMultiples/SmallMultiplesViz.tsx": [
+      "dhis2_fx_chart_title",
+      "dhis2_fx_font_size",
+      "x_axis"
+    ],
+    "superset-frontend/src/visualizations/SmallMultiples/transformProps.ts": [
+      "dhis2_fx_chart_title",
+      "x_axis"
+    ],
+    "superset-frontend/src/visualizations/SmallMultiples/types.ts": [
+      "dhis2_fx_chart_title",
+      "x_axis"
+    ],
+    "superset-frontend/src/visualizations/StockStatus/transformProps.ts": [
+      "dhis2_fx_chart_title",
+      "dhis2_fx_density",
+      "dhis2_fx_null_display"
+    ],
+    "superset-frontend/src/visualizations/StockStatus/types.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/src/visualizations/Summary/Summary.tsx": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/src/visualizations/Summary/transformProps.ts": [
+      "dhis2_fx_chart_title",
+      "dhis2_fx_density",
+      "dhis2_use_variable_axis",
+      "groupbyColumns"
+    ],
+    "superset-frontend/src/visualizations/Summary/types.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/src/visualizations/TimeTable/TimeTable.tsx": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/src/visualizations/TimeTable/config/transformProps/transformProps.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/src/visualizations/TimeTable/types.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/src/visualizations/UGMaps/DHIS2Map.tsx": [
+      "dhis2_fx_chart_subtitle",
+      "dhis2_fx_chart_title",
+      "dhis2_fx_chart_title_align",
+      "dhis2_fx_chart_title_color",
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/visualizations/UGMaps/transformProps.ts": [
+      "dhis2_fx_chart_subtitle",
+      "dhis2_fx_chart_title",
+      "dhis2_fx_chart_title_align",
+      "dhis2_fx_legend_set"
+    ],
+    "superset-frontend/src/visualizations/UGMaps/types.ts": [
+      "dhis2_fx_chart_subtitle",
+      "dhis2_fx_chart_title",
+      "dhis2_fx_chart_title_align",
+      "dhis2_fx_chart_title_color"
+    ],
+    "superset-frontend/src/visualizations/ViolinDistribution/transformProps.ts": [
+      "dhis2_fx_chart_title",
+      "dhis2_fx_density"
+    ],
+    "superset-frontend/src/visualizations/ViolinDistribution/types.ts": [
+      "dhis2_fx_chart_title",
+      "dhis2_fx_density"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/BigNumber/BigNumberPeriodOverPeriod/PopKPI.tsx": [
+      "dhis2_fx_chart_title",
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/BigNumber/BigNumberPeriodOverPeriod/transformProps.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/BigNumber/BigNumberPeriodOverPeriod/types.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/BigNumber/BigNumberTotal/transformProps.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/BigNumber/BigNumberViz.tsx": [
+      "dhis2_fx_chart_title",
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/BigNumber/BigNumberWithTrendline/transformProps.ts": [
+      "dhis2_fx_chart_title",
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/BigNumber/types.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/BoxPlot/transformProps.ts": [
+      "dhis2_fx_chart_title",
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Bubble/transformProps.ts": [
+      "dhis2_fx_chart_title",
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Funnel/transformProps.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Gantt/transformProps.ts": [
+      "dhis2_fx_chart_title",
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Gauge/transformProps.ts": [
+      "dhis2_fx_chart_title",
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Graph/transformProps.ts": [
+      "dhis2_fx_chart_title",
+      "dhis2_fx_thresholds"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Heatmap/transformProps.ts": [
+      "dhis2_fx_chart_title",
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Histogram/transformProps.ts": [
+      "dhis2_fx_chart_title",
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/MixedTimeseries/transformProps.ts": [
+      "dhis2_fx_chart_title",
+      "dhis2_fx_log_axis",
+      "dhis2_use_variable_axis",
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Pie/transformProps.ts": [
+      "dhis2_fx_chart_title",
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Radar/transformProps.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Sankey/transformProps.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Sunburst/transformProps.ts": [
+      "dhis2_fx_chart_title",
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/constants.ts": [
+      "dhis2_fx_chart_subtitle",
+      "dhis2_fx_chart_title",
+      "dhis2_fx_chart_title_align",
+      "dhis2_fx_log_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/transformProps.ts": [
+      "dhis2_fx_chart_title",
+      "dhis2_fx_log_axis",
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/types.ts": [
+      "dhis2_fx_chart_subtitle",
+      "dhis2_fx_chart_title",
+      "dhis2_fx_chart_title_align",
+      "dhis2_fx_chart_title_color",
+      "dhis2_fx_log_axis",
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Tree/transformProps.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Treemap/transformProps.ts": [
+      "dhis2_fx_chart_title",
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Waterfall/transformProps.ts": [
+      "dhis2_fx_chart_title",
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/test/utils/chartTitle.test.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/plugins/plugin-chart-pivot-table/src/PivotTableChart.tsx": [
+      "dhis2_fx_chart_title",
+      "dhis2_fx_font_size",
+      "groupbyColumns",
+      "groupbyRows",
+      "metricsLayout"
+    ],
+    "superset-frontend/plugins/plugin-chart-pivot-table/src/plugin/transformProps.ts": [
+      "dhis2_fx_chart_title",
+      "groupbyColumns",
+      "groupbyRows",
+      "metricsLayout"
+    ],
+    "superset-frontend/plugins/plugin-chart-pivot-table/src/types.ts": [
+      "dhis2_fx_chart_title",
+      "groupbyColumns",
+      "groupbyRows",
+      "metricsLayout"
+    ],
+    "superset-frontend/plugins/plugin-chart-table/lib/TableChart.js": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/plugins/plugin-chart-table/lib/transformProps.js": [
+      "dhis2_fx_chart_subtitle",
+      "dhis2_fx_chart_title",
+      "dhis2_fx_chart_title_align"
+    ],
+    "superset-frontend/plugins/plugin-chart-table/lib/types.d.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/plugins/plugin-chart-table/src/TableChart.tsx": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/plugins/plugin-chart-table/src/transformProps.ts": [
+      "dhis2_fx_chart_subtitle",
+      "dhis2_fx_chart_title",
+      "dhis2_fx_chart_title_align"
+    ],
+    "superset-frontend/plugins/plugin-chart-table/src/types.ts": [
+      "dhis2_fx_chart_title"
+    ],
+    "superset-frontend/src/visualizations/DHIS2Map/transformProps.test.ts": [
+      "dhis2_fx_chart_subtitle"
+    ],
+    "superset-frontend/src/AppGlobalStyles.tsx": [
+      "dhis2_fx_density"
+    ],
+    "superset-frontend/src/dashboard/components/GridStackGrid.tsx": [
+      "dhis2_fx_density"
+    ],
+    "superset-frontend/src/dashboard/components/Header/index.jsx": [
+      "dhis2_fx_density"
+    ],
+    "superset-frontend/src/dashboard/components/PropertiesModal/index.tsx": [
+      "dhis2_fx_density"
+    ],
+    "superset-frontend/src/dashboard/components/SliceHeader/index.tsx": [
+      "dhis2_fx_density",
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/applyGlobally.ts": [
+      "dhis2_fx_density",
+      "groupbyColumns",
+      "groupbyRows",
+      "metricsLayout",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts": [
+      "dhis2_fx_base_line_label",
+      "dhis2_fx_base_line_value",
+      "dhis2_fx_cumulative_values",
+      "dhis2_fx_data_labels",
+      "dhis2_fx_density",
+      "dhis2_fx_font_size",
+      "dhis2_fx_force_axis_legend",
+      "dhis2_fx_log_axis",
+      "dhis2_fx_nest_compound_series",
+      "dhis2_fx_reference_lines",
+      "dhis2_fx_regression_loess_span",
+      "dhis2_fx_regression_polynomial_degree",
+      "dhis2_fx_regression_type",
+      "dhis2_fx_series_limit",
+      "dhis2_fx_skip_rounding",
+      "dhis2_fx_sort_direction",
+      "dhis2_fx_target_line_label",
+      "dhis2_fx_target_line_value",
+      "dhis2_fx_thresholds",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/axisLabelDensity.test.ts": [
+      "dhis2_fx_density",
+      "dhis2_fx_force_axis_legend",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.test.ts": [
+      "dhis2_fx_density",
+      "dhis2_fx_display_density",
+      "dhis2_fx_hide_empty_rows",
+      "dhis2_fx_show_column_subtotals",
+      "dhis2_fx_show_column_totals",
+      "dhis2_fx_show_hierarchy",
+      "dhis2_fx_show_row_subtotals",
+      "dhis2_fx_show_row_totals"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.ts": [
+      "dhis2_fx_density",
+      "dhis2_fx_show_column_subtotals",
+      "dhis2_fx_show_column_totals",
+      "dhis2_fx_show_row_subtotals",
+      "dhis2_fx_show_row_totals"
+    ],
+    "superset-frontend/src/theme/density.ts": [
+      "dhis2_fx_density"
+    ],
+    "superset-frontend/src/theme/layouts/index.ts": [
+      "dhis2_fx_density"
+    ],
+    "superset-frontend/src/visualizations/CohortCascade/controlPanel.ts": [
+      "dhis2_fx_density",
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/visualizations/StockStatus/controlPanel.ts": [
+      "dhis2_fx_density"
+    ],
+    "superset-frontend/src/visualizations/Summary/control.ts": [
+      "dhis2_fx_density"
+    ],
+    "superset-frontend/src/visualizations/Summary/index.ts": [
+      "dhis2_fx_density"
+    ],
+    "superset-frontend/src/visualizations/ViolinDistribution/ViolinDistributionViz.test.tsx": [
+      "dhis2_fx_density"
+    ],
+    "superset-frontend/src/visualizations/ViolinDistribution/ViolinDistributionViz.tsx": [
+      "dhis2_fx_density",
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/visualizations/ViolinDistribution/controlPanel.ts": [
+      "dhis2_fx_density"
+    ],
+    "superset-frontend/src/visualizations/ViolinDistribution/index.ts": [
+      "dhis2_fx_density"
+    ],
+    "superset-frontend/plugins/plugin-chart-vital-maps/lib/layers/heatmap.js": [
+      "dhis2_fx_density"
+    ],
+    "superset-frontend/plugins/plugin-chart-vital-maps/src/layers/heatmap.ts": [
+      "dhis2_fx_density"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/lifecycle.test.ts": [
+      "dhis2_fx_color_set",
+      "dhis2_fx_data_labels",
+      "dhis2_fx_outlier_analysis",
+      "dhis2_fx_outlier_threshold",
+      "dhis2_fx_per_metric_colors",
+      "dhis2_fx_reference_lines",
+      "dhis2_fx_regression_type",
+      "dhis2_fx_target_line_value",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/referenceLines/applyReferenceLines.multiAxis.test.ts": [
+      "dhis2_fx_base_line_value",
+      "dhis2_fx_reference_lines",
+      "dhis2_fx_target_line_value",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/referenceLines/applyReferenceLines.test.ts": [
+      "dhis2_fx_base_line_label",
+      "dhis2_fx_base_line_value",
+      "dhis2_fx_reference_lines",
+      "dhis2_fx_target_line_label",
+      "dhis2_fx_target_line_value",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/perMetric/applyPerMetric.test.ts": [
+      "dhis2_fx_per_metric_colors",
+      "dhis2_fx_per_metric_formatters",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/perMetric/applyPerMetric.ts": [
+      "dhis2_fx_per_metric_colors",
+      "dhis2_fx_per_metric_formatters",
+      "dhis2_fx_skip_rounding"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/sections/seriesSection.ts": [
+      "dhis2_fx_per_metric_colors",
+      "dhis2_fx_per_metric_formatters",
+      "dhis2_fx_per_series_axis",
+      "dhis2_fx_per_series_type"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/perPanel.test.ts": [
+      "dhis2_fx_cumulative_values",
+      "dhis2_fx_data_labels",
+      "dhis2_fx_outlier_analysis",
+      "dhis2_fx_per_metric_colors",
+      "dhis2_fx_regression_type",
+      "dhis2_fx_series_limit",
+      "dhis2_fx_sort_direction",
+      "dhis2_fx_target_line_value",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/interactions/hostHooks.test.ts": [
+      "dhis2_fx_enabled_exports",
+      "dhis2_fx_enabled_interactions"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/interactions/hostHooks.ts": [
+      "dhis2_fx_enabled_interactions"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/legendResponsive.test.ts": [
+      "dhis2_fx_responsive_legend",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/sections/legendSection.ts": [
+      "dhis2_fx_legend_display_strategy",
+      "dhis2_fx_legend_display_style",
+      "dhis2_fx_legend_set",
+      "dhis2_fx_responsive_legend"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/dataLabels/computePercents.test.ts": [
+      "dhis2_fx_data_labels",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/dataLabels.test.ts": [
+      "dhis2_fx_data_labels",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/logAxis.test.ts": [
+      "dhis2_fx_log_axis",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/sections/axesSection.ts": [
+      "dhis2_fx_base_line_label",
+      "dhis2_fx_base_line_value",
+      "dhis2_fx_domain_axis_title",
+      "dhis2_fx_log_axis",
+      "dhis2_fx_range_axis_decimals",
+      "dhis2_fx_range_axis_max",
+      "dhis2_fx_range_axis_min",
+      "dhis2_fx_range_axis_secondary_enabled",
+      "dhis2_fx_range_axis_steps",
+      "dhis2_fx_range_axis_title",
+      "dhis2_fx_target_line_label",
+      "dhis2_fx_target_line_value"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Bubble/controlPanel.tsx": [
+      "dhis2_fx_log_axis",
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/MixedTimeseries/controlPanel.tsx": [
+      "dhis2_fx_log_axis",
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/MixedTimeseries/types.ts": [
+      "dhis2_fx_log_axis",
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/Area/controlPanel.tsx": [
+      "dhis2_fx_log_axis",
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/Regular/Bar/controlPanel.tsx": [
+      "dhis2_fx_log_axis",
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/Regular/Line/controlPanel.tsx": [
+      "dhis2_fx_log_axis",
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/Regular/Scatter/controlPanel.tsx": [
+      "dhis2_fx_log_axis",
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/Regular/SmoothLine/controlPanel.tsx": [
+      "dhis2_fx_log_axis",
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/Step/controlPanel.tsx": [
+      "dhis2_fx_log_axis",
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/test/MixedTimeseries/transformProps.test.ts": [
+      "dhis2_fx_log_axis",
+      "x_axis"
+    ],
+    "superset-frontend/src/components/Datasource/components/DatasourceEditor/DatasourceEditor.jsx": [
+      "dhis2_fx_sort_direction"
+    ],
+    "superset-frontend/src/components/Datasource/components/DatasourceEditor/components/DatasetUsageTab/DatasetUsageTab.test.tsx": [
+      "dhis2_fx_sort_direction"
+    ],
+    "superset-frontend/src/components/Datasource/components/DatasourceEditor/components/DatasetUsageTab/index.tsx": [
+      "dhis2_fx_sort_direction"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/limits/applySeriesLimitAndSort.test.ts": [
+      "dhis2_fx_regression_type",
+      "dhis2_fx_series_limit",
+      "dhis2_fx_sort_direction",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/limits/applySeriesLimitAndSort.ts": [
+      "dhis2_fx_series_limit",
+      "dhis2_fx_sort_direction",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts": [
+      "dhis2_fx_aggregation_type",
+      "dhis2_fx_completed_only",
+      "dhis2_fx_cumulative_values",
+      "dhis2_fx_hide_empty_columns",
+      "dhis2_fx_hide_empty_rows",
+      "dhis2_fx_regression_loess_span",
+      "dhis2_fx_regression_polynomial_degree",
+      "dhis2_fx_regression_type",
+      "dhis2_fx_show_column_subtotals",
+      "dhis2_fx_show_column_totals",
+      "dhis2_fx_show_dimension_labels",
+      "dhis2_fx_show_row_subtotals",
+      "dhis2_fx_show_row_totals",
+      "dhis2_fx_skip_rounding",
+      "dhis2_fx_sort_direction",
+      "dhis2_series_dimension",
+      "dhis2_use_variable_axis"
+    ],
+    "superset-frontend/src/dhis2/chartCapability/summary.ts": [
+      "dhis2_fx_series_limit"
+    ],
+    "superset-frontend/src/dhis2/chartCapability/truncation.ts": [
+      "dhis2_fx_series_limit"
+    ],
+    "superset-frontend/src/dhis2/chartCapability/types.ts": [
+      "dhis2_fx_font_size",
+      "dhis2_fx_series_limit"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/renderTrigger.test.ts": [
+      "dhis2_fx_aggregation_type",
+      "dhis2_fx_completed_only",
+      "dhis2_fx_cumulative_values",
+      "dhis2_fx_measure_criteria",
+      "dhis2_fx_regression_type",
+      "dhis2_fx_series_limit",
+      "dhis2_fx_top_limit",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/sections/limitsSection.ts": [
+      "dhis2_fx_measure_criteria",
+      "dhis2_fx_series_limit",
+      "dhis2_fx_top_limit"
+    ],
+    "superset-frontend/plugins/plugin-chart-pivot-table/src/plugin/buildQuery.ts": [
+      "dhis2_fx_series_limit",
+      "groupbyColumns",
+      "groupbyRows"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/regression/cumulative.test.ts": [
+      "dhis2_fx_cumulative_values",
+      "dhis2_fx_regression_type",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/derivedSeries.test.ts": [
+      "dhis2_fx_regression_type",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/outliers/applyOutlierMarkers.e2e.test.ts": [
+      "dhis2_fx_outlier_analysis",
+      "dhis2_fx_outlier_threshold",
+      "dhis2_fx_regression_type",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/regression/applyToECharts.trend.test.ts": [
+      "dhis2_fx_regression_loess_span",
+      "dhis2_fx_regression_polynomial_degree",
+      "dhis2_fx_regression_type",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/aggregation/applyAggregationOverride.test.ts": [
+      "dhis2_fx_aggregation_type"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/aggregation/applyAggregationOverride.ts": [
+      "dhis2_fx_aggregation_type"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/aggregation/applyAggregationOverrideGlobally.test.ts": [
+      "dhis2_fx_aggregation_type"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/aggregation/applyAggregationOverrideGlobally.ts": [
+      "dhis2_fx_aggregation_type"
+    ],
+    "superset-frontend/src/features/datasets/AddDataset/DHIS2DatasetWizard/steps/StepDataElements.tsx": [
+      "dhis2_fx_aggregation_type",
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/visualizations/presets/MainPreset.js": [
+      "dhis2_fx_aggregation_type",
+      "dhis2_fx_completed_only",
+      "dhis2_fx_top_limit"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/completion/applyCompletedOnly.test.ts": [
+      "dhis2_fx_completed_only"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/completion/applyCompletedOnly.ts": [
+      "dhis2_fx_completed_only"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/index.ts": [
+      "dhis2_fx_skip_rounding",
+      "dhis2_fx_thresholds"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/skipRounding/applySkipRounding.test.ts": [
+      "dhis2_fx_skip_rounding",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/skipRounding/applySkipRounding.ts": [
+      "dhis2_fx_skip_rounding"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/skipRounding/formatPrecision.ts": [
+      "dhis2_fx_skip_rounding"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/axisRange/applyRangeAxis.test.ts": [
+      "dhis2_fx_domain_axis_title",
+      "dhis2_fx_range_axis_decimals",
+      "dhis2_fx_range_axis_max",
+      "dhis2_fx_range_axis_min",
+      "dhis2_fx_range_axis_steps",
+      "dhis2_fx_range_axis_title",
+      "dhis2_fx_range_axis_title_mode",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/axisRange/applyRangeAxis.ts": [
+      "dhis2_fx_domain_axis_title",
+      "dhis2_fx_range_axis_decimals",
+      "dhis2_fx_range_axis_max",
+      "dhis2_fx_range_axis_min",
+      "dhis2_fx_range_axis_secondary_enabled",
+      "dhis2_fx_range_axis_steps",
+      "dhis2_fx_range_axis_title",
+      "dhis2_fx_range_axis_title_mode",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/perSeries/applyPerSeries.test.ts": [
+      "dhis2_fx_per_series_axis",
+      "dhis2_fx_per_series_type",
+      "dhis2_fx_range_axis_secondary_enabled",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/perSeries/applyPerSeries.ts": [
+      "dhis2_fx_per_series_axis",
+      "dhis2_fx_per_series_type",
+      "dhis2_fx_range_axis_secondary_enabled",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.test.ts": [
+      "dhis2_fx_color_set",
+      "dhis2_fx_font_size",
+      "dhis2_fx_font_style",
+      "dhis2_fx_legend_display_strategy",
+      "dhis2_fx_legend_display_style",
+      "dhis2_fx_no_space_between_columns",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.ts": [
+      "dhis2_fx_color_set",
+      "dhis2_fx_font_size",
+      "dhis2_fx_font_style",
+      "dhis2_fx_legend_display_strategy",
+      "dhis2_fx_legend_display_style",
+      "dhis2_fx_no_space_between_columns"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Graph/constants.ts": [
+      "dhis2_fx_font_size",
+      "dhis2_fx_font_style"
+    ],
+    "superset-frontend/src/explore/components/controls/ColorBreakpointsControl/index.tsx": [
+      "dhis2_fx_font_size",
+      "dhis2_fx_legend_set",
+      "dhis2_fx_thresholds"
+    ],
+    "superset-frontend/src/pages/CustomLegendSets/index.tsx": [
+      "dhis2_fx_font_size",
+      "dhis2_fx_legend_set"
+    ],
+    "superset-frontend/src/utils/customLegendColorSchemes.ts": [
+      "dhis2_fx_legend_set"
+    ],
+    "superset-frontend/src/utils/dhis2LegendColorSchemes.ts": [
+      "dhis2_fx_legend_set"
+    ],
+    "superset-frontend/src/visualizations/DHIS2Map/controlPanel.ts": [
+      "dhis2_fx_legend_set"
+    ],
+    "superset-frontend/src/visualizations/UGMaps/controlPanel.ts": [
+      "dhis2_fx_legend_set"
+    ],
+    "superset-frontend/src/SqlLab/components/KeyboardShortcutButton/index.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/SqlLab/components/ResultSet/index.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/SqlLab/components/SqlEditor/index.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/components/ChartTitleBlock/ChartTitleBlock.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/components/GridTable/index.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/components/ListView/Filters/NumericalRange.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/components/Modal/ModalFormField.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/dashboard/components/ColorSchemeSelect.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/dashboard/components/FiltersBadge/Styles.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/dashboard/components/MissingChart.jsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/dashboard/components/SliceHeaderControls/index.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/dashboard/components/filterscope/FilterScopeSelector.jsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/dashboard/components/gridComponents/Block/Block.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/dashboard/components/menu/HoverMenu.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/dashboard/components/menu/WithPopoverMenu.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/dashboard/components/nativeFilters/ChartCustomization/GroupByFilterCard.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/dashboard/components/nativeFilters/FilterBar/CrossFilters/VerticalCollapse.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/dashboard/components/nativeFilters/FilterBar/FilterControls/FilterControl.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/dashboard/components/nativeFilters/FilterBar/FilterControls/FilterControls.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/dashboard/components/nativeFilters/FilterBar/FilterControls/FilterDivider.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/dashboard/components/nativeFilters/FiltersConfigModal/DraggableFilter.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/dashboard/components/nativeFilters/FiltersConfigModal/FiltersConfigForm/FilterDependencies.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/withPanelFacets.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/explore/components/ControlPanelsContainer.tsx": [
+      "dhis2_fx_font_size",
+      "x_axis"
+    ],
+    "superset-frontend/src/explore/components/DatasourcePanel/DatasourcePanelItem.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/explore/components/ExploreViewContainer/index.jsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/explore/components/controls/ColorBreakpointsControl/ColorBreakpointPopoverControl.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/explore/components/controls/ColorSchemeControl/index.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/explore/components/controls/ColumnConfigControl/ColumnConfigControl.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/explore/components/controls/ColumnConfigControl/ColumnConfigItem.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/explore/components/controls/ColumnConfigControl/ControlForm/index.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/explore/components/controls/ComparisonRangeLabel.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/explore/components/controls/DHIS2ColumnFilterControl/index.tsx": [
+      "dhis2_fx_font_size",
+      "x_axis"
+    ],
+    "superset-frontend/src/explore/components/controls/DateFilterControl/components/DateFunctionTooltip.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/explore/components/controls/SummaryImageAssetsControl.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/features/ai/AIInsightPanel.tsx": [
+      "dhis2_fx_font_size",
+      "dhis2_fx_thresholds"
+    ],
+    "superset-frontend/src/features/alerts/AlertReportModal.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/features/alerts/components/NotificationMethod.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/features/allEntities/AllEntitiesTable.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/features/databases/DatabaseModal/DatabaseConnectionForm/DHIS2AuthenticationFields.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/features/databases/DatabaseModal/styles.ts": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/features/datasets/AddDataset/DHIS2DatasetWizard/index.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/features/datasets/AddDataset/DHIS2DatasetWizard/steps/StepColumnPreview.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/features/datasets/AddDataset/DHIS2DatasetWizard/steps/StepDataPreview.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/features/datasets/AddDataset/DHIS2DatasetWizard/steps/StepInfo.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/features/datasets/AddDataset/DHIS2DatasetWizard/steps/StepInstances.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/features/datasets/AddDataset/DHIS2DatasetWizard/steps/StepLevelMapping.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/features/datasets/AddDataset/DHIS2DatasetWizard/steps/StepOrgUnits.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/features/datasets/AddDataset/DHIS2DatasetWizard/steps/StepPeriods.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/features/datasets/AddDataset/DHIS2DatasetWizard/steps/StepSave.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/features/datasets/AddDataset/DHIS2DatasetWizard/steps/StepVariableMapping.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/features/datasets/AddDataset/DHIS2ParameterBuilder/OuSelector.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/features/datasets/AddDataset/DHIS2ParameterBuilder/index.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/features/datasets/DatasetSelectLabel/index.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/features/dhis2/SyncProgressPanel.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/features/dhis2/VariableDisaggregationEditor.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/features/dhis2/WorkerStatusBanner.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/features/queries/QueryPreviewModal.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/features/queries/SavedQueryPreviewModal.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/filters/components/Range/RangeFilterPlugin.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/pages/AIManagement/LocalAIModelHub.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/pages/AIManagement/index.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/pages/CMSAdminPage/BlockStudio.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/pages/CMSAdminPage/index.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/pages/ChartCreation/index.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/pages/ChartList/index.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/pages/DHIS2Downloads/index.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/pages/DHIS2Health/index.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/pages/DHIS2LocalMetadata/index.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/pages/DHIS2SqlWorkspace/index.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/pages/DHIS2SyncHistory/index.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/pages/LocalStagingSettings/index.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/pages/PublicLandingPage/BlockRenderer.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/pages/PublicLandingPage/config.ts": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/visualizations/ComparisonKPI/ComparisonKPIViz.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/visualizations/ControlChart/transformProps.ts": [
+      "dhis2_fx_font_size",
+      "x_axis"
+    ],
+    "superset-frontend/src/visualizations/DHIS2Map/components/BaseMaps.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/visualizations/DHIS2Map/components/DataPreviewPanel.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/visualizations/DHIS2Map/components/LabelLayer.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/visualizations/DHIS2Map/components/LegendPanel.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/visualizations/DHIS2Map/components/MapCompass.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/visualizations/RankedVariance/transformProps.ts": [
+      "dhis2_fx_font_size",
+      "dhis2_fx_thresholds",
+      "x_axis"
+    ],
+    "superset-frontend/src/visualizations/SmallMultiples/MiniMapPanel.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/visualizations/SmallMultiples/chartOptions.ts": [
+      "dhis2_fx_font_size",
+      "x_axis"
+    ],
+    "superset-frontend/src/visualizations/TimeTable/components/SparklineCell/SparklineCell.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/visualizations/TimeTable/utils/sparklineHelpers/sparklineHelpers.ts": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/visualizations/UGMaps/components/BaseMaps.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/visualizations/UGMaps/components/DataPreviewPanel.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/visualizations/UGMaps/components/LegendPanel.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/visualizations/UGMaps/components/MapCompass.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/visualizations/mapExport/MapExportLayout.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/legacy-preset-chart-deckgl/src/components/Tooltip.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/legacy-preset-chart-deckgl/src/layers/Screengrid/Screengrid.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/legacy-preset-chart-deckgl/src/utilities/HandlebarsRenderer.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/legacy-preset-chart-nvd3/lib/ReactNVD3.js": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/legacy-preset-chart-nvd3/src/ReactNVD3.jsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-ag-grid-table/lib/AgGridTable/components/CustomHeader.js": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-ag-grid-table/lib/styles/index.js": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-ag-grid-table/src/AgGridTable/components/CustomHeader.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-ag-grid-table/src/styles/index.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Gauge/controlPanel.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Gauge/types.ts": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Tree/constants.ts": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/utils/chartTitle.ts": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/utils/series.ts": [
+      "dhis2_fx_font_size",
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/utils/themeOverrides.test.ts": [
+      "dhis2_fx_font_size",
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/test/Gauge/transformProps.test.ts": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/test/utils/series.test.ts": [
+      "dhis2_fx_font_size",
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-vital-maps/lib/components/BasemapSwitcher.js": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-vital-maps/lib/components/LayerPanel.js": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-vital-maps/lib/components/LegendPanel.js": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-vital-maps/lib/components/MapStatusBar.js": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-vital-maps/lib/components/TooltipCard.js": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-vital-maps/lib/components/VitalMapsChart.js": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-vital-maps/lib/components/ZoomControls.js": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-vital-maps/lib/layers/labels.d.ts": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-vital-maps/lib/layers/labels.js": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-vital-maps/src/components/BasemapSwitcher.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-vital-maps/src/components/LayerPanel.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-vital-maps/src/components/LegendPanel.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-vital-maps/src/components/MapStatusBar.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-vital-maps/src/components/TooltipCard.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-vital-maps/src/components/VitalMapsChart.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-vital-maps/src/components/ZoomControls.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-vital-maps/src/layers/labels.ts": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-word-cloud/lib/chart/WordCloud.d.ts": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-word-cloud/lib/chart/WordCloud.js": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-word-cloud/lib/plugin/transformProps.js": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-word-cloud/src/chart/WordCloud.tsx": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/plugins/plugin-chart-word-cloud/src/plugin/transformProps.ts": [
+      "dhis2_fx_font_size"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/limits/applyTopLimit.test.ts": [
+      "dhis2_fx_top_limit"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/limits/applyTopLimit.ts": [
+      "dhis2_fx_top_limit"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/outliers/applyOutlierMarkers.ts": [
+      "dhis2_fx_outlier_analysis",
+      "dhis2_fx_outlier_threshold",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/sections/outliersSection.ts": [
+      "dhis2_fx_outlier_analysis",
+      "dhis2_fx_outlier_threshold"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/thresholds/applyThresholds.ts": [
+      "dhis2_fx_threshold_direction",
+      "dhis2_fx_threshold_fallback_color",
+      "dhis2_fx_threshold_mode",
+      "dhis2_fx_thresholds",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/thresholds/thresholds.test.ts": [
+      "dhis2_fx_threshold_mode",
+      "dhis2_fx_thresholds"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/thresholds/thresholds.ts": [
+      "dhis2_fx_threshold_direction",
+      "dhis2_fx_threshold_fallback_color",
+      "dhis2_fx_threshold_mode",
+      "dhis2_fx_thresholds"
+    ],
+    "superset-frontend/src/dhis2/chartCapability/capabilities.ts": [
+      "dhis2_fx_thresholds"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/thresholds/applyThresholds.test.ts": [
+      "dhis2_fx_thresholds",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/thresholds/lifecycle.test.ts": [
+      "dhis2_fx_thresholds",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/thresholds/resolveCellStyle.test.ts": [
+      "dhis2_fx_thresholds"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/thresholds/resolveCellStyle.ts": [
+      "dhis2_fx_thresholds"
+    ],
+    "superset-frontend/src/explore/components/controls/ColorBreakpointsControl/colorBreakpointUtils.ts": [
+      "dhis2_fx_thresholds"
+    ],
+    "superset-frontend/src/visualizations/DHIS2Map/utils.ts": [
+      "dhis2_fx_thresholds"
+    ],
+    "superset-frontend/src/visualizations/UGMaps/utils.ts": [
+      "dhis2_fx_thresholds"
+    ],
+    "superset-frontend/src/components/Chart/ChartContextMenu/ChartContextMenu.tsx": [
+      "x_axis"
+    ],
+    "superset-frontend/src/dashboard/components/GroupByBadge/index.tsx": [
+      "groupbyColumns",
+      "x_axis"
+    ],
+    "superset-frontend/src/dashboard/components/nativeFilters/FiltersConfigModal/FiltersConfigForm/FilterScope/utils.test.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/src/dashboard/util/charts/getFormDataWithExtraFilters.ts": [
+      "groupbyColumns",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartCapability/acceptanceMatrix.test.ts": [
+      "dhis2_category_mode",
+      "dhis2_panel_dimension",
+      "dhis2_series_dimension",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartCapability/chartCapability.test.ts": [
+      "dhis2_category_mode",
+      "dhis2_panel_dimension",
+      "dhis2_series_dimension",
+      "dhis2_use_variable_axis",
+      "groupbyRows",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartCapability/panelAndSeriesShaping.ts": [
+      "dhis2_panel_dimension",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartCapability/resolveChartLayout.test.ts": [
+      "dhis2_category_mode",
+      "dhis2_panel_dimension",
+      "dhis2_series_dimension",
+      "dhis2_use_variable_axis",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartCapability/resolveChartLayout.ts": [
+      "dhis2_category_mode",
+      "dhis2_panel_dimension",
+      "dhis2_series_dimension",
+      "dhis2_use_variable_axis",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartCapability/selectedVariables.ts": [
+      "dhis2_category_mode",
+      "dhis2_series_dimension",
+      "dhis2_use_variable_axis",
+      "groupbyColumns",
+      "groupbyRows",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/applyGlobally.test.ts": [
+      "groupbyColumns",
+      "groupbyRows",
+      "metricsLayout",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/dataLabels/computePercents.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/nestedSeries.test.ts": [
+      "dhis2_fx_nest_compound_series",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/sections/categoryAxisSection.ts": [
+      "dhis2_category_mode",
+      "dhis2_panel_dimension",
+      "dhis2_series_dimension",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/unknownVizType.test.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/src/explore/actions/hydrateExplore.test.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/src/explore/actions/hydrateExplore.ts": [
+      "dhis2_category_mode",
+      "dhis2_series_dimension",
+      "dhis2_use_variable_axis",
+      "x_axis"
+    ],
+    "superset-frontend/src/explore/components/DataTablesPane/test/fixture.tsx": [
+      "x_axis"
+    ],
+    "superset-frontend/src/explore/components/ExploreChartHeader/ExploreChartHeader.test.tsx": [
+      "x_axis"
+    ],
+    "superset-frontend/src/explore/components/ExploreChartPanel/ExploreChartPanel.test.jsx": [
+      "x_axis"
+    ],
+    "superset-frontend/src/explore/components/ExploreViewContainer/hiddenFields.test.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/src/explore/components/controls/DHIS2ColumnFilterControl/shared.ts": [
+      "groupbyColumns",
+      "groupbyRows",
+      "x_axis"
+    ],
+    "superset-frontend/src/explore/components/controls/TextAreaControl.test.jsx": [
+      "x_axis"
+    ],
+    "superset-frontend/src/explore/components/controls/ZoomConfigControl/ZoomConfigsChart.tsx": [
+      "x_axis"
+    ],
+    "superset-frontend/src/explore/controlUtils/controlUtils.test.tsx": [
+      "x_axis"
+    ],
+    "superset-frontend/src/explore/controlUtils/standardizedFormData.test.ts": [
+      "groupbyColumns",
+      "groupbyRows",
+      "x_axis"
+    ],
+    "superset-frontend/src/explore/controlUtils/standardizedFormData.ts": [
+      "groupbyColumns",
+      "groupbyRows",
+      "x_axis"
+    ],
+    "superset-frontend/src/features/ai/AIChartGeneratorModal.tsx": [
+      "x_axis"
+    ],
+    "superset-frontend/src/features/ai/context.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/src/features/ai/vizSwapParams.test.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/src/utils/resolveCssVarColors.test.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/src/visualizations/ControlChart/ControlChartViz.test.tsx": [
+      "x_axis"
+    ],
+    "superset-frontend/src/visualizations/ControlChart/buildQuery.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/src/visualizations/ControlChart/controlPanel.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/src/visualizations/ControlChart/types.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/src/visualizations/DHIS2Charts/layout.test.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/src/visualizations/DHIS2Charts/roles.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/src/visualizations/DHIS2Charts/transformProps.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/src/visualizations/RankedVariance/RankedVarianceViz.test.tsx": [
+      "x_axis"
+    ],
+    "superset-frontend/src/visualizations/SmallMultiples/SmallMultiplesViz.test.tsx": [
+      "x_axis"
+    ],
+    "superset-frontend/src/visualizations/SmallMultiples/buildQuery.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/src/visualizations/SmallMultiples/controlPanel.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/legacy-plugin-chart-calendar/lib/controlPanel.js": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/legacy-plugin-chart-calendar/src/controlPanel.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/legacy-preset-chart-nvd3/lib/NVD3Controls.js": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/legacy-preset-chart-nvd3/lib/NVD3Vis.js": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/legacy-preset-chart-nvd3/src/NVD3Controls.tsx": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/legacy-preset-chart-nvd3/src/NVD3Vis.js": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-cartodiagram/lib/util/transformPropsUtil.js": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-cartodiagram/src/util/transformPropsUtil.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-cartodiagram/test/plugin/transformProps.test.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-cartodiagram/test/util/transformPropsUtil.test.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/BigNumber/BigNumberWithTrendline/controlPanel.tsx": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Gantt/controlPanel.tsx": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Heatmap/buildQuery.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Heatmap/controlPanel.tsx": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Heatmap/types.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Histogram/controlPanel.tsx": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/MixedTimeseries/EchartsMixedTimeseries.tsx": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/MixedTimeseries/buildQuery.test.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/EchartsTimeseries.tsx": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/buildQuery.test.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Timeseries/transformers.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Waterfall/buildQuery.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Waterfall/controlPanel.tsx": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/Waterfall/types.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/components/Echart.tsx": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/controls.tsx": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/src/utils/annotation.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/test/Gantt/transformProps.test.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/test/Heatmap/transformProps.test.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/test/MixedTimeseries/buildQuery.test.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/test/Timeseries/Bar/controlPanel.test.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/test/Timeseries/Bar/transformProps.test.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/test/Timeseries/buildQuery.test.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/test/Timeseries/transformProps.test.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/test/Waterfall/buildQuery.test.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/test/Waterfall/transformProps.test.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/plugins/plugin-chart-echarts/test/utils/transformers.test.ts": [
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/applyFacetedTransformProps.ts": [
+      "dhis2_panel_dimension"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/applyPanelFacetsGlobally.ts": [
+      "dhis2_panel_dimension"
+    ],
+    "superset-frontend/src/dhis2/chartCapability/controlPanelExtensions.tsx": [
+      "dhis2_use_variable_axis"
+    ],
+    "superset-frontend/src/visualizations/DHIS2Charts/controlPanel.ts": [
+      "dhis2_category_mode"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/sections/pivotAxisSection.ts": [
+      "groupbyColumns",
+      "groupbyRows",
+      "metricsLayout"
+    ],
+    "superset-frontend/plugins/plugin-chart-pivot-table/src/plugin/controlPanel.tsx": [
+      "groupbyColumns",
+      "groupbyRows",
+      "metricsLayout"
+    ],
+    "superset-frontend/plugins/plugin-chart-pivot-table/test/plugin/buildQuery.test.ts": [
+      "groupbyColumns",
+      "groupbyRows"
+    ],
+    "superset-frontend/plugins/plugin-chart-pivot-table/test/plugin/transformProps.test.ts": [
+      "groupbyColumns",
+      "groupbyRows",
+      "metricsLayout"
+    ]
+  }
+}

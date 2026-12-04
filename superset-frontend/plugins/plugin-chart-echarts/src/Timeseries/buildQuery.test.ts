@@ -49,8 +49,16 @@ jest.mock('@superset-ui/chart-controls', () => {
   };
 });
 
-describe('timeseries buildQuery DHIS2 region series', () => {
-  it('filters selected regions and groups the query by their hierarchy level', () => {
+describe('timeseries buildQuery — legacy dhis2_region_series is retired', () => {
+  // Commit 16eb7dca64 "Retire legacy Series-breakdown filter/groupby
+  // shims in buildQuery" deliberately dropped the dhis2_region_series
+  // shims because they hardcoded period/region filters on top of
+  // whatever the user configured and caused chart 160 to emit
+  // duplicate IN clauses.  These tests now assert the retirement
+  // contract: saved charts carrying dhis2_region_series payloads MUST
+  // have those payloads ignored.  Users filter via adhoc_filters and
+  // group via Dimensions.
+  it('ignores legacy dhis2_region_series — no automatic groupby or filter injection', () => {
     const query = buildQuery({
       x_axis: 'period',
       groupby: [],
@@ -61,15 +69,9 @@ describe('timeseries buildQuery DHIS2 region series', () => {
       },
     } as any)[0];
 
-    expect(query.columns).toEqual(['period', 'district']);
-    expect(query.series_columns).toEqual(['district']);
-    expect(query.filters).toEqual([
-      {
-        col: 'district',
-        op: 'IN',
-        val: ['Koinadugu', 'Kono'],
-      },
-    ]);
+    expect(query.columns).toEqual(['period']);
+    expect(query.series_columns).toEqual([]);
+    expect(query.filters).toEqual([]);
   });
 
   it('leaves groupby and filters unchanged when region comparison is unset', () => {
@@ -84,7 +86,7 @@ describe('timeseries buildQuery DHIS2 region series', () => {
     expect(query.filters).toEqual([]);
   });
 
-  it('excludes annual period values when monthly-only mode is enabled', () => {
+  it('ignores legacy monthlyPeriodsOnly shim — no automatic period NOT-IN', () => {
     const query = buildQuery({
       x_axis: 'period',
       groupby: [],
@@ -98,10 +100,6 @@ describe('timeseries buildQuery DHIS2 region series', () => {
       },
     } as any)[0];
 
-    expect(query.filters).toContainEqual({
-      col: 'period',
-      op: 'NOT IN',
-      val: ['2025', '2026'],
-    });
+    expect(query.filters).toEqual([]);
   });
 });

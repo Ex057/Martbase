@@ -49,6 +49,8 @@ const PANEL_FACETS_ELIGIBLE_VIZ_TYPES: ReadonlySet<string> = new Set([
   'funnel',
   'treemap_v2',
   'sunburst_v2',
+  // CE-008 §10 — mirror applyFacetedTransformProps' list.
+  'echarts_radar',
 ]);
 
 type LoaderItem = { loader?: () => unknown; value?: unknown };

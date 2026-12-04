@@ -107,6 +107,18 @@ export type VizFlags = {
    *  gated on ``isPivotTable || hasFontSize`` so non-pivot
    *  plugins can opt in via Phase 3 Fix #6 follow-up C. */
   hasFontSize?: boolean;
+  /**
+   * OA-16 / FX-035 — fail-closed sentinel.  Set by
+   * `getFlagsForVizType` when the viz_type has no entry in the FLAGS
+   * registry.  Shared section builders check this first and return
+   * null, so unknown / future / unregistered chart types never
+   * receive optional shared sections (axes, legend, limits, etc.)
+   * that have no backing semantics for them.  The audit §3 warned
+   * that empty-flag objects were defeating every negative capability
+   * check; this flag flips the default from "admit everything" to
+   * "admit nothing".
+   */
+  isUnknown?: boolean;
 };
 
 export type ChartCapability = {

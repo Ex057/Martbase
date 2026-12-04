@@ -32,6 +32,13 @@ export type ReferenceLine = {
   colour?: string;
   style?: 'solid' | 'dashed' | 'dotted';
   axis?: 'x' | 'y';
+  /**
+   * OA-27 / FX-015 — which VALUE-axis the line belongs to for
+   * dual-axis cartesian charts.  0 = primary (left in vertical,
+   * bottom in horizontal), 1 = secondary.  Defaults to 0 for
+   * backward compatibility with saved charts that never set it.
+   */
+  axisIndex?: 0 | 1;
 };
 
 export type PerMetricFormatter = {
@@ -48,6 +55,24 @@ export type PerMetricColor = {
 };
 
 export type InteractionMode = 'tooltip' | 'click' | 'cross_filter' | 'drill';
+
+/**
+ * OA-08 / FX-003 — canonical aggregation override values.  'default'
+ * means "respect the metric's own aggregate"; the others override at
+ * query-grain for simple metrics only.  Saved and adhoc-SQL metrics
+ * emit a diagnostic instead of being silently rewritten.  Stddev and
+ * variance follow the SAMPLE-population convention (STDDEV_SAMP,
+ * VAR_SAMP) matching Superset's backend defaults.
+ */
+export type AggregationType =
+  | 'default'
+  | 'sum'
+  | 'avg'
+  | 'count'
+  | 'min'
+  | 'max'
+  | 'stddev'
+  | 'variance';
 
 export type ExportFormat = 'csv' | 'png' | 'svg' | 'json';
 
@@ -68,6 +93,26 @@ export type EnhancedOptions = {
   logAxis?: boolean;
   sortDirection?: 'ascending' | 'descending' | 'manual';
   seriesLimit?: number;
+  /**
+   * OA-03 / FX-001 — none or an explicit regression algorithm.  Only
+   * `linear` is implemented in this milestone; the other values are
+   * kept as part of the control schema so the authored form_data
+   * round-trips without loss until OA-04 (polynomial) and OA-05
+   * (LOESS) land.
+   */
+  regressionType?: 'none' | 'linear' | 'polynomial' | 'loess';
+  /**
+   * OA-04 — degree of the polynomial fit when `regressionType ===
+   * 'polynomial'`.  Minimum 2 (degree-1 is the linear case, handled
+   * by its own algorithm), maximum `MAX_POLYNOMIAL_DEGREE`.  Ignored
+   * for other algorithms.
+   */
+  regressionPolynomialDegree?: number;
+  /**
+   * OA-05 — LOESS span (fraction of input used in each local fit).
+   * Range `[0.1, 1.0]`, default 0.5.  Ignored for other algorithms.
+   */
+  regressionLoessSpan?: number;
 };
 
 /**
@@ -95,6 +140,12 @@ export const ENHANCED_FORM_KEYS = {
   // ---- DHIS2 options composer parity (G28+) --------------------------
   cumulativeValues: 'dhis2_fx_cumulative_values',
   regressionType: 'dhis2_fx_regression_type',
+  regressionPolynomialDegree: 'dhis2_fx_regression_polynomial_degree',
+  regressionLoessSpan: 'dhis2_fx_regression_loess_span',
+  // Trendline styling — pure visual override of the overlay `lineStyle`.
+  regressionLineStyle: 'dhis2_fx_regression_line_style',
+  regressionLineWidth: 'dhis2_fx_regression_line_width',
+  regressionLineColor: 'dhis2_fx_regression_line_color',
   aggregationType: 'dhis2_fx_aggregation_type',
   hideEmptyRows: 'dhis2_fx_hide_empty_rows',
   hideEmptyColumns: 'dhis2_fx_hide_empty_columns',
@@ -142,4 +193,10 @@ export const ENHANCED_FORM_KEYS = {
   // Outliers
   outlierAnalysis: 'dhis2_fx_outlier_analysis',
   outlierThreshold: 'dhis2_fx_outlier_threshold',
+
+  // OA-43 — Thresholds (net-new capability, not an audit finding).
+  thresholdMode: 'dhis2_fx_threshold_mode',
+  thresholdDirection: 'dhis2_fx_threshold_direction',
+  thresholds: 'dhis2_fx_thresholds',
+  thresholdFallbackColor: 'dhis2_fx_threshold_fallback_color',
 } as const;

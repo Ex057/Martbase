@@ -205,14 +205,31 @@ function moveXAxisToCategoryAxis(config: any): any {
     })
     .filter(Boolean);
 
+  // OA-11 / FX-026 — if any plugin carried a rich plugin-local
+  // `{name: 'x_axis', config: {...}}` or `override: {...}` block,
+  // capture it so validators / visibility / defaults survive the
+  // move into the shared Category Axis section.  Most plugins
+  // reference x_axis as a bare string so this capture is defensive.
+  const xAxisCaptured = capturePluginLocal(sections, 'x_axis');
+
   // Only prepend the Category Axis section here.  Small Multiples
   // has its own viz-type-based gate (see injectSmallMultiplesIfEligible)
   // because facet rendering is only relevant to a subset of chart
   // families — appearing on Big Number / Gauge / Summary / etc.
   // would offer an option that does nothing.
+  const sharedSection = buildCategoryAxisSection();
+  const sectionsWithShared = [sharedSection, ...strippedSections];
+  const merged = xAxisCaptured
+    ? mergeCapturedIntoSharedSection(
+        sectionsWithShared,
+        CATEGORY_AXIS_SECTION_MARKER_KEY,
+        { x_axis: xAxisCaptured },
+      )
+    : sectionsWithShared;
+
   return {
     ...config,
-    controlPanelSections: [buildCategoryAxisSection(), ...strippedSections],
+    controlPanelSections: merged,
   };
 }
 
@@ -275,14 +292,122 @@ function injectSmallMultiplesIfEligible(vizType: string, config: any): any {
 }
 
 /**
+ * OA-11 / FX-026 — the strip functions remove plugin-local control
+ * rows but the plugins carry rich per-plugin config (choices,
+ * validators, visibility callbacks, defaults, rerender triggers)
+ * that would be silently discarded without this capture-and-merge
+ * step.  `capturePluginLocal(sections, formKey)` walks every section
+ * once, pulls the FIRST plugin-local `{name, config}` or
+ * `{name, override}` entry matching `formKey`, and returns the raw
+ * block so it can be merged into the shared replacement row.
+ *
+ * Returns `null` when no plugin-local entry carries rich config for
+ * that key (e.g. a bare `'x_axis'` string reference — Superset
+ * resolves bare names against the shared-controls registry, nothing
+ * to preserve).
+ */
+function capturePluginLocal(
+  sections: any[],
+  formKey: string,
+): { config?: any; override?: any } | null {
+  for (const section of sections) {
+    const rows = section?.controlSetRows;
+    if (!Array.isArray(rows)) continue;
+    for (const row of rows) {
+      if (!Array.isArray(row)) continue;
+      for (const entry of row) {
+        if (!entry || typeof entry !== 'object') continue;
+        if ((entry as any).name !== formKey) continue;
+        const cfg = (entry as any).config;
+        const ovr = (entry as any).override;
+        if (cfg || ovr) {
+          return { config: cfg, override: ovr };
+        }
+        return null; // entry exists but carries no overridable block
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * OA-11 / FX-026 — once the shared replacement section is in the
+ * sections list, merge the captured plugin-local config into the
+ * matching row so nothing is lost.
+ *
+ * Merge strategy:
+ *   - Start from the shared row's `config` (if any) or `override`.
+ *   - Overlay the captured plugin config so validators, visibility,
+ *     choices, defaults, rerender are preserved.
+ *   - Overlay the shared row's own values last (label/description)
+ *     so the shared section's intentional renaming wins over the
+ *     plugin's native wording.
+ *
+ * Returns a NEW sections array; input is not mutated.
+ */
+/**
+ * Fields on the shared section row that are INTENTIONAL renames /
+ * UI-cosmetic pins — shared always wins.  Every other plugin-local
+ * field (choices, defaults, validators, visibility, rerender, …)
+ * takes precedence over the shared defaults so behavior survives.
+ */
+const SHARED_WINS_FIELDS: ReadonlySet<string> = new Set([
+  'label',
+  'description',
+  'renderTrigger',
+]);
+
+function mergeCapturedIntoSharedSection(
+  sections: any[],
+  sectionMarkerKey: string,
+  capturedByKey: Record<string, { config?: any; override?: any } | null>,
+): any[] {
+  return sections.map(section => {
+    if (!section || (section as any)[sectionMarkerKey] !== true) return section;
+    const rows = section.controlSetRows;
+    if (!Array.isArray(rows)) return section;
+    const newRows = rows.map((row: any) => {
+      if (!Array.isArray(row)) return row;
+      return row.map((entry: any) => {
+        if (!entry || typeof entry !== 'object') return entry;
+        const name = (entry as any).name;
+        if (typeof name !== 'string') return entry;
+        const captured = capturedByKey[name];
+        if (!captured) return entry;
+        const pluginBlock = captured.config ?? captured.override ?? {};
+        const sharedBlock =
+          (entry as any).config ?? (entry as any).override ?? {};
+        // Start with plugin fields; selectively overlay the shared
+        // block's "wins" fields (label/description/renderTrigger).
+        const mergedBlock: Record<string, unknown> = { ...pluginBlock };
+        for (const key of Object.keys(sharedBlock)) {
+          if (SHARED_WINS_FIELDS.has(key) || !(key in pluginBlock)) {
+            mergedBlock[key] = (sharedBlock as any)[key];
+          }
+        }
+        if ((entry as any).config) return { ...entry, config: mergedBlock };
+        if ((entry as any).override) return { ...entry, override: mergedBlock };
+        return { ...entry, config: mergedBlock };
+      });
+    });
+    return { ...section, controlSetRows: newRows };
+  });
+}
+
+/**
  * Phase 2 Fix #4 — strip the ``stack`` control from every section
  * that is NOT the shared DHIS2 Axes section.  buildAxesSection
  * already surfaces ``stack`` as "Stacking" for column-based /
  * stacked families; leaving the plugin's own ``stack`` row in
  * place would render two controls bound to the same form key.
  *
- * Idempotent and side-effect-free: a config that never carried a
- * ``stack`` row is returned unchanged.
+ * OA-11 / FX-026 — captures the plugin-local stack config before
+ * stripping (e.g. Area's AreaChartStackControlOptions choices) and
+ * merges it into the shared Axes section's `stack` row so plugin
+ * behavior survives.
+ *
+ * Idempotent and side-effect-side free: a config that never carried
+ * a ``stack`` row is returned unchanged.
  */
 function stripStackControlFromSections(config: any): any {
   if (!config?.controlPanelSections) return config;
@@ -300,6 +425,24 @@ function stripStackControlFromSections(config: any): any {
     ),
   );
   if (!containsStack) return config;
+
+  // OA-11 / FX-026 — only strip the plugin's `stack` row when the
+  // shared Axes section actually carries a replacement `stack` row.
+  // The Axes section is gated by viz_type flags and emits `stack`
+  // only for isColumnBased / isStacked families.  Chart variants
+  // outside that set (e.g. echarts_area with its own distinct
+  // `Stacked Style` control) would otherwise lose their native
+  // stacking UI with nothing in its place.
+  const axesSection = sections.find(
+    (s: any) => s && (s as any).__dhis2_axes_section__ === true,
+  );
+  const axesHasStack = (axesSection?.controlSetRows ?? []).some(
+    (row: unknown) =>
+      Array.isArray(row) && row.some((entry: any) => nameOf(entry) === 'stack'),
+  );
+  if (!axesHasStack) return config;
+
+  const captured = capturePluginLocal(sections, 'stack');
   const newSections = sections
     .map(section => {
       if (!section?.controlSetRows) return section;
@@ -316,7 +459,12 @@ function stripStackControlFromSections(config: any): any {
       return { ...section, controlSetRows: rows };
     })
     .filter(Boolean);
-  return { ...config, controlPanelSections: newSections };
+  const merged = captured
+    ? mergeCapturedIntoSharedSection(newSections, '__dhis2_axes_section__', {
+        stack: captured,
+      })
+    : newSections;
+  return { ...config, controlPanelSections: merged };
 }
 
 /**
@@ -330,6 +478,59 @@ function stripStackControlFromSections(config: any): any {
  * the composer added a Pivot Axes section (so non-pivot plugins
  * that happen to use a key like ``metrics`` are untouched).
  */
+/**
+ * OA-35 / FX-025 — exactly one owner per form key.
+ *
+ * Audit §3 FX-025: "Options composer appends shared sections to
+ * original sections; Series repeats advanced metric editor keys,
+ * Style repeats title/density.  Global dedupe is selective.
+ * Establish exactly one control owner per key."
+ *
+ * After every strip + inject + move step has run, walk the final
+ * section list and remove any control row entry whose form key has
+ * already appeared.  First occurrence wins.  Empty rows left
+ * behind by the trim are themselves dropped; sections left without
+ * any rows at all are dropped too.  Idempotent.
+ *
+ * Only `dhis2_fx_*` keys are deduped so plugin-specific non-shared
+ * controls (e.g. the DHIS2 Map plugin's own custom rows that happen
+ * to share a name with another plugin) are untouched.
+ */
+function dedupeSharedKeysAcrossSections(config: any): any {
+  if (!config?.controlPanelSections) return config;
+  const sections = config.controlPanelSections as any[];
+  const nameOf = (entry: unknown): string | undefined => {
+    if (typeof entry === 'string') return entry;
+    if (entry && typeof entry === 'object')
+      return (entry as any).name as string | undefined;
+    return undefined;
+  };
+  const shouldDedupe = (name: string | undefined): boolean =>
+    typeof name === 'string' && name.startsWith('dhis2_fx_');
+
+  const seen = new Set<string>();
+  const newSections = sections
+    .map(section => {
+      if (!section?.controlSetRows) return section;
+      const rows = (section.controlSetRows as unknown[])
+        .map(row => {
+          if (!Array.isArray(row)) return row;
+          return row.filter(entry => {
+            const name = nameOf(entry);
+            if (!shouldDedupe(name)) return true;
+            if (seen.has(name as string)) return false;
+            seen.add(name as string);
+            return true;
+          });
+        })
+        .filter((row: any) => !Array.isArray(row) || row.length > 0);
+      if (!rows.length) return null;
+      return { ...section, controlSetRows: rows };
+    })
+    .filter(Boolean);
+  return { ...config, controlPanelSections: newSections };
+}
+
 function stripPivotAxisControlsFromSections(config: any): any {
   if (!config?.controlPanelSections) return config;
   const sections = config.controlPanelSections as any[];
@@ -343,6 +544,17 @@ function stripPivotAxisControlsFromSections(config: any): any {
       return (entry as any).name as string | undefined;
     return undefined;
   };
+  // OA-11 / FX-026 — capture each pivot-axis key's plugin-local
+  // config before stripping so validators / visibility / choices /
+  // defaults / rerender triggers survive the move into the shared
+  // Pivot Axes section.
+  const capturedByKey: Record<
+    string,
+    { config?: any; override?: any } | null
+  > = {};
+  for (const key of PIVOT_AXIS_FORM_KEYS) {
+    capturedByKey[key] = capturePluginLocal(sections, key);
+  }
   const newSections = sections
     .map(section => {
       if (!section?.controlSetRows) return section;
@@ -359,7 +571,12 @@ function stripPivotAxisControlsFromSections(config: any): any {
       return { ...section, controlSetRows: rows };
     })
     .filter(Boolean);
-  return { ...config, controlPanelSections: newSections };
+  const merged = mergeCapturedIntoSharedSection(
+    newSections,
+    PIVOT_AXIS_SECTION_MARKER_KEY,
+    capturedByKey,
+  );
+  return { ...config, controlPanelSections: merged };
 }
 
 export function applyChartEnhancementsGlobally(): void {
@@ -397,7 +614,11 @@ export function applyChartEnhancementsGlobally(): void {
     const stackPromoted: any = stripStackControlFromSections(paneled);
     const pivotPromoted: any =
       stripPivotAxisControlsFromSections(stackPromoted);
-    registry.registerValue(key, pivotPromoted as any);
+    // OA-35 / FX-025 — last pass: ensure exactly one owner per
+    // shared key.  Must run AFTER every move/strip/inject step so
+    // the dedup sees the final section list.
+    const deduped2: any = dedupeSharedKeysAcrossSections(pivotPromoted);
+    registry.registerValue(key, deduped2 as any);
   }
 }
 

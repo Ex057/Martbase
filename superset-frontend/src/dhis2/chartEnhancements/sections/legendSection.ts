@@ -21,6 +21,7 @@ export function buildLegendSection(
   flags: VizFlags,
   _vocab: VizVocabulary = getVocabularyFromFlags(flags),
 ): any | null {
+  if (flags.isUnknown) return null; // OA-16 / FX-035 fail-closed
   if (!flags.isLegendSetType && !flags.isSingleValue) return null;
 
   // The dedicated DHIS2 "Legend set" control (ENHANCED_FORM_KEYS.legendSet,

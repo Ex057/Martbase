@@ -94,6 +94,13 @@ describe('PivotTableChart transformProps', () => {
       columnFormats: {},
       currencyFormats: {},
       currencyFormat: { symbol: 'USD', symbolPosition: 'prefix' },
+      allowRenderHtml: undefined,
+      chartTitle: undefined,
+      colSubTotals: undefined,
+      onContextMenu: undefined,
+      pivotTruncation: null,
+      rowSubTotals: undefined,
+      timeGrainSqla: undefined,
     });
   });
 

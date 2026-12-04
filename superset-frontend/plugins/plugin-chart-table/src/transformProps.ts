@@ -43,6 +43,7 @@ import {
   ConditionalFormattingConfig,
   getColorFormatters,
 } from '@superset-ui/chart-controls';
+import { readThresholdSpec } from 'src/dhis2/chartEnhancements';
 
 /** Simplified chart title resolver for the Table plugin. */
 function resolveChartTitle(
@@ -897,6 +898,7 @@ const transformProps = (
     serverPageLength,
     slice_id,
     chartTitle,
+    thresholdSpec: readThresholdSpec(formData),
   };
 };
 

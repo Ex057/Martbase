@@ -89,6 +89,8 @@ import { PAGE_SIZE_OPTIONS, SERVER_PAGE_SIZE_OPTIONS } from './consts';
 import { updateTableOwnState } from './DataTable/utils/externalAPIs';
 import getScrollBarSize from './DataTable/utils/getScrollBarSize';
 import DateWithFormatter from './utils/DateWithFormatter';
+import { resolveCellBackgroundColorFromSpec } from 'src/dhis2/chartEnhancements';
+import type { ThresholdSpec } from 'src/dhis2/chartEnhancements';
 
 type ValueRange = [number, number];
 
@@ -331,6 +333,7 @@ export default function TableChart<D extends DataRecord = DataRecord>(
     serverPageLength,
     slice_id,
     chartTitle,
+    thresholdSpec,
   } = props;
 
   const comparisonColumns = useMemo(
@@ -912,6 +915,18 @@ export default function TableChart<D extends DataRecord = DataRecord>(
               column.label === comparisonLabels[0]
                 ? basicColorColumnFormatters[row.index][column.key]?.mainArrow
                 : '';
+          }
+
+          // OA-46 wire-up — DHIS2 threshold cell background.  Runs
+          // AFTER native formatters so authored thresholds win when
+          // both are set.  Text format stays authoritative — the
+          // helper never touches cell content.
+          if (thresholdSpec) {
+            const thresholdBg = resolveCellBackgroundColorFromSpec(
+              thresholdSpec as ThresholdSpec,
+              value,
+            );
+            if (thresholdBg) backgroundColor = thresholdBg;
           }
           const StyledCell = styled.td`
             color: ${theme.colorText};
