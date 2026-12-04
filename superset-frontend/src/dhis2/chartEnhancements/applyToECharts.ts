@@ -747,7 +747,27 @@ function ensureAxisAndLegendLabels(
 // scanner records this file as the shared_apply consumer.
 function applyRegressionOverlays(option: ChartOption, formData: any): void {
   const algorithm = readRegressionType(formData);
-  if (algorithm === 'none') return;
+  // OA-39 / FX-033 — an EXPLICIT 'none' (the author set the control
+  // to None) must clean up any previously-installed trend overlays
+  // so switching off → on → off leaves no stale series.  An
+  // UNSET key (undefined / null — key never authored) stays a
+  // no-op so plugin-local pre-existing derived series survive.
+  if (algorithm === 'none') {
+    const fd = formData && typeof formData === 'object' ? formData : {};
+    const rawPresent =
+      'dhis2_fx_regression_type' in fd || 'dhis2FxRegressionType' in fd;
+    if (rawPresent && Array.isArray(option.series)) {
+      const stripped = option.series.filter(
+        (s: any) =>
+          !s ||
+          (s.__dhis2DerivedKind !== 'regression_linear' &&
+            s.__dhis2DerivedKind !== 'regression_polynomial' &&
+            s.__dhis2DerivedKind !== 'regression_loess'),
+      );
+      if (stripped.length !== option.series.length) option.series = stripped;
+    }
+    return;
+  }
 
   if (!Array.isArray(option.series) || option.series.length === 0) return;
 
