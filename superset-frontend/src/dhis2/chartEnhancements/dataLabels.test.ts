@@ -96,23 +96,27 @@ describe('applyDataLabels tri-state (OA-25 / FX-013)', () => {
     expect((after as any).__dhis2DataLabelsForced).toBe('value');
   });
 
-  test("'percent' installs {d}% formatter", () => {
+  test("'percent' installs a function formatter on cartesian series (OA-26)", () => {
+    // OA-26 — for bar/line charts we now install a function
+    // formatter that computes the correct denominator per chart
+    // shape (series total vs stack total).  Pie still gets the
+    // ECharts built-in `{d}%` since its default IS slice-of-total.
     const after = applyEnhancementsToECharts(base(), {
       dhis2_fx_data_labels: 'percent',
     });
     for (const s of after.series) {
       expect(s.label.show).toBe(true);
-      expect(s.label.formatter).toBe('{d}%');
+      expect(typeof s.label.formatter).toBe('function');
     }
   });
 
-  test("'both' installs '{c} ({d}%)' formatter", () => {
+  test("'both' installs a function formatter on cartesian series (OA-26)", () => {
     const after = applyEnhancementsToECharts(base(), {
       dhis2_fx_data_labels: 'both',
     });
     for (const s of after.series) {
       expect(s.label.show).toBe(true);
-      expect(s.label.formatter).toBe('{c} ({d}%)');
+      expect(typeof s.label.formatter).toBe('function');
     }
   });
 
@@ -133,7 +137,8 @@ describe('applyDataLabels tri-state (OA-25 / FX-013)', () => {
     const afterP = applyEnhancementsToECharts(base(), {
       dhis2_fx_data_labels: 'percentages',
     });
-    expect(afterP.series[0].label.formatter).toBe('{d}%');
+    // Cartesian base → function formatter (OA-26).
+    expect(typeof afterP.series[0].label.formatter).toBe('function');
   });
 
   test('explicit off survives the ensure... re-defaulting pass', () => {

@@ -54,6 +54,10 @@ import {
 } from './derivedSeries';
 import { applyOutlierMarkers } from './outliers/applyOutlierMarkers';
 import { applyRangeAxisOverrides } from './axisRange/applyRangeAxis';
+import {
+  buildLabelFormatter,
+  computePercentages,
+} from './dataLabels/computePercents';
 import { applyPerSeries } from './perSeries/applyPerSeries';
 import { applySkipRounding } from './skipRounding/applySkipRounding';
 
@@ -200,21 +204,49 @@ function applyDataLabels(option: ChartOption, formData: any): void {
   const series = option.series;
   if (!Array.isArray(series)) return;
 
-  const labelPatch =
-    mode === 'off'
-      ? { show: false }
-      : mode === 'percent'
-        ? { show: true, formatter: '{d}%' }
-        : mode === 'both'
-          ? { show: true, formatter: '{c} ({d}%)' }
-          : { show: true };
-
-  option.series = series.map((entry: any) =>
-    entry && typeof entry === 'object'
-      ? { ...entry, label: { ...(entry.label || {}), ...labelPatch } }
-      : entry,
+  // OA-26 / FX-014 — for percent/both on bar/line charts, build a
+  // function formatter backed by precomputed per-datum percentages
+  // that honour the chart's actual stacking shape.  Pie keeps
+  // ECharts' built-in `{d}` (slice-of-total is correct there).
+  const hasPie = series.some((s: any) => s?.type === 'pie');
+  const hasCartesian = series.some(
+    (s: any) => s?.type === 'bar' || s?.type === 'line',
   );
+
+  let cartesianFormatter: ((params: any) => string) | undefined;
+  if ((mode === 'percent' || mode === 'both') && hasCartesian) {
+    const percentages = computePercentages(option);
+    cartesianFormatter = buildLabelFormatter(mode, percentages);
+  }
+
+  option.series = series.map((entry: any) => {
+    if (!entry || typeof entry !== 'object') return entry;
+    const isCartesian = entry.type === 'bar' || entry.type === 'line';
+    let labelPatch: Record<string, unknown>;
+    if (mode === 'off') {
+      labelPatch = { show: false };
+    } else if (mode === 'value') {
+      labelPatch = { show: true };
+    } else if (!isCartesian) {
+      // Pie / treemap / radar etc. — ECharts' built-in {d} is the
+      // correct percent for slice-of-total and radar axis share.
+      labelPatch =
+        mode === 'percent'
+          ? { show: true, formatter: '{d}%' }
+          : { show: true, formatter: '{c} ({d}%)' };
+    } else {
+      labelPatch = { show: true, formatter: cartesianFormatter };
+    }
+    return { ...entry, label: { ...(entry.label || {}), ...labelPatch } };
+  });
   (option as any)[DATA_LABELS_FORCED_MARKER] = mode;
+  // Record shape summary for diagnostic / test introspection.
+  if (mode === 'percent' || mode === 'both') {
+    (option as any).__dhis2DataLabelsShape = {
+      cartesian: hasCartesian,
+      pie: hasPie,
+    };
+  }
 }
 
 // Consumer of `dhis2_fx_reference_lines`, `dhis2_fx_target_line_value`,
