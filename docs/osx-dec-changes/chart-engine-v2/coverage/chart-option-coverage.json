@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-04T12:49:37.607Z",
-  "head": "6d4660915b955976f4ca5095da974d2b4d979b27",
+  "generated_at": "2026-12-04T14:22:22.619Z",
+  "head": "9ce2fbe248cdc20f9a38c96b984cb244f8c99e22",
   "tool": "tools/chart-engine-v2/inventory-options.mjs",
   "canonical_key_count": 60,
   "extra_key_count": 10,
-  "scanned_file_count": 2974,
+  "scanned_file_count": 2976,
   "summary": {
     "WIRED": 15,
-    "SHARED_APPLY_ONLY": 21,
+    "SHARED_APPLY_ONLY": 23,
     "READER_ONLY": 5,
-    "DECLARED_NO_CONSUMER": 27,
+    "DECLARED_NO_CONSUMER": 25,
     "UNDECLARED": 2,
     "ORPHAN": 0
   },
@@ -214,15 +214,15 @@
     },
     {
       "key": "dhis2_fx_per_series_axis",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "declaration_count": 2,
-      "reader_count": 0
+      "reader_count": 1
     },
     {
       "key": "dhis2_fx_per_series_type",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "declaration_count": 2,
-      "reader_count": 0
+      "reader_count": 1
     },
     {
       "key": "dhis2_fx_color_set",
@@ -1707,8 +1707,8 @@
         "reader": 1,
         "query": 0,
         "transform": 0,
-        "shared_apply": 1,
-        "test": 0,
+        "shared_apply": 2,
+        "test": 1,
         "docs": 0,
         "other": 0
       },
@@ -1723,9 +1723,12 @@
         "query": [],
         "transform": [],
         "shared_apply": [
-          "superset-frontend/src/dhis2/chartEnhancements/axisRange/applyRangeAxis.ts"
+          "superset-frontend/src/dhis2/chartEnhancements/axisRange/applyRangeAxis.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/perSeries/applyPerSeries.ts"
         ],
-        "test": [],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/perSeries/applyPerSeries.test.ts"
+        ],
         "docs": [],
         "other": []
       }
@@ -1879,14 +1882,14 @@
     "dhis2_fx_per_series_axis": {
       "camel": "perSeriesAxis",
       "snake": "dhis2_fx_per_series_axis",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "counts": {
         "declaration": 2,
-        "reader": 0,
+        "reader": 1,
         "query": 0,
         "transform": 0,
-        "shared_apply": 0,
-        "test": 0,
+        "shared_apply": 1,
+        "test": 1,
         "docs": 0,
         "other": 0
       },
@@ -1895,11 +1898,17 @@
           "superset-frontend/src/dhis2/chartEnhancements/sections/seriesSection.ts",
           "superset-frontend/src/dhis2/chartEnhancements/types.ts"
         ],
-        "reader": [],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
         "query": [],
         "transform": [],
-        "shared_apply": [],
-        "test": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/perSeries/applyPerSeries.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/perSeries/applyPerSeries.test.ts"
+        ],
         "docs": [],
         "other": []
       }
@@ -1907,14 +1916,14 @@
     "dhis2_fx_per_series_type": {
       "camel": "perSeriesType",
       "snake": "dhis2_fx_per_series_type",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "counts": {
         "declaration": 2,
-        "reader": 0,
+        "reader": 1,
         "query": 0,
         "transform": 0,
-        "shared_apply": 0,
-        "test": 0,
+        "shared_apply": 1,
+        "test": 1,
         "docs": 0,
         "other": 0
       },
@@ -1923,11 +1932,17 @@
           "superset-frontend/src/dhis2/chartEnhancements/sections/seriesSection.ts",
           "superset-frontend/src/dhis2/chartEnhancements/types.ts"
         ],
-        "reader": [],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
         "query": [],
         "transform": [],
-        "shared_apply": [],
-        "test": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/perSeries/applyPerSeries.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/perSeries/applyPerSeries.test.ts"
+        ],
         "docs": [],
         "other": []
       }
@@ -2606,8 +2621,8 @@
         "reader": 0,
         "query": 4,
         "transform": 14,
-        "shared_apply": 5,
-        "test": 44,
+        "shared_apply": 6,
+        "test": 45,
         "docs": 0,
         "other": 38
       },
@@ -2659,7 +2674,8 @@
           "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts",
           "superset-frontend/src/dhis2/chartEnhancements/axisRange/applyRangeAxis.ts",
           "superset-frontend/src/dhis2/chartEnhancements/limits/applySeriesLimitAndSort.ts",
-          "superset-frontend/src/dhis2/chartEnhancements/outliers/applyOutlierMarkers.ts"
+          "superset-frontend/src/dhis2/chartEnhancements/outliers/applyOutlierMarkers.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/perSeries/applyPerSeries.ts"
         ],
         "test": [
           "superset-frontend/plugins/plugin-chart-cartodiagram/test/plugin/transformProps.test.ts",
@@ -2688,6 +2704,7 @@
           "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/derivedSeries.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/limits/applySeriesLimitAndSort.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/perSeries/applyPerSeries.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/regression/applyToECharts.trend.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/regression/cumulative.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/renderTrigger.test.ts",
@@ -3175,6 +3192,8 @@
       "dhis2_fx_outlier_threshold",
       "dhis2_fx_per_metric_colors",
       "dhis2_fx_per_metric_formatters",
+      "dhis2_fx_per_series_axis",
+      "dhis2_fx_per_series_type",
       "dhis2_fx_range_axis_decimals",
       "dhis2_fx_range_axis_max",
       "dhis2_fx_range_axis_min",
@@ -3847,6 +3866,18 @@
       "dhis2_fx_range_axis_steps",
       "dhis2_fx_range_axis_title",
       "dhis2_fx_range_axis_title_mode",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/perSeries/applyPerSeries.test.ts": [
+      "dhis2_fx_per_series_axis",
+      "dhis2_fx_per_series_type",
+      "dhis2_fx_range_axis_secondary_enabled",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/perSeries/applyPerSeries.ts": [
+      "dhis2_fx_per_series_axis",
+      "dhis2_fx_per_series_type",
+      "dhis2_fx_range_axis_secondary_enabled",
       "x_axis"
     ],
     "superset-frontend/plugins/plugin-chart-echarts/src/Graph/constants.ts": [

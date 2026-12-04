@@ -396,6 +396,71 @@ export function readSortDirection(
 }
 
 /**
+ * OA-22 / FX-010 — per-series axis-assignment reader.  Control is a
+ * JSON TextArea storing `[{ metricKey: string, axis: 'primary' |
+ * 'secondary' }]`.  Returns a parsed array; invalid / empty JSON
+ * collapses to `[]` so callers never have to try/catch.
+ */
+export type PerSeriesAxisEntry = {
+  metricKey: string;
+  axis: 'primary' | 'secondary';
+};
+
+export function readPerSeriesAxis(formData: FormData): PerSeriesAxisEntry[] {
+  const f = fd(formData);
+  const raw = f[ENHANCED_FORM_KEYS.perSeriesAxis];
+  const parsed = parseJsonArray(raw);
+  return parsed
+    .map((entry): PerSeriesAxisEntry | null => {
+      if (!entry || typeof entry !== 'object') return null;
+      const metricKey = (entry as any).metricKey;
+      const axis = (entry as any).axis;
+      if (typeof metricKey !== 'string' || metricKey === '') return null;
+      if (axis !== 'primary' && axis !== 'secondary') return null;
+      return { metricKey, axis };
+    })
+    .filter((e): e is PerSeriesAxisEntry => e !== null);
+}
+
+/**
+ * OA-22 / FX-010 — per-series type-override reader.  JSON array of
+ * `{ metricKey, type: 'bar' | 'line' | 'area' }`.  Type is validated
+ * at read time — stale saved form_data with legacy values collapses
+ * harmlessly.
+ */
+export type PerSeriesTypeEntry = {
+  metricKey: string;
+  type: 'bar' | 'line' | 'area';
+};
+
+export function readPerSeriesType(formData: FormData): PerSeriesTypeEntry[] {
+  const f = fd(formData);
+  const raw = f[ENHANCED_FORM_KEYS.perSeriesType];
+  const parsed = parseJsonArray(raw);
+  return parsed
+    .map((entry): PerSeriesTypeEntry | null => {
+      if (!entry || typeof entry !== 'object') return null;
+      const metricKey = (entry as any).metricKey;
+      const type = (entry as any).type;
+      if (typeof metricKey !== 'string' || metricKey === '') return null;
+      if (type !== 'bar' && type !== 'line' && type !== 'area') return null;
+      return { metricKey, type };
+    })
+    .filter((e): e is PerSeriesTypeEntry => e !== null);
+}
+
+function parseJsonArray(raw: unknown): unknown[] {
+  if (Array.isArray(raw)) return raw;
+  if (typeof raw !== 'string' || raw.trim() === '') return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
  * OA-21 / FX-009 — resolve the range-axis + domain-axis range
  * overrides.  Each field is OPTIONAL — the applier treats
  * `undefined` as "use the native authored value, if any".  `null`

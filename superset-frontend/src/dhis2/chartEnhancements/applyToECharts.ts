@@ -52,6 +52,7 @@ import {
 } from './derivedSeries';
 import { applyOutlierMarkers } from './outliers/applyOutlierMarkers';
 import { applyRangeAxisOverrides } from './axisRange/applyRangeAxis';
+import { applyPerSeries } from './perSeries/applyPerSeries';
 import { applySkipRounding } from './skipRounding/applySkipRounding';
 
 type ChartOption = Record<string, any>;
@@ -747,6 +748,10 @@ export function applyEnhancementsToECharts(
   // overrides BEFORE regression/cumulative so overlays rendered
   // against the value axis respect the author's min/max bounds.
   applyRangeAxisOverrides(next, formData);
+  // OA-22 / FX-010 — per-series axis + type overrides.  Runs
+  // AFTER applyRangeAxisOverrides so the primary yAxis carries
+  // any shared min/max BEFORE a secondary axis is appended.
+  applyPerSeries(next, formData);
   // Cumulative BEFORE regression so the trend fits run against the
   // running totals the author actually sees on the chart.
   applyCumulativeValues(next, formData);
