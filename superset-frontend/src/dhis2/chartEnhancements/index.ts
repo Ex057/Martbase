@@ -37,6 +37,11 @@ export {
   detectOutliersMAD,
 } from './outliers/detect';
 export { applyOutlierMarkers } from './outliers/applyOutlierMarkers';
+export {
+  formatFullPrecision,
+  pickValueFormatter,
+} from './skipRounding/formatPrecision';
+export { applySkipRounding } from './skipRounding/applySkipRounding';
 export * from './withPanelFacets';
 export { default as ChartExportMenu } from './ChartExportMenu';
 export { default as ChartTitleBlock } from './ChartTitleBlock';

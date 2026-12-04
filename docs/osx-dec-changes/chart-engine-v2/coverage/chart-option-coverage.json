@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-04T12:04:04.080Z",
-  "head": "30e80d03f50d0afe53217c465497e44231da69f6",
+  "generated_at": "2026-12-04T12:08:06.494Z",
+  "head": "fadeabddeb6560bdc1bbcd162d8d4456bb5eaf45",
   "tool": "tools/chart-engine-v2/inventory-options.mjs",
   "canonical_key_count": 60,
   "extra_key_count": 10,
-  "scanned_file_count": 2966,
+  "scanned_file_count": 2969,
   "summary": {
     "WIRED": 15,
-    "SHARED_APPLY_ONLY": 12,
+    "SHARED_APPLY_ONLY": 13,
     "READER_ONLY": 5,
-    "DECLARED_NO_CONSUMER": 36,
+    "DECLARED_NO_CONSUMER": 35,
     "UNDECLARED": 2,
     "ORPHAN": 0
   },
@@ -136,9 +136,9 @@
     },
     {
       "key": "dhis2_fx_skip_rounding",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "declaration_count": 2,
-      "reader_count": 0
+      "reader_count": 1
     },
     {
       "key": "dhis2_fx_range_axis_min",
@@ -1461,14 +1461,14 @@
     "dhis2_fx_skip_rounding": {
       "camel": "skipRounding",
       "snake": "dhis2_fx_skip_rounding",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "counts": {
         "declaration": 2,
-        "reader": 0,
+        "reader": 1,
         "query": 0,
         "transform": 0,
-        "shared_apply": 0,
-        "test": 0,
+        "shared_apply": 4,
+        "test": 1,
         "docs": 0,
         "other": 0
       },
@@ -1477,11 +1477,20 @@
           "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts",
           "superset-frontend/src/dhis2/chartEnhancements/types.ts"
         ],
-        "reader": [],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
         "query": [],
         "transform": [],
-        "shared_apply": [],
-        "test": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/index.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/skipRounding/applySkipRounding.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/skipRounding/formatPrecision.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/skipRounding/applySkipRounding.test.ts"
+        ],
         "docs": [],
         "other": []
       }
@@ -2552,7 +2561,7 @@
         "query": 4,
         "transform": 14,
         "shared_apply": 4,
-        "test": 42,
+        "test": 43,
         "docs": 0,
         "other": 38
       },
@@ -2634,6 +2643,7 @@
           "superset-frontend/src/dhis2/chartEnhancements/regression/applyToECharts.trend.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/regression/cumulative.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/renderTrigger.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/skipRounding/applySkipRounding.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/unknownVizType.test.ts",
           "superset-frontend/src/explore/actions/hydrateExplore.test.ts",
           "superset-frontend/src/explore/components/ExploreChartHeader/ExploreChartHeader.test.tsx",
@@ -3122,6 +3132,7 @@
       "dhis2_fx_regression_type",
       "dhis2_fx_responsive_legend",
       "dhis2_fx_series_limit",
+      "dhis2_fx_skip_rounding",
       "dhis2_fx_sort_direction",
       "dhis2_fx_top_limit"
     ],
@@ -3573,6 +3584,7 @@
       "dhis2_fx_regression_type",
       "dhis2_fx_responsive_legend",
       "dhis2_fx_series_limit",
+      "dhis2_fx_skip_rounding",
       "dhis2_fx_sort_direction",
       "x_axis"
     ],
@@ -3746,6 +3758,19 @@
     ],
     "superset-frontend/src/dhis2/chartEnhancements/completion/applyCompletedOnly.ts": [
       "dhis2_fx_completed_only"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/index.ts": [
+      "dhis2_fx_skip_rounding"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/skipRounding/applySkipRounding.test.ts": [
+      "dhis2_fx_skip_rounding",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/skipRounding/applySkipRounding.ts": [
+      "dhis2_fx_skip_rounding"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/skipRounding/formatPrecision.ts": [
+      "dhis2_fx_skip_rounding"
     ],
     "superset-frontend/plugins/plugin-chart-echarts/src/Graph/constants.ts": [
       "dhis2_fx_font_size",

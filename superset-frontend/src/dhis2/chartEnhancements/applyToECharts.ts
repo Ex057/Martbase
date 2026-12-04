@@ -51,6 +51,7 @@ import {
   renameCollidingDerivedSeries,
 } from './derivedSeries';
 import { applyOutlierMarkers } from './outliers/applyOutlierMarkers';
+import { applySkipRounding } from './skipRounding/applySkipRounding';
 
 type ChartOption = Record<string, any>;
 type ThemeLike = { colors?: Record<string, any> } | undefined;
@@ -758,6 +759,10 @@ export function applyEnhancementsToECharts(
   // selected algorithm BEFORE the collision guard so markpoints
   // ride along with their parent series through the rename.
   applyOutlierMarkers(next, formData);
+  // OA-18 / FX-005 — skip rounding flips tooltip + label formatters
+  // to full-precision.  Runs AFTER outlier markers so markPoint
+  // labels pick it up too.
+  applySkipRounding(next, formData);
   // OA-15 / FX-034 — final presentation-stage guard: when multiple
   // derivers produce series with the same display name (e.g. a
   // regression overlay AND a rolling mean on the same original),

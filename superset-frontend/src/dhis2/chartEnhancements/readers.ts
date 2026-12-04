@@ -396,6 +396,21 @@ export function readSortDirection(
 }
 
 /**
+ * OA-18 / FX-005 — resolve `dhis2_fx_skip_rounding` to a boolean.
+ * Audit §3 FX-005: "Skip rounding not read by shared reader; use
+ * correct display precision policy, not query value mutation."  The
+ * flag flips tooltip / label / export formatters from
+ * compact-rounded to full-precision; it never touches the underlying
+ * datum.
+ */
+export function readSkipRounding(formData: FormData): boolean {
+  const f = fd(formData);
+  const raw = f[ENHANCED_FORM_KEYS.skipRounding];
+  if (raw === false || raw === 'false' || raw === 0 || raw == null) return false;
+  return Boolean(raw);
+}
+
+/**
  * OA-17 / FX-036 — resolve `dhis2_fx_outlier_analysis` to a
  * canonical algorithm string.  Unknown values fail CLOSED (→ 'none')
  * so stale saved form_data never silently activates the wrong
