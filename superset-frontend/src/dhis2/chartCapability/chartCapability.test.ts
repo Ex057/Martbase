@@ -392,11 +392,17 @@ describe('chartCapability — Selected variables bridge', () => {
   });
 
   it('usesVariableAxis: Series dim = "__auto__" falls through to tri-state', () => {
+    // Superset fills control defaults into form_data, so every
+    // saved chart arrives with ``__auto__`` — treating __auto__
+    // as "override tri-state" would silently regress saved
+    // tri-state=on charts.  Instead __auto__ falls through to
+    // the legacy heuristic so saved charts render identically.
     expect(
       usesVariableAxis({
         dhis2_series_dimension: '__auto__',
-        dhis2_use_variable_axis: true,
-        metrics: [{ label: 'a' }],
+        dhis2_use_variable_axis: 'on',
+        x_axis: 'period',
+        metrics: [{ label: 'a' }, { label: 'b' }],
       }),
     ).toBe(true);
     expect(
