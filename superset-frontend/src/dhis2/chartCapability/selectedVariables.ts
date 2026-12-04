@@ -46,6 +46,15 @@ export const VARIABLE_AXIS_AUTO_TRIGGER_KEY =
 export const SERIES_DIMENSION_KEY = 'dhis2_series_dimension';
 export const SERIES_DIM_AUTO = '__auto__';
 export const SERIES_DIM_METRIC_NAMES = '__metric_names__';
+/**
+ * Sentinel for "never fire the variable-axis reshape".  Used by
+ * the legacy-tri-state → series_dim migration (hydrateExplore) to
+ * mirror saved ``dhis2_use_variable_axis='off'`` into the Series
+ * / Legend dropdown so the UI reflects the actual render.  Authors
+ * can also pick it explicitly when they want to force
+ * "metrics stay as series regardless of auto-trigger".
+ */
+export const SERIES_DIM_NO_SPLIT = '__no_split__';
 
 type QueryRow = Record<string, unknown>;
 
@@ -75,6 +84,7 @@ export function usesVariableAxis(formData: unknown): boolean {
   const seriesDim = fd[SERIES_DIMENSION_KEY];
   if (typeof seriesDim === 'string' && seriesDim.length > 0) {
     if (seriesDim === SERIES_DIM_METRIC_NAMES) return true;
+    if (seriesDim === SERIES_DIM_NO_SPLIT) return false;
     if (seriesDim !== SERIES_DIM_AUTO) return false;
   }
 

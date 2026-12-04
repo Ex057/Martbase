@@ -412,6 +412,28 @@ describe('chartCapability — Selected variables bridge', () => {
       }),
     ).toBe(true);
   });
+
+  it('usesVariableAxis: Series dim = "__no_split__" forces off', () => {
+    // The __no_split__ sentinel is the modern equivalent of the
+    // tri-state 'off' value.  hydrateExplore mirrors saved
+    // tri-state='off' into this value so the Series/Legend UI
+    // shows "No split (metrics stay as series)" and the chart
+    // never fires variable-axis mode — regardless of metric count
+    // or x_axis state.
+    expect(
+      usesVariableAxis({
+        dhis2_series_dimension: '__no_split__',
+        metrics: [{ label: 'a' }, { label: 'b' }],
+      }),
+    ).toBe(false);
+    expect(
+      usesVariableAxis({
+        dhis2_series_dimension: '__no_split__',
+        dhis2_use_variable_axis: 'on',
+        metrics: [{ label: 'a' }, { label: 'b' }],
+      }),
+    ).toBe(false);
+  });
 });
 
 describe('chartCapability — applyPanelAndSeriesToGroupby', () => {

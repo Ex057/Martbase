@@ -52,6 +52,9 @@ export const PANEL_DIMENSION_FORM_KEY = 'dhis2_panel_dimension';
 export const SERIES_DIM_AUTO = '__auto__';
 /** Sentinel value — use metric names as the series axis (tri-state on). */
 export const SERIES_DIM_METRIC_NAMES = '__metric_names__';
+/** Sentinel value — force non-variable-axis render; equivalent to the
+ *  old tri-state 'off'. Mirrored by the hydrateExplore migration. */
+export const SERIES_DIM_NO_SPLIT = '__no_split__';
 /** Sentinel value — no panel split; render one chart. */
 export const PANEL_DIM_NONE = '__none__';
 
@@ -192,6 +195,10 @@ export function buildCategoryAxisSection(): any {
                     [
                       SERIES_DIM_METRIC_NAMES,
                       t('Metric names'),
+                    ] as [string, string],
+                    [
+                      SERIES_DIM_NO_SPLIT,
+                      t('No split (metrics stay as series)'),
                     ] as [string, string],
                     ...dimChoices,
                   ];

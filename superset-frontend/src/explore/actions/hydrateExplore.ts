@@ -139,6 +139,43 @@ export const hydrateExplore =
       }
     }
 
+    // DHIS2 Series / Legend soft migration.
+    //
+    // Charts saved before the Series / Legend dropdown existed
+    // carry ``dhis2_use_variable_axis`` (the old tri-state) but
+    // never carry ``dhis2_series_dimension``.  Superset's reducer
+    // then fills the control's default ``__auto__`` sentinel, so
+    // the UI chip reads "Auto" while the chart actually renders
+    // in variable-axis mode via the tri-state fallback — the two
+    // disagree.  Translate the tri-state into the modern key on
+    // hydrate so the dropdown visibly mirrors the chart's render
+    // and the author can see+change the current state in one
+    // place.  The on-disk payload only changes on next Save.
+    //
+    // Mapping:
+    //   tri-state 'on' / true  → ``__metric_names__``
+    //   tri-state 'off' / false → ``__no_split__``  (new sentinel
+    //                                                 that forces
+    //                                                 non-variable-
+    //                                                 axis render)
+    //   tri-state 'auto' / unset → leave as ``__auto__``
+    //
+    // Only applies when the author has not already explicitly
+    // picked a Series / Legend value.
+    const existingSeriesDim = (initialFormData as any).dhis2_series_dimension;
+    const seriesDimAlreadyExplicit =
+      typeof existingSeriesDim === 'string' &&
+      existingSeriesDim.length > 0 &&
+      existingSeriesDim !== '__auto__';
+    if (!seriesDimAlreadyExplicit) {
+      const legacy = (initialFormData as any).dhis2_use_variable_axis;
+      if (legacy === 'on' || legacy === true) {
+        (initialFormData as any).dhis2_series_dimension = '__metric_names__';
+      } else if (legacy === 'off' || legacy === false) {
+        (initialFormData as any).dhis2_series_dimension = '__no_split__';
+      }
+    }
+
     const initialDatasource = dataset;
     initialDatasource.currency_formats = Object.fromEntries(
       (initialDatasource.metrics ?? [])
