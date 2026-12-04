@@ -72,21 +72,43 @@ function normaliseRoleValue(value: unknown): string | null {
 }
 
 /**
- * Patch ``groupby`` so it carries whichever columns the author
- * picked for the Series and Panel roles.  Returns a fresh object;
- * the original is never mutated.
+ * Patch ``groupby`` so the backend query matches the author's
+ * explicit role assignments.  Returns a fresh object; the original
+ * is never mutated.
  *
- * Why prepend rather than append: the plugin's own ``groupby``
- * stays intact as the tail, so a chart previously grouped by
- * region keeps its region split. The new picks are added at the
- * head because the Panel column is semantically the "outer"
- * split and the Series column sits between Panel and the native
- * groupby tail.
+ * Break down by is the SOLE authority on what splits series at
+ * query time.  The Dimensions picker is reduced to "columns
+ * available to be assigned to a role" — it no longer implicitly
+ * creates series.  This guarantees the author always sees the
+ * render they expect: Category Axis on X, exactly one break-down
+ * per role, no silent sub-series multiplication.
+ *
+ * Mapping from Break down by → effective groupby:
+ *
+ *   value                       effective groupby
+ *   ─────────────────────────   ────────────────────────────────
+ *   '__no_split__'              [panelCol] if set, else []
+ *   '__metric_names__'          [panelCol] if set, else []
+ *                               (variable-axis reshape consumes
+ *                                the metric labels; panel still
+ *                                splits the chart into facets)
+ *   '__auto__'                  [panelCol, seriesCol...origGroupby]
+ *                               — legacy behaviour, preserves the
+ *                               author's Dimensions picks because
+ *                               Auto has no opinion
+ *   <column>                    [panelCol, <column>]
+ *                               — only the explicit break-down
+ *                               and the facet; drop the rest
+ *
+ * The Category Axis column is always stripped — it's already in
+ * the SELECT + GROUP BY via x_axis, having it in groupby too
+ * produces compound column names like ``metric, <x_val>,
+ * <dim_val>`` that pandas pivot can't resolve.
  */
 export function applyPanelAndSeriesToGroupby<T extends FormDataLike>(
   formData: T,
 ): T {
-  const seriesCol = normaliseRoleValue(formData[SERIES_DIMENSION_KEY]);
+  const seriesRaw = formData[SERIES_DIMENSION_KEY];
   const panelCol = normaliseRoleValue(formData[PANEL_DIMENSION_KEY]);
   const xAxisName = columnName(formData.x_axis);
 
@@ -94,41 +116,65 @@ export function applyPanelAndSeriesToGroupby<T extends FormDataLike>(
     ? (formData.groupby as unknown[])
     : [];
 
-  // Strip whatever column is currently the Category Axis (``x_axis``)
-  // from groupby.  The backend already includes x_axis in its SELECT
-  // + GROUP BY via the plugin's buildQuery; having it ALSO in
-  // ``groupby`` makes pivotOperator produce compound columns like
-  // ``metric, <x_val>, <region_val>`` that the downstream
-  // transformProps can't resolve — manifesting as "Referenced
-  // columns not available in DataFrame" and empty-rowcount results
-  // (slice 165 regression after Panel = region was picked on a
-  // chart that already had period in both x_axis and groupby).
-  const stripped = xAxisName
+  // Strip the Category Axis column from any copy of groupby we
+  // build below.  See the long comment on the function JSDoc.
+  const withoutXAxis = xAxisName
     ? originalGroupby.filter(entry => columnName(entry) !== xAxisName)
     : originalGroupby;
 
-  if (!seriesCol && !panelCol) {
-    if (stripped.length === originalGroupby.length) return formData;
-    return { ...formData, groupby: stripped } as T;
+  // Classify the Break down by value.
+  const seriesIsSentinel =
+    typeof seriesRaw === 'string' &&
+    (seriesRaw === SERIES_DIM_AUTO ||
+      seriesRaw === SERIES_DIM_METRIC_NAMES ||
+      seriesRaw === SERIES_DIM_NO_SPLIT);
+  const seriesColumn =
+    typeof seriesRaw === 'string' && !seriesIsSentinel && seriesRaw.length > 0
+      ? seriesRaw
+      : null;
+
+  let nextGroupby: unknown[];
+
+  if (seriesRaw === SERIES_DIM_NO_SPLIT || seriesRaw === SERIES_DIM_METRIC_NAMES) {
+    // Explicit "no series multiplication from Dimensions".
+    // Keep only the Panel pick so small-multiples still work.
+    nextGroupby = panelCol && panelCol !== xAxisName ? [panelCol] : [];
+  } else if (seriesColumn) {
+    // Explicit column pick: that column IS the series.  Panel sits
+    // outside (facet layer); drop other Dimensions so the chart
+    // doesn't multiply series silently.
+    const parts: string[] = [];
+    if (panelCol && panelCol !== xAxisName && panelCol !== seriesColumn) {
+      parts.push(panelCol);
+    }
+    if (seriesColumn !== xAxisName) {
+      parts.push(seriesColumn);
+    }
+    nextGroupby = parts;
+  } else {
+    // Auto (default): preserve the author's Dimensions picks
+    // AND prepend the Panel pick (needed for facet row to
+    // include that column in the SELECT).
+    const groupby = [...withoutXAxis];
+    const existing = new Set(
+      groupby.map(entry => columnName(entry)).filter((n): n is string => !!n),
+    );
+    const prepend: string[] = [];
+    if (panelCol && !existing.has(panelCol) && panelCol !== xAxisName) {
+      prepend.push(panelCol);
+    }
+    nextGroupby = [...prepend, ...groupby];
   }
 
-  const groupby = [...stripped];
-  const existing = new Set(
-    groupby.map(entry => columnName(entry)).filter((n): n is string => !!n),
-  );
-  const prepend: string[] = [];
-  if (panelCol && !existing.has(panelCol) && panelCol !== xAxisName) {
-    prepend.push(panelCol);
-    existing.add(panelCol);
-  }
-  if (seriesCol && !existing.has(seriesCol) && seriesCol !== xAxisName) {
-    prepend.push(seriesCol);
-    existing.add(seriesCol);
-  }
-  if (!prepend.length && stripped.length === originalGroupby.length) {
-    return formData;
-  }
-  return { ...formData, groupby: [...prepend, ...groupby] } as T;
+  // Skip the shallow-clone when nothing effectively changed.
+  const sameLength = nextGroupby.length === originalGroupby.length;
+  const sameContent =
+    sameLength &&
+    nextGroupby.every(
+      (entry, idx) => columnName(entry) === columnName(originalGroupby[idx]),
+    );
+  if (sameContent) return formData;
+  return { ...formData, groupby: nextGroupby } as T;
 }
 
 /**
