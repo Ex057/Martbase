@@ -139,6 +139,44 @@ export const hydrateExplore =
       }
     }
 
+    // DHIS2 Dimensions ⇄ Category Axis dedup.
+    //
+    // When a chart's x_axis column also appears in ``groupby``, the
+    // backend ends up GROUPing by it twice.  pivotOperator then
+    // emits compound column names like ``metric, <x_val>, <dim_val>``
+    // that the ECharts timeseries plugin can't resolve — the chart
+    // crashes with "Referenced columns not available in DataFrame".
+    //
+    // The UI's Dimensions picker is the author's "friendly" column
+    // list; the Category Axis column is already in the backend
+    // GROUP BY via x_axis.  Strip the duplicate so what the author
+    // sees matches what the backend queries.
+    const xAxis = (initialFormData as any).x_axis;
+    const xAxisName =
+      typeof xAxis === 'string'
+        ? xAxis
+        : xAxis && typeof xAxis === 'object'
+          ? (xAxis as any).column_name ||
+            (xAxis as any).label ||
+            (xAxis as any).sqlExpression
+          : null;
+    if (xAxisName && Array.isArray((initialFormData as any).groupby)) {
+      const nameOf = (entry: unknown) => {
+        if (typeof entry === 'string') return entry;
+        if (entry && typeof entry === 'object') {
+          const o = entry as any;
+          return o.column_name || o.label || o.sqlExpression || '';
+        }
+        return '';
+      };
+      const filtered = ((initialFormData as any).groupby as unknown[]).filter(
+        entry => nameOf(entry) !== xAxisName,
+      );
+      if (filtered.length !== (initialFormData as any).groupby.length) {
+        (initialFormData as any).groupby = filtered;
+      }
+    }
+
     // DHIS2 Series / Legend soft migration.
     //
     // Charts saved before the Series / Legend dropdown existed

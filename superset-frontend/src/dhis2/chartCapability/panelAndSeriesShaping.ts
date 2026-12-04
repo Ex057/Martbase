@@ -86,23 +86,46 @@ export function applyPanelAndSeriesToGroupby<T extends FormDataLike>(
 ): T {
   const seriesCol = normaliseRoleValue(formData[SERIES_DIMENSION_KEY]);
   const panelCol = normaliseRoleValue(formData[PANEL_DIMENSION_KEY]);
-  if (!seriesCol && !panelCol) return formData;
-  const groupby = Array.isArray(formData.groupby)
-    ? [...(formData.groupby as unknown[])]
+  const xAxisName = columnName(formData.x_axis);
+
+  const originalGroupby = Array.isArray(formData.groupby)
+    ? (formData.groupby as unknown[])
     : [];
+
+  // Strip whatever column is currently the Category Axis (``x_axis``)
+  // from groupby.  The backend already includes x_axis in its SELECT
+  // + GROUP BY via the plugin's buildQuery; having it ALSO in
+  // ``groupby`` makes pivotOperator produce compound columns like
+  // ``metric, <x_val>, <region_val>`` that the downstream
+  // transformProps can't resolve — manifesting as "Referenced
+  // columns not available in DataFrame" and empty-rowcount results
+  // (slice 165 regression after Panel = region was picked on a
+  // chart that already had period in both x_axis and groupby).
+  const stripped = xAxisName
+    ? originalGroupby.filter(entry => columnName(entry) !== xAxisName)
+    : originalGroupby;
+
+  if (!seriesCol && !panelCol) {
+    if (stripped.length === originalGroupby.length) return formData;
+    return { ...formData, groupby: stripped } as T;
+  }
+
+  const groupby = [...stripped];
   const existing = new Set(
     groupby.map(entry => columnName(entry)).filter((n): n is string => !!n),
   );
   const prepend: string[] = [];
-  if (panelCol && !existing.has(panelCol)) {
+  if (panelCol && !existing.has(panelCol) && panelCol !== xAxisName) {
     prepend.push(panelCol);
     existing.add(panelCol);
   }
-  if (seriesCol && !existing.has(seriesCol)) {
+  if (seriesCol && !existing.has(seriesCol) && seriesCol !== xAxisName) {
     prepend.push(seriesCol);
     existing.add(seriesCol);
   }
-  if (!prepend.length) return formData;
+  if (!prepend.length && stripped.length === originalGroupby.length) {
+    return formData;
+  }
   return { ...formData, groupby: [...prepend, ...groupby] } as T;
 }
 

@@ -306,6 +306,53 @@ function applyNestedSeriesGrouping(
 }
 
 /**
+ * Guarantee that the X-axis tick labels and the legend are always
+ * rendered — even on edge data shapes where the plugin might
+ * default to ``axisLabel.show: false`` or ``legend.show: false``.
+ * Authors need to see "what's on the X axis" and "what each series
+ * represents" in every chart; hiding either forces a trial-and-
+ * error loop.
+ *
+ * Opt-out: plugins can set ``dhis2_fx_force_axis_legend: false`` on
+ * form_data to suppress this guarantee (e.g. a cover-art chart
+ * where the axis is intentionally hidden).
+ */
+function ensureAxisAndLegendLabels(
+  option: ChartOption,
+  formData: any,
+): void {
+  if (formData?.dhis2_fx_force_axis_legend === false) return;
+
+  const promoteAxis = (axis: Record<string, any>) => ({
+    ...axis,
+    show: axis.show !== false,
+    axisLabel: {
+      ...(axis.axisLabel || {}),
+      show: axis.axisLabel?.show !== false,
+    },
+  });
+  if (Array.isArray(option.xAxis)) {
+    option.xAxis = option.xAxis.map(promoteAxis);
+  } else if (option.xAxis && typeof option.xAxis === 'object') {
+    option.xAxis = promoteAxis(option.xAxis);
+  }
+
+  // Legend: force show when there are 2+ series; otherwise respect
+  // the plugin's choice (single-series charts commonly hide it).
+  const seriesCount = Array.isArray(option.series) ? option.series.length : 0;
+  if (seriesCount >= 2) {
+    const existing =
+      option.legend && typeof option.legend === 'object'
+        ? (option.legend as Record<string, any>)
+        : {};
+    const showList = Array.isArray(existing)
+      ? existing.map((entry: any) => ({ ...entry, show: entry.show !== false }))
+      : { ...existing, show: existing.show !== false };
+    option.legend = showList as any;
+  }
+}
+
+/**
  * Apply every shared enhancement to an ECharts option object. Returns a
  * new object; the input is not mutated.
  */
@@ -323,6 +370,7 @@ export function applyEnhancementsToECharts(
   applyReferenceLines(next, formData);
   applyLegendResponsive(next, formData);
   applyNestedSeriesGrouping(next, formData);
+  ensureAxisAndLegendLabels(next, formData);
   applyDarkMode(next, theme);
   return next;
 }
