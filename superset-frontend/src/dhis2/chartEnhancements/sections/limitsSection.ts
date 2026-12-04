@@ -14,6 +14,7 @@ import { t } from '@superset-ui/core';
 import type { VizFlags } from 'src/dhis2/chartCapability';
 import { ENHANCED_FORM_KEYS } from '../types';
 import { getVocabularyFromFlags, type VizVocabulary } from '../vocabulary';
+import { metricLabelsFromState } from '../controls';
 
 const LIMITS_SECTION_MARKER = '__dhis2_limits_section__';
 
@@ -47,8 +48,8 @@ export function buildLimitsSection(
       {
         name: ENHANCED_FORM_KEYS.measureCriteria,
         config: {
-          type: 'TextAreaControl',
-          label: t('Measure criteria (JSON)'),
+          type: 'MeasureCriteriaEditor',
+          label: t('Measure criteria'),
           // OA-13 / FX-028 — query-affecting: HAVING-style predicates
           // against the aggregated measure.  Changing the criteria
           // changes which rows the backend emits, so renderTrigger
@@ -56,10 +57,13 @@ export function buildLimitsSection(
           // later OA milestone; the render-time trigger is still
           // correct today so the UI doesn't send stale results.
           renderTrigger: false,
-          default: '[]',
+          default: [],
           description: t(
-            'Array of { metricKey, op: "gt"|"lt"|"eq"|"ne"|"gte"|"lte", value }.',
+            'Keep only rows where the metric satisfies the chosen comparison (e.g. > 1000).',
           ),
+          mapStateToProps: (state: any) => ({
+            availableMetrics: metricLabelsFromState(state),
+          }),
         },
       },
     ],

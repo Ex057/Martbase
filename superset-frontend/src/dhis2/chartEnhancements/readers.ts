@@ -389,6 +389,36 @@ export function readRegressionLoessSpan(formData: FormData): number {
 }
 
 /**
+ * Trendline overlay styling — line shape, thickness, and colour
+ * override.  Defaults preserve the previous hard-coded appearance
+ * (dashed, 1.5px, inherit parent colour).
+ */
+export function readRegressionLineStyle(
+  formData: FormData,
+): 'solid' | 'dashed' | 'dotted' {
+  const f = fd(formData);
+  const raw = f[ENHANCED_FORM_KEYS.regressionLineStyle];
+  if (raw === 'solid' || raw === 'dotted') return raw;
+  return 'dashed';
+}
+
+export function readRegressionLineWidth(formData: FormData): number {
+  const f = fd(formData);
+  const raw = f[ENHANCED_FORM_KEYS.regressionLineWidth];
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) return 1.5;
+  if (raw <= 0 || raw > 10) return 1.5;
+  return raw;
+}
+
+export function readRegressionLineColor(
+  formData: FormData,
+): string | undefined {
+  const f = fd(formData);
+  const raw = f[ENHANCED_FORM_KEYS.regressionLineColor];
+  return typeof raw === 'string' && raw.length > 0 ? raw : undefined;
+}
+
+/**
  * OA-08 / FX-003 — resolve `dhis2_fx_aggregation_type` to a canonical
  * enum.  'default' means pass through; the others map to uppercase
  * SQL aggregates in applyAggregationOverride.

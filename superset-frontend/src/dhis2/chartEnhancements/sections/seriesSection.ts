@@ -20,6 +20,7 @@ import { t } from '@superset-ui/core';
 import type { VizFlags } from 'src/dhis2/chartCapability';
 import { ENHANCED_FORM_KEYS } from '../types';
 import { getVocabularyFromFlags, type VizVocabulary } from '../vocabulary';
+import { metricLabelsFromState } from '../controls';
 
 const SERIES_SECTION_MARKER = '__dhis2_series_section__';
 
@@ -43,13 +44,16 @@ export function buildSeriesSection(
       {
         name: ENHANCED_FORM_KEYS.perSeriesAxis,
         config: {
-          type: 'TextAreaControl',
-          label: t('Per-%s axis assignment (JSON)', vocab.seriesSingular.toLowerCase()),
+          type: 'PerMetricAxisEditor',
+          label: t('Per-%s axis assignment', vocab.seriesSingular.toLowerCase()),
           renderTrigger: true,
-          default: '[]',
+          default: [],
           description: t(
-            'Array of { metricKey, axis: "primary"|"secondary" }. Blank falls back to the primary axis.',
+            'Pick which metrics render against the secondary (right) axis.  Unlisted metrics stay on the primary axis.',
           ),
+          mapStateToProps: (state: any) => ({
+            availableMetrics: metricLabelsFromState(state),
+          }),
         },
       },
     ]);
@@ -60,13 +64,19 @@ export function buildSeriesSection(
       {
         name: ENHANCED_FORM_KEYS.perSeriesType,
         config: {
-          type: 'TextAreaControl',
-          label: t('Per-%s chart-type override (JSON)', vocab.seriesSingular.toLowerCase()),
-          renderTrigger: true,
-          default: '[]',
-          description: t(
-            'Array of { metricKey, type: "bar"|"line"|"area" }. Blank uses the chart default.',
+          type: 'PerMetricTypeEditor',
+          label: t(
+            'Per-%s chart-type override',
+            vocab.seriesSingular.toLowerCase(),
           ),
+          renderTrigger: true,
+          default: [],
+          description: t(
+            'Override the render type for individual metrics.  Unlisted metrics use the chart default.',
+          ),
+          mapStateToProps: (state: any) => ({
+            availableMetrics: metricLabelsFromState(state),
+          }),
         },
       },
     ]);

@@ -386,6 +386,69 @@ describe('applyEnhancementsToECharts — regression overlays (OA-03)', () => {
     ]);
   });
 
+  test('trendline styling — line style + width + colour override', () => {
+    const option = {
+      xAxis: { type: 'category', data: ['J', 'F', 'M'] },
+      yAxis: { type: 'value' },
+      series: [
+        { id: 'A', name: 'A', type: 'bar', data: [[0, 10], [1, 20], [2, 30]] },
+      ],
+    };
+    const after = applyEnhancementsToECharts(option, {
+      dhis2_fx_regression_type: 'linear',
+      dhis2_fx_regression_line_style: 'solid',
+      dhis2_fx_regression_line_width: 4,
+      dhis2_fx_regression_line_color: '#ff00ff',
+    });
+    const overlay = after.series.find(
+      (s: any) => s.__dhis2DerivedKind === 'regression_linear',
+    )!;
+    expect(overlay.lineStyle.type).toBe('solid');
+    expect(overlay.lineStyle.width).toBe(4);
+    expect(overlay.lineStyle.color).toBe('#ff00ff');
+    expect(overlay.itemStyle.color).toBe('#ff00ff');
+  });
+
+  test('trendline styling — defaults when keys absent (dashed, 1.5px, parent colour)', () => {
+    const option = {
+      xAxis: { type: 'category' },
+      yAxis: { type: 'value' },
+      series: [
+        {
+          id: 'A',
+          type: 'bar',
+          data: [[0, 10], [1, 20]],
+          itemStyle: { color: '#123456' },
+        },
+      ],
+    };
+    const after = applyEnhancementsToECharts(option, {
+      dhis2_fx_regression_type: 'linear',
+    });
+    const overlay = after.series.find(
+      (s: any) => s.__dhis2DerivedKind === 'regression_linear',
+    )!;
+    expect(overlay.lineStyle.type).toBe('dashed');
+    expect(overlay.lineStyle.width).toBe(1.5);
+    expect(overlay.lineStyle.color).toBe('#123456');
+  });
+
+  test('trendline styling — invalid width falls back to default 1.5', () => {
+    const option = {
+      xAxis: { type: 'category' },
+      yAxis: { type: 'value' },
+      series: [{ id: 'A', type: 'bar', data: [[0, 10], [1, 20]] }],
+    };
+    const after = applyEnhancementsToECharts(option, {
+      dhis2_fx_regression_type: 'linear',
+      dhis2_fx_regression_line_width: -1, // out of range
+    });
+    const overlay = after.series.find(
+      (s: any) => s.__dhis2DerivedKind === 'regression_linear',
+    )!;
+    expect(overlay.lineStyle.width).toBe(1.5);
+  });
+
   test('horizontal orientation with LOG value axis — still detected as horizontal', () => {
     // applyLogAxis runs BEFORE applyRegressionOverlays in the shared
     // pipeline (so an author toggling "Log axis" doesn't re-break the

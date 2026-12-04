@@ -229,6 +229,63 @@ export function buildDataSection(
         },
       },
     ]);
+    // Trendline styling — visible whenever a trend algorithm is set.
+    const trendlineActive = ({ controls }: { controls: any }) => {
+      const v = controls?.[ENHANCED_FORM_KEYS.regressionType]?.value;
+      return v && v !== 'none';
+    };
+    rows.push([
+      {
+        name: ENHANCED_FORM_KEYS.regressionLineStyle,
+        config: {
+          type: 'SelectControl',
+          label: t('Trend line style'),
+          renderTrigger: true,
+          clearable: false,
+          default: 'dashed',
+          choices: [
+            ['solid', t('Solid')],
+            ['dashed', t('Dashed')],
+            ['dotted', t('Dotted')],
+          ],
+          visibility: trendlineActive,
+        },
+      },
+    ]);
+    rows.push([
+      {
+        name: ENHANCED_FORM_KEYS.regressionLineWidth,
+        config: {
+          type: 'SelectControl',
+          label: t('Trend line thickness'),
+          renderTrigger: true,
+          clearable: false,
+          default: 1.5,
+          choices: [
+            [1, t('Thin')],
+            [1.5, t('Medium')],
+            [2.5, t('Thick')],
+            [4, t('Extra thick')],
+          ],
+          visibility: trendlineActive,
+        },
+      },
+    ]);
+    rows.push([
+      {
+        name: ENHANCED_FORM_KEYS.regressionLineColor,
+        config: {
+          type: 'ColorSwatchControl',
+          label: t('Trend line colour'),
+          renderTrigger: true,
+          default: '',
+          description: t(
+            'Optional colour override.  Leave blank to inherit from each series.',
+          ),
+          visibility: trendlineActive,
+        },
+      },
+    ]);
   }
 
   // Aggregation + completed-only + skip rounding (universal)

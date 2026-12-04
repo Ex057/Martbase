@@ -142,6 +142,10 @@ export const ENHANCED_FORM_KEYS = {
   regressionType: 'dhis2_fx_regression_type',
   regressionPolynomialDegree: 'dhis2_fx_regression_polynomial_degree',
   regressionLoessSpan: 'dhis2_fx_regression_loess_span',
+  // Trendline styling — pure visual override of the overlay `lineStyle`.
+  regressionLineStyle: 'dhis2_fx_regression_line_style',
+  regressionLineWidth: 'dhis2_fx_regression_line_width',
+  regressionLineColor: 'dhis2_fx_regression_line_color',
   aggregationType: 'dhis2_fx_aggregation_type',
   hideEmptyRows: 'dhis2_fx_hide_empty_rows',
   hideEmptyColumns: 'dhis2_fx_hide_empty_columns',

@@ -97,6 +97,10 @@ export { default as PerMetricFormatterEditor } from './PerMetricFormatterEditor'
 export { default as PerMetricColorEditor } from './PerMetricColorEditor';
 export { default as ThresholdsEditor } from './ThresholdsEditor';
 export { default as ColorSwatchControl } from './ColorSwatchControl';
+export { default as PerMetricAxisEditor } from './PerMetricAxisEditor';
+export { default as PerMetricTypeEditor } from './PerMetricTypeEditor';
+export { default as MeasureCriteriaEditor } from './MeasureCriteriaEditor';
+export type { MeasureCriterion } from './MeasureCriteriaEditor';
 export * from './applyToECharts';
 export * from './derivedSeries';
 export * from './darkPalette';

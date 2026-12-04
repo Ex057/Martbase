@@ -36,6 +36,9 @@ import {
   readDataLabels,
   readReferenceLines,
   readResponsiveLegend,
+  readRegressionLineColor,
+  readRegressionLineStyle,
+  readRegressionLineWidth,
   readRegressionLoessSpan,
   readRegressionPolynomialDegree,
   readRegressionType,
@@ -774,6 +777,10 @@ function applyRegressionOverlays(option: ChartOption, formData: any): void {
 
   const polynomialDegree = readRegressionPolynomialDegree(formData);
   const loessSpan = readRegressionLoessSpan(formData);
+  // Overlay styling knobs (author-visible in the Data section).
+  const overlayLineType = readRegressionLineStyle(formData);
+  const overlayLineWidth = readRegressionLineWidth(formData);
+  const overlayLineColorOverride = readRegressionLineColor(formData);
 
   // OA-06 — detect horizontal orientation via axis types.  In
   // Timeseries horizontal mode the author's roles are preserved;
@@ -957,11 +964,11 @@ function applyRegressionOverlays(option: ChartOption, formData: any): void {
       // "no extrapolation" contract.
       data: fittedPairs.map(p => (p === null ? [null, null] : p)),
       lineStyle: {
-        type: 'dashed',
-        color: originalColor,
-        width: 1.5,
+        type: overlayLineType,
+        color: overlayLineColorOverride ?? originalColor,
+        width: overlayLineWidth,
       },
-      itemStyle: { color: originalColor },
+      itemStyle: { color: overlayLineColorOverride ?? originalColor },
       // Keep trend lines quiet — no value label on every point.
       label: { show: false },
       xAxisIndex: series.xAxisIndex ?? 0,

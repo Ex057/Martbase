@@ -183,7 +183,7 @@ export function normalizeDensityTier(
   }
 }
 
-function metricLabelsFromState(state: any): string[] {
+export function metricLabelsFromState(state: any): string[] {
   const metrics: unknown = state?.controls?.metrics?.value ?? [];
   const single: unknown = state?.controls?.metric?.value;
   const list: any[] = Array.isArray(metrics) ? [...metrics] : [];
