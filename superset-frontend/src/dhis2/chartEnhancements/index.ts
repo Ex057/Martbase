@@ -42,6 +42,7 @@ export {
   pickValueFormatter,
 } from './skipRounding/formatPrecision';
 export { applySkipRounding } from './skipRounding/applySkipRounding';
+export { applyRangeAxisOverrides } from './axisRange/applyRangeAxis';
 export * from './withPanelFacets';
 export { default as ChartExportMenu } from './ChartExportMenu';
 export { default as ChartTitleBlock } from './ChartTitleBlock';

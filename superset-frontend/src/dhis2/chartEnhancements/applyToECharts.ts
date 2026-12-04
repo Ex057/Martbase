@@ -51,6 +51,7 @@ import {
   renameCollidingDerivedSeries,
 } from './derivedSeries';
 import { applyOutlierMarkers } from './outliers/applyOutlierMarkers';
+import { applyRangeAxisOverrides } from './axisRange/applyRangeAxis';
 import { applySkipRounding } from './skipRounding/applySkipRounding';
 
 type ChartOption = Record<string, any>;
@@ -742,6 +743,10 @@ export function applyEnhancementsToECharts(
   applyNestedSeriesGrouping(next, formData);
   ensureAxisAndLegendLabels(next, formData);
   applyDarkMode(next, theme);
+  // OA-21 / FX-009 — patch the range + domain axis with shared
+  // overrides BEFORE regression/cumulative so overlays rendered
+  // against the value axis respect the author's min/max bounds.
+  applyRangeAxisOverrides(next, formData);
   // Cumulative BEFORE regression so the trend fits run against the
   // running totals the author actually sees on the chart.
   applyCumulativeValues(next, formData);

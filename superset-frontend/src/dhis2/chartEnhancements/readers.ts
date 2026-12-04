@@ -396,6 +396,69 @@ export function readSortDirection(
 }
 
 /**
+ * OA-21 / FX-009 — resolve the range-axis + domain-axis range
+ * overrides.  Each field is OPTIONAL — the applier treats
+ * `undefined` as "use the native authored value, if any".  `null`
+ * and empty string also collapse to `undefined` so an explicit
+ * blank doesn't clobber a native min/max.
+ */
+export type RangeAxisOverrides = {
+  min?: number;
+  max?: number;
+  steps?: number;
+  decimals?: number;
+  title?: string;
+  titleMode?: 'auto' | 'custom' | 'hidden';
+  secondaryEnabled?: boolean;
+  domainTitle?: string;
+};
+
+function finiteNumber(raw: unknown): number | undefined {
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) return undefined;
+  return raw;
+}
+
+function positiveInteger(raw: unknown): number | undefined {
+  const n = finiteNumber(raw);
+  if (n === undefined || !Number.isInteger(n) || n <= 0) return undefined;
+  return n;
+}
+
+function nonEmptyString(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const t = raw.trim();
+  return t.length === 0 ? undefined : t;
+}
+
+export function readRangeAxisOverrides(
+  formData: FormData,
+): RangeAxisOverrides {
+  const f = fd(formData);
+  const titleMode = f[ENHANCED_FORM_KEYS.rangeAxisTitleMode];
+  const resolvedTitleMode: RangeAxisOverrides['titleMode'] =
+    titleMode === 'auto' || titleMode === 'custom' || titleMode === 'hidden'
+      ? titleMode
+      : undefined;
+  return {
+    min: finiteNumber(f[ENHANCED_FORM_KEYS.rangeAxisMin]),
+    max: finiteNumber(f[ENHANCED_FORM_KEYS.rangeAxisMax]),
+    steps: positiveInteger(f[ENHANCED_FORM_KEYS.rangeAxisSteps]),
+    decimals: positiveInteger(f[ENHANCED_FORM_KEYS.rangeAxisDecimals]),
+    title: nonEmptyString(f[ENHANCED_FORM_KEYS.rangeAxisTitle]),
+    titleMode: resolvedTitleMode,
+    secondaryEnabled: (() => {
+      const raw = f[ENHANCED_FORM_KEYS.rangeAxisSecondary];
+      if (raw === true || raw === 'true' || raw === 1) return true;
+      if (raw === false || raw === 'false' || raw === 0 || raw == null) {
+        return undefined;
+      }
+      return Boolean(raw);
+    })(),
+    domainTitle: nonEmptyString(f[ENHANCED_FORM_KEYS.domainAxisTitle]),
+  };
+}
+
+/**
  * OA-18 / FX-005 — resolve `dhis2_fx_skip_rounding` to a boolean.
  * Audit §3 FX-005: "Skip rounding not read by shared reader; use
  * correct display precision policy, not query value mutation."  The
