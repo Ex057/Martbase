@@ -151,7 +151,11 @@ for (const { camel, snake } of allKeys) {
   if (!anyHit) status = 'ORPHAN';
   else if (!hasDecl) status = 'UNDECLARED';
   else if (hasQuery || hasTransform) status = 'WIRED';
-  else if (hasReader && hasShared) status = 'SHARED_APPLY_ONLY';
+  // A shared_apply consumer alone is sufficient — not every key
+  // routes through readers.ts (OA-32's style/legend applier reads
+  // form_data directly).  Previously those were mis-reported as
+  // DECLARED_NO_CONSUMER even though the applier wires them.
+  else if (hasShared) status = 'SHARED_APPLY_ONLY';
   else if (hasReader) status = 'READER_ONLY';
   else status = 'DECLARED_NO_CONSUMER';
 

@@ -62,6 +62,7 @@ import {
 import { applyPerMetric } from './perMetric/applyPerMetric';
 import { applyPerSeries } from './perSeries/applyPerSeries';
 import { applySkipRounding } from './skipRounding/applySkipRounding';
+import { applyStyleAndLegend } from './style/applyStyleAndLegend';
 
 type ChartOption = Record<string, any>;
 type ThemeLike = { colors?: Record<string, any> } | undefined;
@@ -1054,6 +1055,10 @@ export function applyEnhancementsToECharts(
   // so derived overlays can inherit the parent's authored colour
   // through the OA-15 identity sidecar rather than get overwritten.
   applyPerMetric(next, formData);
+  // OA-32 / FX-020 + FX-021 — palette, font, bar gap, legend
+  // strategy.  Runs AFTER applyPerMetric so authored per-metric
+  // colors win over the generic palette when both are set.
+  applyStyleAndLegend(next, formData);
   // Cumulative BEFORE regression so the trend fits run against the
   // running totals the author actually sees on the chart.
   applyCumulativeValues(next, formData);

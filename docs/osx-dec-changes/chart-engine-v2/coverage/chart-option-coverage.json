@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-04T18:33:02.596Z",
-  "head": "754290826cbcf6b636fe5b4679625eed3dad3512",
+  "generated_at": "2026-12-04T18:38:46.856Z",
+  "head": "8af8ba49822e685db26ea75a8d6200c354a25723",
   "tool": "tools/chart-engine-v2/inventory-options.mjs",
   "canonical_key_count": 60,
   "extra_key_count": 10,
-  "scanned_file_count": 2987,
+  "scanned_file_count": 2989,
   "summary": {
     "WIRED": 15,
-    "SHARED_APPLY_ONLY": 29,
+    "SHARED_APPLY_ONLY": 35,
     "READER_ONLY": 3,
-    "DECLARED_NO_CONSUMER": 21,
+    "DECLARED_NO_CONSUMER": 15,
     "UNDECLARED": 2,
     "ORPHAN": 0
   },
@@ -226,31 +226,31 @@
     },
     {
       "key": "dhis2_fx_color_set",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "declaration_count": 2,
       "reader_count": 0
     },
     {
       "key": "dhis2_fx_font_style",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "declaration_count": 2,
       "reader_count": 0
     },
     {
       "key": "dhis2_fx_no_space_between_columns",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "declaration_count": 2,
       "reader_count": 0
     },
     {
       "key": "dhis2_fx_legend_display_strategy",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "declaration_count": 2,
       "reader_count": 0
     },
     {
       "key": "dhis2_fx_legend_display_style",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "declaration_count": 2,
       "reader_count": 0
     },
@@ -322,7 +322,7 @@
     },
     {
       "key": "dhis2_panel_dimension",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "declaration_count": 1,
       "reader_count": 0
     },
@@ -1992,14 +1992,14 @@
     "dhis2_fx_color_set": {
       "camel": "colorSet",
       "snake": "dhis2_fx_color_set",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "counts": {
         "declaration": 2,
         "reader": 0,
         "query": 0,
         "transform": 0,
-        "shared_apply": 0,
-        "test": 0,
+        "shared_apply": 1,
+        "test": 1,
         "docs": 0,
         "other": 0
       },
@@ -2011,8 +2011,12 @@
         "reader": [],
         "query": [],
         "transform": [],
-        "shared_apply": [],
-        "test": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.test.ts"
+        ],
         "docs": [],
         "other": []
       }
@@ -2020,14 +2024,14 @@
     "dhis2_fx_font_style": {
       "camel": "fontStyle",
       "snake": "dhis2_fx_font_style",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "counts": {
         "declaration": 2,
         "reader": 0,
         "query": 0,
         "transform": 0,
-        "shared_apply": 0,
-        "test": 0,
+        "shared_apply": 1,
+        "test": 1,
         "docs": 0,
         "other": 1
       },
@@ -2039,8 +2043,12 @@
         "reader": [],
         "query": [],
         "transform": [],
-        "shared_apply": [],
-        "test": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.test.ts"
+        ],
         "docs": [],
         "other": [
           "superset-frontend/plugins/plugin-chart-echarts/src/Graph/constants.ts"
@@ -2050,14 +2058,14 @@
     "dhis2_fx_no_space_between_columns": {
       "camel": "noSpaceBetweenColumns",
       "snake": "dhis2_fx_no_space_between_columns",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "counts": {
         "declaration": 2,
         "reader": 0,
         "query": 0,
         "transform": 0,
-        "shared_apply": 0,
-        "test": 0,
+        "shared_apply": 1,
+        "test": 1,
         "docs": 0,
         "other": 0
       },
@@ -2069,8 +2077,12 @@
         "reader": [],
         "query": [],
         "transform": [],
-        "shared_apply": [],
-        "test": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.test.ts"
+        ],
         "docs": [],
         "other": []
       }
@@ -2116,14 +2128,14 @@
     "dhis2_fx_legend_display_strategy": {
       "camel": "legendDisplayStrategy",
       "snake": "dhis2_fx_legend_display_strategy",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "counts": {
         "declaration": 2,
         "reader": 0,
         "query": 0,
         "transform": 0,
-        "shared_apply": 0,
-        "test": 0,
+        "shared_apply": 1,
+        "test": 1,
         "docs": 0,
         "other": 0
       },
@@ -2135,8 +2147,12 @@
         "reader": [],
         "query": [],
         "transform": [],
-        "shared_apply": [],
-        "test": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.test.ts"
+        ],
         "docs": [],
         "other": []
       }
@@ -2144,14 +2160,14 @@
     "dhis2_fx_legend_display_style": {
       "camel": "legendDisplayStyle",
       "snake": "dhis2_fx_legend_display_style",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "counts": {
         "declaration": 2,
         "reader": 0,
         "query": 0,
         "transform": 0,
-        "shared_apply": 0,
-        "test": 0,
+        "shared_apply": 1,
+        "test": 1,
         "docs": 0,
         "other": 0
       },
@@ -2163,8 +2179,12 @@
         "reader": [],
         "query": [],
         "transform": [],
-        "shared_apply": [],
-        "test": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.test.ts"
+        ],
         "docs": [],
         "other": []
       }
@@ -2206,8 +2226,8 @@
         "reader": 0,
         "query": 0,
         "transform": 9,
-        "shared_apply": 2,
-        "test": 3,
+        "shared_apply": 3,
+        "test": 4,
         "docs": 0,
         "other": 137
       },
@@ -2233,12 +2253,14 @@
         ],
         "shared_apply": [
           "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.ts",
           "superset-frontend/src/dhis2/chartEnhancements/withPanelFacets.tsx"
         ],
         "test": [
           "superset-frontend/plugins/plugin-chart-echarts/src/utils/themeOverrides.test.ts",
           "superset-frontend/plugins/plugin-chart-echarts/test/Gauge/transformProps.test.ts",
-          "superset-frontend/plugins/plugin-chart-echarts/test/utils/series.test.ts"
+          "superset-frontend/plugins/plugin-chart-echarts/test/utils/series.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.test.ts"
         ],
         "docs": [],
         "other": [
@@ -2664,7 +2686,7 @@
         "query": 4,
         "transform": 14,
         "shared_apply": 7,
-        "test": 54,
+        "test": 55,
         "docs": 0,
         "other": 38
       },
@@ -2761,6 +2783,7 @@
           "superset-frontend/src/dhis2/chartEnhancements/regression/cumulative.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/renderTrigger.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/skipRounding/applySkipRounding.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/unknownVizType.test.ts",
           "superset-frontend/src/explore/actions/hydrateExplore.test.ts",
           "superset-frontend/src/explore/components/ExploreChartHeader/ExploreChartHeader.test.tsx",
@@ -2858,7 +2881,7 @@
     "dhis2_panel_dimension": {
       "camel": "dhis2PanelDimension",
       "snake": "dhis2_panel_dimension",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "counts": {
         "declaration": 1,
         "reader": 0,
@@ -3988,6 +4011,23 @@
       "dhis2_fx_per_series_type",
       "dhis2_fx_range_axis_secondary_enabled",
       "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.test.ts": [
+      "dhis2_fx_color_set",
+      "dhis2_fx_font_size",
+      "dhis2_fx_font_style",
+      "dhis2_fx_legend_display_strategy",
+      "dhis2_fx_legend_display_style",
+      "dhis2_fx_no_space_between_columns",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.ts": [
+      "dhis2_fx_color_set",
+      "dhis2_fx_font_size",
+      "dhis2_fx_font_style",
+      "dhis2_fx_legend_display_strategy",
+      "dhis2_fx_legend_display_style",
+      "dhis2_fx_no_space_between_columns"
     ],
     "superset-frontend/plugins/plugin-chart-echarts/src/Graph/constants.ts": [
       "dhis2_fx_font_size",
