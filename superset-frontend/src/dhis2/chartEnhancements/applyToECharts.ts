@@ -32,7 +32,9 @@ import {
   readDensity,
   readEnhancedOptions,
   readReferenceLines,
+  readRegressionType,
 } from './readers';
+import { evalLinearAtXs, fitLinearOverXY } from './regression/linear';
 
 type ChartOption = Record<string, any>;
 type ThemeLike = { colors?: Record<string, any> } | undefined;
@@ -405,6 +407,126 @@ function ensureAxisAndLegendLabels(
 }
 
 /**
+ * OA-03 / FX-001 — append a dashed fitted-line overlay for every
+ * eligible numeric series when the author selects a regression
+ * algorithm.  Linear is the only algorithm implemented in this
+ * milestone; polynomial (OA-04) and LOESS (OA-05) will plug into the
+ * same append point.
+ *
+ * Eligibility (positive capability — kept conservative to avoid
+ * fitting lines against pie slices, treemap leaves, etc.):
+ *   - series.type is 'bar' or 'line'
+ *   - series.data is an array with at least two finite numeric points
+ *   - series is not itself a derived overlay (no derivedKind marker)
+ *
+ * The overlay is marked `derivedKind: 'regression_linear'` so OA-15
+ * (FX-034 feature-interaction audit) can detect collisions with
+ * forecasting, rolling windows, etc.
+ */
+// Consumer of `dhis2_fx_regression_type` (FX-001 / OA-03).  Literal
+// snake key kept in comment form so the static inventory scanner
+// records this file as the shared_apply consumer.
+function applyRegressionOverlays(option: ChartOption, formData: any): void {
+  const algorithm = readRegressionType(formData);
+  if (algorithm === 'none') return;
+  // Only linear is implemented in OA-03.  Other algorithms are
+  // reserved by the schema (so authored form_data round-trips) but
+  // skip fitting until their milestones land.
+  if (algorithm !== 'linear') return;
+
+  if (!Array.isArray(option.series) || option.series.length === 0) return;
+
+  const originals = option.series.filter(
+    (s: any) =>
+      s &&
+      typeof s === 'object' &&
+      (s.type === 'bar' || s.type === 'line') &&
+      Array.isArray(s.data) &&
+      !s.__dhis2DerivedKind,
+  );
+
+  const overlays: any[] = [];
+  for (const series of originals) {
+    const xs: number[] = [];
+    const pairs: { x: number; y: number }[] = [];
+    series.data.forEach((datum: any, index: number) => {
+      // Accept [x, y], {value: [x, y]}, or scalar (index as x).
+      let x: number;
+      let y: number;
+      if (Array.isArray(datum) && datum.length >= 2) {
+        x = typeof datum[0] === 'number' ? datum[0] : index;
+        y = typeof datum[1] === 'number' ? datum[1] : Number.NaN;
+      } else if (
+        datum &&
+        typeof datum === 'object' &&
+        Array.isArray((datum as any).value)
+      ) {
+        const v = (datum as any).value as any[];
+        x = typeof v[0] === 'number' ? v[0] : index;
+        y = typeof v[1] === 'number' ? v[1] : Number.NaN;
+      } else if (typeof datum === 'number') {
+        x = index;
+        y = datum;
+      } else {
+        x = index;
+        y = Number.NaN;
+      }
+      xs.push(x);
+      pairs.push({ x, y });
+    });
+
+    const fit = fitLinearOverXY(pairs);
+    if (!fit) continue;
+
+    const fitted = evalLinearAtXs(fit, xs);
+    const fittedPairs: Array<[number, number] | null> = fitted.map((y, i) =>
+      y == null ? null : [xs[i], y],
+    );
+
+    const originalColor =
+      (series.itemStyle && series.itemStyle.color) ||
+      (series.lineStyle && series.lineStyle.color) ||
+      undefined;
+
+    overlays.push({
+      // Keep the id stable across re-renders so ECharts can morph
+      // the overlay in place rather than tearing it down.
+      id: `__dhis2_trend__/${series.id ?? series.name ?? 'series'}/linear`,
+      name: `${series.name ?? 'series'} — Linear trend`,
+      type: 'line',
+      smooth: false,
+      showSymbol: false,
+      // ECharts renders `null` points as gaps, which matches our
+      // "no extrapolation" contract.
+      data: fittedPairs.map(p => (p === null ? [null, null] : p)),
+      lineStyle: {
+        type: 'dashed',
+        color: originalColor,
+        width: 1.5,
+      },
+      itemStyle: { color: originalColor },
+      // Keep trend lines quiet — no value label on every point.
+      label: { show: false },
+      xAxisIndex: series.xAxisIndex ?? 0,
+      yAxisIndex: series.yAxisIndex ?? 0,
+      z: (series.z ?? 2) + 1,
+      silent: false,
+      __dhis2DerivedKind: 'regression_linear',
+    });
+  }
+
+  if (overlays.length === 0) return;
+
+  // Drop any stale overlays this pipeline added on a previous run —
+  // ECharts caches series by id, but repeated enhancement without
+  // teardown would otherwise push duplicates on top.
+  const withoutStale = option.series.filter(
+    (s: any) => !s || s.__dhis2DerivedKind !== 'regression_linear',
+  );
+  option.series = [...withoutStale, ...overlays];
+}
+
+/**
  * Apply every shared enhancement to an ECharts option object. Returns a
  * new object; the input is not mutated.
  */
@@ -424,5 +546,8 @@ export function applyEnhancementsToECharts(
   applyNestedSeriesGrouping(next, formData);
   ensureAxisAndLegendLabels(next, formData);
   applyDarkMode(next, theme);
+  // Regression overlays AFTER label defaulting so the fitted series
+  // don't inherit value labels on every point.
+  applyRegressionOverlays(next, formData);
   return next;
 }

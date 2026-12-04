@@ -172,8 +172,10 @@ export function buildDataSection(
           choices: [
             [null, t('None')],
             ['linear', t('Linear')],
-            ['polynomial', t('Polynomial')],
-            ['loess', t('LOESS')],
+            // Polynomial (OA-04) and LOESS (OA-05) are reserved in the
+            // schema but hidden from the picker until those algorithms
+            // actually fit — the audit §5 requires we not expose a
+            // selectable no-op.
           ],
         },
       },

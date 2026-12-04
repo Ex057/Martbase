@@ -68,6 +68,14 @@ export type EnhancedOptions = {
   logAxis?: boolean;
   sortDirection?: 'ascending' | 'descending' | 'manual';
   seriesLimit?: number;
+  /**
+   * OA-03 / FX-001 — none or an explicit regression algorithm.  Only
+   * `linear` is implemented in this milestone; the other values are
+   * kept as part of the control schema so the authored form_data
+   * round-trips without loss until OA-04 (polynomial) and OA-05
+   * (LOESS) land.
+   */
+  regressionType?: 'none' | 'linear' | 'polynomial' | 'loess';
 };
 
 /**

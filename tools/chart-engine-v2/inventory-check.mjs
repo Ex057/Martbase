@@ -74,14 +74,24 @@ const chartTitle = report.per_key['dhis2_fx_chart_title'];
 check(chartTitle?.status === 'WIRED', `dhis2_fx_chart_title status=${chartTitle?.status}, expected WIRED`);
 check(chartTitle?.counts.transform > 0, `dhis2_fx_chart_title transform consumers=${chartTitle?.counts.transform}, expected >0`);
 
-// 7. sentinel DECLARED_NO_CONSUMER (FX-001 audit finding)
+// 7. sentinel FX-001 trend-line — baseline at OA-01 was
+//    DECLARED_NO_CONSUMER (confirming the audit gap).  OA-03 adds
+//    a reader + shared_apply consumer; valid states are
+//    SHARED_APPLY_ONLY (linear-only lands via applyToECharts) or
+//    WIRED (later milestones may push regression into plugin-local
+//    transformProps).
 const regression = report.per_key['dhis2_fx_regression_type'];
+const regressionOk =
+  regression?.status === 'SHARED_APPLY_ONLY' ||
+  regression?.status === 'WIRED';
 check(
-  regression?.status === 'DECLARED_NO_CONSUMER',
-  `dhis2_fx_regression_type status=${regression?.status}, expected DECLARED_NO_CONSUMER (FX-001)`,
+  regressionOk,
+  `dhis2_fx_regression_type status=${regression?.status}, expected SHARED_APPLY_ONLY or WIRED post-OA-03`,
 );
-check(regression?.counts.query === 0, `dhis2_fx_regression_type query consumers=${regression?.counts.query}, expected 0`);
-check(regression?.counts.transform === 0, `dhis2_fx_regression_type transform consumers=${regression?.counts.transform}, expected 0`);
+check(
+  regression?.counts.reader >= 1,
+  `dhis2_fx_regression_type reader count=${regression?.counts.reader}, expected >=1 post-OA-03`,
+);
 
 if (problems.length) {
   console.error('inventory-check FAILED:');

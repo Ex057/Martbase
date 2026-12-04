@@ -225,5 +225,21 @@ export function readEnhancedOptions(formData: FormData): EnhancedOptions {
       typeof f[ENHANCED_FORM_KEYS.seriesLimit] === 'number'
         ? (f[ENHANCED_FORM_KEYS.seriesLimit] as number)
         : undefined,
+    regressionType: readRegressionType(formData),
   };
+}
+
+/**
+ * OA-03 / FX-001 — resolve `dhis2_fx_regression_type` to a canonical
+ * enum.  Undeclared / explicit null / 'none' all collapse to 'none';
+ * anything else outside the enum is treated as 'none' so a stale
+ * saved value never silently selects the wrong algorithm.
+ */
+export function readRegressionType(
+  formData: FormData,
+): 'none' | 'linear' | 'polynomial' | 'loess' {
+  const f = fd(formData);
+  const raw = f[ENHANCED_FORM_KEYS.regressionType];
+  if (raw === 'linear' || raw === 'polynomial' || raw === 'loess') return raw;
+  return 'none';
 }
