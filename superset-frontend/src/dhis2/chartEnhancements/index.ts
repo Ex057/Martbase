@@ -27,6 +27,8 @@ export {
   applyCompletedOnlyGlobally,
   type CompletionDiagnostic,
 } from './completion/applyCompletedOnly';
+export { applySeriesLimitAndSort } from './limits/applySeriesLimitAndSort';
+export { applyTopLimitGlobally } from './limits/applyTopLimit';
 export * from './withPanelFacets';
 export { default as ChartExportMenu } from './ChartExportMenu';
 export { default as ChartTitleBlock } from './ChartTitleBlock';

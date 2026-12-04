@@ -36,7 +36,10 @@ import {
   readRegressionLoessSpan,
   readRegressionPolynomialDegree,
   readRegressionType,
+  readSeriesLimit,
+  readSortDirection,
 } from './readers';
+import { applySeriesLimitAndSort } from './limits/applySeriesLimitAndSort';
 import { evalLinearAtXs, fitLinearOverXY } from './regression/linear';
 import { fitLoess } from './regression/loess';
 import {
@@ -743,5 +746,12 @@ export function applyEnhancementsToECharts(
   // Regression overlays AFTER label defaulting so the fitted series
   // don't inherit value labels on every point.
   applyRegressionOverlays(next, formData);
+  // OA-10 / FX-022 — rank + trim AFTER regression overlays are in
+  // place so their parent linkage can be resolved; sidecars whose
+  // original is dropped get dropped too.
+  applySeriesLimitAndSort(next, {
+    seriesLimit: readSeriesLimit(formData),
+    sortDirection: readSortDirection(formData),
+  });
   return next;
 }

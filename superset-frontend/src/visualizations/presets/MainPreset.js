@@ -110,6 +110,7 @@ import {
   applyFacetedTransformPropsGlobally,
   applyAggregationOverrideGlobally,
   applyCompletedOnlyGlobally,
+  applyTopLimitGlobally,
 } from 'src/dhis2/chartEnhancements';
 
 export default class MainPreset extends Preset {
@@ -263,6 +264,10 @@ export default class MainPreset extends Preset {
     // `dhis2_fx_completed_only` adds a filter on an authoritative
     // completion column when (and only when) the dataset carries one.
     applyCompletedOnlyGlobally();
+    // OA-10 / FX-022 — caps SQL row_limit via `dhis2_fx_top_limit`
+    // at the query stage; smaller of (authored row_limit, top_limit)
+    // wins so exports and chart render share identical scope.
+    applyTopLimitGlobally();
     return this;
   }
 }

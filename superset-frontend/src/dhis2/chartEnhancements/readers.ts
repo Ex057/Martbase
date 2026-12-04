@@ -304,6 +304,49 @@ export function readAggregationType(
 }
 
 /**
+ * OA-10 / FX-022 — resolve `dhis2_fx_top_limit` to a positive integer
+ * or `undefined`.  Zero and non-finite values collapse to undefined
+ * (no top-N applied).
+ */
+export function readTopLimit(formData: FormData): number | undefined {
+  const f = fd(formData);
+  const raw = f[ENHANCED_FORM_KEYS.topLimit];
+  if (typeof raw !== 'number' || !Number.isFinite(raw) || raw <= 0) {
+    return undefined;
+  }
+  return Math.floor(raw);
+}
+
+/**
+ * OA-10 / FX-022 — resolve `dhis2_fx_series_limit` to a positive
+ * integer or `undefined`.  Used by the shape-stage limiter to cap
+ * the number of series shown after ranking.
+ */
+export function readSeriesLimit(formData: FormData): number | undefined {
+  const f = fd(formData);
+  const raw = f[ENHANCED_FORM_KEYS.seriesLimit];
+  if (typeof raw !== 'number' || !Number.isFinite(raw) || raw <= 0) {
+    return undefined;
+  }
+  return Math.floor(raw);
+}
+
+/**
+ * OA-10 / FX-022 — resolve `dhis2_fx_sort_direction` to a canonical
+ * enum.  'manual' (the control default) means "preserve the order
+ * the upstream pipeline produced" — the applier is a no-op in that
+ * case; 'ascending' / 'descending' rank series by their total value.
+ */
+export function readSortDirection(
+  formData: FormData,
+): 'ascending' | 'descending' | 'manual' {
+  const f = fd(formData);
+  const raw = f[ENHANCED_FORM_KEYS.sortDirection];
+  if (raw === 'ascending' || raw === 'descending') return raw;
+  return 'manual';
+}
+
+/**
  * OA-09 / FX-004 — resolve `dhis2_fx_completed_only` to a boolean.
  * Only truthy values that are not the explicit "off" sentinels
  * (`false`, `'false'`, `0`, `null`, `undefined`) count as enabled.
