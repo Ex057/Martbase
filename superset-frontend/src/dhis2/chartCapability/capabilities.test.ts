@@ -39,6 +39,7 @@ describe('deriveCapabilities (OA-19 / FX-006 + FX-008)', () => {
       supportsLimits: false,
       supportsNumericAxis: false,
       supportsCompletionFilter: false,
+      supportsThresholds: 'off',
     };
     expect(caps).toEqual(expected);
   });

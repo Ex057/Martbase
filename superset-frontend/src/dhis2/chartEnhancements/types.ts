@@ -189,4 +189,10 @@ export const ENHANCED_FORM_KEYS = {
   // Outliers
   outlierAnalysis: 'dhis2_fx_outlier_analysis',
   outlierThreshold: 'dhis2_fx_outlier_threshold',
+
+  // OA-43 — Thresholds (net-new capability, not an audit finding).
+  thresholdMode: 'dhis2_fx_threshold_mode',
+  thresholdDirection: 'dhis2_fx_threshold_direction',
+  thresholds: 'dhis2_fx_thresholds',
+  thresholdFallbackColor: 'dhis2_fx_threshold_fallback_color',
 } as const;

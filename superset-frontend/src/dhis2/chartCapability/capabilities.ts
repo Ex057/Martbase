@@ -57,6 +57,18 @@ export type VizCapabilities = {
   supportsLimits: boolean;
   supportsNumericAxis: boolean;
   supportsCompletionFilter: boolean;
+  /**
+   * OA-43 — thresholds applicability.  'off' means the family
+   * cannot render thresholds in any mode (filter plugin, network
+   * graph, map-with-unmatched-geometry, etc.); other values are
+   * the DEFAULT mode when the author enables thresholds without
+   * picking an explicit mode.
+   */
+  supportsThresholds:
+    | 'off'
+    | 'bands'
+    | 'line_only'
+    | 'point_coloring';
 };
 
 const EMPTY_CAPABILITIES: VizCapabilities = {
@@ -65,6 +77,7 @@ const EMPTY_CAPABILITIES: VizCapabilities = {
   supportsLimits: false,
   supportsNumericAxis: false,
   supportsCompletionFilter: false,
+  supportsThresholds: 'off',
 };
 
 /**
@@ -123,6 +136,73 @@ export function isTabularVizType(vizType: string): boolean {
 }
 
 /**
+ * OA-43 — Thresholds applicability matrix.  Each entry maps a
+ * registered viz_type to its DEFAULT threshold mode.  'off' means
+ * the family does not render thresholds regardless of what the
+ * author picks (filter plugins, network graph, flow / tree /
+ * chord, word cloud, DeckGL layers, Gantt).
+ *
+ * Families NOT listed below fall through to the derivation rules
+ * in `deriveCapabilities` — tabular → 'point_coloring' via
+ * conditional cell background; template → 'off'; cartesian →
+ * 'bands'; everything else defaults to 'point_coloring'.
+ */
+const THRESHOLD_EXPLICIT_MODE: Record<string, VizCapabilities['supportsThresholds']> = {
+  // --- KPI family: single-value point coloring.
+  big_number: 'point_coloring',
+  big_number_total: 'point_coloring',
+  pop_kpi: 'point_coloring',
+  comparison_kpi: 'point_coloring',
+  summary: 'point_coloring',
+  // --- Gauge / bullet / marquee: banded axis.
+  gauge_chart: 'bands',
+  bullet: 'bands',
+  marquee_kpi: 'bands',
+  // --- Cartesian — bands by default (reference lines + point coloring available).
+  echarts_timeseries: 'bands',
+  echarts_timeseries_bar: 'bands',
+  echarts_timeseries_line: 'bands',
+  echarts_timeseries_smooth: 'bands',
+  echarts_timeseries_step: 'bands',
+  echarts_timeseries_scatter: 'bands',
+  echarts_area: 'bands',
+  mixed_timeseries: 'bands',
+  waterfall: 'bands',
+  // --- Composition — slice colour by band.
+  pie: 'point_coloring',
+  funnel: 'point_coloring',
+  treemap_v2: 'point_coloring',
+  sunburst_v2: 'point_coloring',
+  // --- Statistical — reference line at threshold.
+  box_plot: 'line_only',
+  histogram_v2: 'line_only',
+  violin_distribution: 'line_only',
+  // --- Radar — concentric band / ring.
+  radar: 'bands',
+  // --- Heatmap — discrete band override of continuous scale.
+  heatmap_v2: 'bands',
+  cal_heatmap: 'bands',
+  // --- Custom DHIS2 series — point coloring per segment.
+  age_sex_pyramid: 'point_coloring',
+  stock_status: 'point_coloring',
+  cohort_cascade: 'point_coloring',
+  ranked_variance: 'point_coloring',
+  // --- Maps — choropleth / bubble color per band.
+  dhis2_map: 'point_coloring',
+  country_map: 'point_coloring',
+  world_map: 'point_coloring',
+  // --- Deliberately EXCLUDED.
+  control_chart: 'off', // control limits conflict with thresholds
+  echarts_sankey: 'off',
+  echarts_graph: 'off',
+  echarts_tree: 'off',
+  echarts_chord: 'off',
+  word_cloud: 'off',
+  gantt_chart: 'off',
+  small_multiples: 'off',
+};
+
+/**
  * OA-20 / FX-007 — positive helper used both by `deriveCapabilities`
  * and by the Axes section builder.  A viz_type supports a cartesian
  * axis when its flags DO NOT carry any of the "no-axes" markers.
@@ -158,6 +238,11 @@ export function deriveCapabilities(
   vizType: string,
   flags: VizFlags = getFlagsForVizType(vizType),
 ): VizCapabilities {
+  // OA-43 — the explicit threshold map is authoritative for any
+  // registered viz_type, independent of other capability branches.
+  // Resolve once here so every early-return path can honour it.
+  const explicitThreshold = THRESHOLD_EXPLICIT_MODE[vizType];
+
   // Filter plugins never get any analytical capability.
   if (isFilterPluginVizType(vizType)) return EMPTY_CAPABILITIES;
 
@@ -171,12 +256,14 @@ export function deriveCapabilities(
     return {
       ...EMPTY_CAPABILITIES,
       supportsCompletionFilter: true,
+      supportsThresholds: explicitThreshold ?? 'off',
     };
   }
 
   // Tabular renderers: rows have no axis so no regression /
   // cumulative / numeric axis, but top-N / series-limit still
-  // apply, and completion filter runs at query time.
+  // apply, and completion filter runs at query time.  Thresholds
+  // apply via conditional cell background (point_coloring).
   if (isTabularVizType(vizType)) {
     return {
       supportsRegression: false,
@@ -184,12 +271,21 @@ export function deriveCapabilities(
       supportsLimits: true,
       supportsNumericAxis: false,
       supportsCompletionFilter: true,
+      supportsThresholds: explicitThreshold ?? 'point_coloring',
     };
   }
 
-  // Unknown viz types fail closed (per OA-16).  getFlagsForVizType
-  // marks them with isUnknown: true.
-  if (flags.isUnknown) return EMPTY_CAPABILITIES;
+  // Unknown viz types fail closed (per OA-16) — except thresholds,
+  // where an explicit entry in the applicability map (e.g. the
+  // statistical family) should still be honoured so charts that
+  // register via plugin presets without a flag entry keep their
+  // authored threshold mode.
+  if (flags.isUnknown) {
+    return {
+      ...EMPTY_CAPABILITIES,
+      supportsThresholds: explicitThreshold ?? 'off',
+    };
+  }
 
   // supportsRegression: ordered Cartesian with numeric y-axis.
   // Exclude families where a trend line is meaningless or confusing.
@@ -225,12 +321,32 @@ export function deriveCapabilities(
   // and so can filter.
   const supportsCompletionFilter = !flags.isPresentational;
 
+  // OA-43 — thresholds applicability.  Explicit per-viz map wins;
+  // otherwise derive from flags (single-value → point_coloring,
+  // part-of-whole → point_coloring, maps → point_coloring, pivot
+  // handled above as tabular, cartesian → bands).
+  let supportsThresholds: VizCapabilities['supportsThresholds'] = 'off';
+  if (explicitThreshold !== undefined) {
+    supportsThresholds = explicitThreshold;
+  } else if (flags.isSingleValue) {
+    supportsThresholds = 'point_coloring';
+  } else if (flags.isPartOfWhole) {
+    supportsThresholds = 'point_coloring';
+  } else if (flags.isMap) {
+    supportsThresholds = 'point_coloring';
+  } else if (flags.isPresentational) {
+    supportsThresholds = 'off';
+  } else if (cartesianTrendEligible) {
+    supportsThresholds = 'bands';
+  }
+
   return {
     supportsRegression: cartesianTrendEligible,
     supportsCumulative,
     supportsLimits,
     supportsNumericAxis,
     supportsCompletionFilter,
+    supportsThresholds,
   };
 }
 

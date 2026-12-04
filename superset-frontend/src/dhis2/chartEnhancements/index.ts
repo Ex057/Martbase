@@ -56,6 +56,18 @@ export {
   type UserContext,
 } from './interactions/hostHooks';
 export {
+  THRESHOLD_FORM_KEYS,
+  isValidColorString,
+  readThresholdSpec,
+  resolveThresholdForValue,
+  type Threshold,
+  type ThresholdSpec,
+  type ThresholdMode,
+  type ThresholdDirection,
+  type ThresholdOperator,
+  type ThresholdLineStyle,
+} from './thresholds/thresholds';
+export {
   formatFullPrecision,
   pickValueFormatter,
 } from './skipRounding/formatPrecision';
