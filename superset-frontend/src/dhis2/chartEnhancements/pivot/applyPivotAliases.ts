@@ -126,16 +126,23 @@ export function applyPivotAliasesGlobally(): void {
         : undefined;
     if (!originalLoader) continue;
 
+    const wrapResolved = (resolved: any) => {
+      const fn = resolved?.default ?? resolved;
+      if (typeof fn !== 'function') return resolved;
+      const wrapped = wrapTransformProps(fn);
+      return resolved && 'default' in (resolved as object)
+        ? { ...resolved, default: wrapped }
+        : wrapped;
+    };
+    // Preserve sync-vs-async shape so downstream sync callers of
+    // `getChartTransformPropsRegistry().get(viz_type)` don't receive
+    // an un-awaited Promise.  Mirrors the buildQuery-wrapper fix.
     const wrappedLoader = () => {
       const result = originalLoader();
-      return Promise.resolve(result).then((resolved: any) => {
-        const fn = resolved?.default ?? resolved;
-        if (typeof fn !== 'function') return resolved;
-        const wrapped = wrapTransformProps(fn);
-        return resolved && 'default' in (resolved as object)
-          ? { ...resolved, default: wrapped }
-          : wrapped;
-      });
+      if (result && typeof (result as any).then === 'function') {
+        return (result as Promise<any>).then(wrapResolved);
+      }
+      return wrapResolved(result);
     };
     registry.registerLoader(key, wrappedLoader);
     const nextItem = registry.items?.[key];

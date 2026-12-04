@@ -79,16 +79,27 @@ export function applyAggregationOverrideGlobally(): void {
         : undefined;
     if (!originalLoader) continue;
 
+    const wrapResolved = (resolved: any) => {
+      const fn = resolved?.default ?? resolved;
+      if (typeof fn !== 'function') return resolved;
+      const wrapped = wrapBuildQuery(fn);
+      return resolved && 'default' in (resolved as object)
+        ? { ...resolved, default: wrapped }
+        : wrapped;
+    };
+    // IMPORTANT: Superset's `buildV1ChartDataPayload` calls
+    // `getChartBuildQueryRegistry().get(viz_type)` SYNCHRONOUSLY —
+    // no await.  If we always return a Promise here, the caller
+    // tries to invoke the Promise as a function and throws
+    // "buildQuery is not a function".  Preserve the original
+    // loader's sync-vs-async shape: only `.then()` when the
+    // underlying loader actually returned a Promise.
     const wrappedLoader = () => {
       const result = originalLoader();
-      return Promise.resolve(result).then((resolved: any) => {
-        const fn = resolved?.default ?? resolved;
-        if (typeof fn !== 'function') return resolved;
-        const wrapped = wrapBuildQuery(fn);
-        return resolved && 'default' in (resolved as object)
-          ? { ...resolved, default: wrapped }
-          : wrapped;
-      });
+      if (result && typeof (result as any).then === 'function') {
+        return (result as Promise<any>).then(wrapResolved);
+      }
+      return wrapResolved(result);
     };
     registry.registerLoader(key, wrappedLoader);
     const nextItem = registry.items?.[key];
