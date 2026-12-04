@@ -31,4 +31,5 @@ export * from './useRoleAwareSwitch';
 export * from './activeMetric';
 export * from './selectedVariables';
 export * from './panelAndSeriesShaping';
+export * from './resolveChartLayout';
 export * from './controlPanelExtensions';

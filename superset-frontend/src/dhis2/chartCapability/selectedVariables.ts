@@ -69,7 +69,24 @@ export const SERIES_DIM_NO_SPLIT = '__no_split__';
 
 type QueryRow = Record<string, unknown>;
 
+/**
+ * CE-004 / CE-007 / §6 — delegates to the canonical
+ * ``resolveChartLayout`` so this predicate and every other
+ * variable-axis consumer compute the gate from the same semantics.
+ * The body below remains as a defensive fallback in the unlikely
+ * event the resolver throws on malformed form_data (e.g. during
+ * hot reload).
+ */
 export function usesVariableAxis(formData: unknown): boolean {
+  try {
+    // Lazy import to avoid a circular dependency with
+    // panelAndSeriesShaping → selectedVariables.
+    // eslint-disable-next-line global-require, @typescript-eslint/no-require-imports
+    const { resolveChartLayout, layoutFiresVariableAxis } = require('./resolveChartLayout') as typeof import('./resolveChartLayout');
+    return layoutFiresVariableAxis(resolveChartLayout(formData));
+  } catch {
+    // Fall through to the legacy inline implementation below.
+  }
   if (!formData || typeof formData !== 'object') return false;
   const fd = formData as Record<string, unknown>;
 
