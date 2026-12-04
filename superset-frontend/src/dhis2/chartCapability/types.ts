@@ -102,6 +102,11 @@ export type VizFlags = {
    *  via the shared ``value_format`` form key. Opts the chart into
    *  the Style section's Value format row (Phase 3 Fix #6). */
   hasValueFormat?: boolean;
+  /** Plugin honours the shared ``dhis2_fx_font_size`` form key
+   *  (small / normal / large).  Was previously pivot-table only;
+   *  gated on ``isPivotTable || hasFontSize`` so non-pivot
+   *  plugins can opt in via Phase 3 Fix #6 follow-up C. */
+  hasFontSize?: boolean;
 };
 
 export type ChartCapability = {

@@ -278,24 +278,10 @@ const config: ControlPanelConfig = {
             },
           },
         ],
-        // Phase 3 Fix #6 — value_format row removed; the shared
-        // Style section now owns it (same form key, saved charts
-        // unchanged).  null_value_text stays plugin-local because
-        // the shared equivalent (dhis2_fx_null_display) is a
-        // fixed-choice SelectControl — not a freeform TextControl
-        // — and migrating would be a behaviour change.
-        [
-          {
-            name: 'null_value_text',
-            config: {
-              type: 'TextControl',
-              label: t('Null Value Text'),
-              description: t('Text to display for null or missing values'),
-              default: '–',
-              renderTrigger: true,
-            },
-          },
-        ],
+        // Phase 3 Fix #6 — value_format and null_value_text rows
+        // removed; the shared Style section now owns both.  Saved
+        // charts keep rendering via resolveNullDisplayText's
+        // fallback to the legacy ``null_value_text`` form key.
       ],
     },
   ],
