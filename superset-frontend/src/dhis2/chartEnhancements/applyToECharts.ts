@@ -32,9 +32,14 @@ import {
   readDensity,
   readEnhancedOptions,
   readReferenceLines,
+  readRegressionPolynomialDegree,
   readRegressionType,
 } from './readers';
 import { evalLinearAtXs, fitLinearOverXY } from './regression/linear';
+import {
+  evalPolynomialAtXs,
+  fitPolynomialOverXY,
+} from './regression/polynomial';
 
 type ChartOption = Record<string, any>;
 type ThemeLike = { colors?: Record<string, any> } | undefined;
@@ -423,18 +428,21 @@ function ensureAxisAndLegendLabels(
  * (FX-034 feature-interaction audit) can detect collisions with
  * forecasting, rolling windows, etc.
  */
-// Consumer of `dhis2_fx_regression_type` (FX-001 / OA-03).  Literal
-// snake key kept in comment form so the static inventory scanner
-// records this file as the shared_apply consumer.
+// Consumer of `dhis2_fx_regression_type` and
+// `dhis2_fx_regression_polynomial_degree` (FX-001 / OA-03 / OA-04).
+// Literal snake keys kept in comment form so the static inventory
+// scanner records this file as the shared_apply consumer.
 function applyRegressionOverlays(option: ChartOption, formData: any): void {
   const algorithm = readRegressionType(formData);
   if (algorithm === 'none') return;
-  // Only linear is implemented in OA-03.  Other algorithms are
-  // reserved by the schema (so authored form_data round-trips) but
-  // skip fitting until their milestones land.
-  if (algorithm !== 'linear') return;
+  // OA-03 + OA-04 land linear and polynomial.  LOESS is reserved by
+  // the schema (so authored form_data round-trips) but skips fitting
+  // until OA-05.
+  if (algorithm !== 'linear' && algorithm !== 'polynomial') return;
 
   if (!Array.isArray(option.series) || option.series.length === 0) return;
+
+  const polynomialDegree = readRegressionPolynomialDegree(formData);
 
   const originals = option.series.filter(
     (s: any) =>
@@ -475,10 +483,16 @@ function applyRegressionOverlays(option: ChartOption, formData: any): void {
       pairs.push({ x, y });
     });
 
-    const fit = fitLinearOverXY(pairs);
-    if (!fit) continue;
+    let fitted: Array<number | null> | null = null;
+    if (algorithm === 'linear') {
+      const fit = fitLinearOverXY(pairs);
+      if (fit) fitted = evalLinearAtXs(fit, xs);
+    } else {
+      const fit = fitPolynomialOverXY(pairs, polynomialDegree);
+      if (fit) fitted = evalPolynomialAtXs(fit, xs);
+    }
+    if (!fitted) continue;
 
-    const fitted = evalLinearAtXs(fit, xs);
     const fittedPairs: Array<[number, number] | null> = fitted.map((y, i) =>
       y == null ? null : [xs[i], y],
     );
@@ -488,13 +502,22 @@ function applyRegressionOverlays(option: ChartOption, formData: any): void {
       (series.lineStyle && series.lineStyle.color) ||
       undefined;
 
+    const kind: 'regression_linear' | 'regression_polynomial' =
+      algorithm === 'linear' ? 'regression_linear' : 'regression_polynomial';
+    const label =
+      algorithm === 'linear'
+        ? `${series.name ?? 'series'} — Linear trend`
+        : `${series.name ?? 'series'} — Polynomial (${polynomialDegree}) trend`;
+    const idSuffix =
+      algorithm === 'linear' ? 'linear' : `polynomial-${polynomialDegree}`;
+
     overlays.push({
       // Keep the id stable across re-renders so ECharts can morph
       // the overlay in place rather than tearing it down.
-      id: `__dhis2_trend__/${series.id ?? series.name ?? 'series'}/linear`,
-      name: `${series.name ?? 'series'} — Linear trend`,
+      id: `__dhis2_trend__/${series.id ?? series.name ?? 'series'}/${idSuffix}`,
+      name: label,
       type: 'line',
-      smooth: false,
+      smooth: algorithm === 'polynomial',
       showSymbol: false,
       // ECharts renders `null` points as gaps, which matches our
       // "no extrapolation" contract.
@@ -511,7 +534,7 @@ function applyRegressionOverlays(option: ChartOption, formData: any): void {
       yAxisIndex: series.yAxisIndex ?? 0,
       z: (series.z ?? 2) + 1,
       silent: false,
-      __dhis2DerivedKind: 'regression_linear',
+      __dhis2DerivedKind: kind,
     });
   }
 
@@ -519,9 +542,14 @@ function applyRegressionOverlays(option: ChartOption, formData: any): void {
 
   // Drop any stale overlays this pipeline added on a previous run —
   // ECharts caches series by id, but repeated enhancement without
-  // teardown would otherwise push duplicates on top.
+  // teardown would otherwise push duplicates on top.  Strip BOTH
+  // kinds (linear and polynomial) so switching algorithms doesn't
+  // leave the previous overlay behind.
   const withoutStale = option.series.filter(
-    (s: any) => !s || s.__dhis2DerivedKind !== 'regression_linear',
+    (s: any) =>
+      !s ||
+      (s.__dhis2DerivedKind !== 'regression_linear' &&
+        s.__dhis2DerivedKind !== 'regression_polynomial'),
   );
   option.series = [...withoutStale, ...overlays];
 }

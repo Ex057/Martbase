@@ -172,11 +172,34 @@ export function buildDataSection(
           choices: [
             [null, t('None')],
             ['linear', t('Linear')],
-            // Polynomial (OA-04) and LOESS (OA-05) are reserved in the
-            // schema but hidden from the picker until those algorithms
-            // actually fit — the audit §5 requires we not expose a
-            // selectable no-op.
+            ['polynomial', t('Polynomial')],
+            // LOESS (OA-05) is reserved in the schema but hidden from
+            // the picker until that algorithm actually fits — the
+            // audit §5 requires we not expose a selectable no-op.
           ],
+        },
+      },
+    ]);
+    rows.push([
+      {
+        name: ENHANCED_FORM_KEYS.regressionPolynomialDegree,
+        config: {
+          type: 'SelectControl',
+          label: t('Polynomial degree'),
+          renderTrigger: true,
+          clearable: false,
+          default: 2,
+          choices: [
+            [2, t('Quadratic (2)')],
+            [3, t('Cubic (3)')],
+            [4, t('Quartic (4)')],
+          ],
+          description: t(
+            'Only applied when Trend line is Polynomial. Higher degrees need at least degree+1 distinct x values.',
+          ),
+          visibility: ({ controls }: { controls: any }) =>
+            controls?.[ENHANCED_FORM_KEYS.regressionType]?.value ===
+            'polynomial',
         },
       },
     ]);

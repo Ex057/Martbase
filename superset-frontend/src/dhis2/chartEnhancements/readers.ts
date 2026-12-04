@@ -243,3 +243,17 @@ export function readRegressionType(
   if (raw === 'linear' || raw === 'polynomial' || raw === 'loess') return raw;
   return 'none';
 }
+
+/**
+ * OA-04 — resolve `dhis2_fx_regression_polynomial_degree` to an
+ * integer in `[2, MAX_POLYNOMIAL_DEGREE]`.  Defaults to 2 (quadratic);
+ * out-of-range / non-integer values collapse to 2.
+ */
+export const MAX_POLYNOMIAL_DEGREE = 4;
+export function readRegressionPolynomialDegree(formData: FormData): number {
+  const f = fd(formData);
+  const raw = f[ENHANCED_FORM_KEYS.regressionPolynomialDegree];
+  if (typeof raw !== 'number' || !Number.isInteger(raw)) return 2;
+  if (raw < 2 || raw > MAX_POLYNOMIAL_DEGREE) return 2;
+  return raw;
+}

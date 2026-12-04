@@ -181,17 +181,115 @@ describe('applyEnhancementsToECharts — regression overlays (OA-03)', () => {
     expect(after.series).toHaveLength(1);
   });
 
-  test('polynomial / loess are reserved but currently skip fitting (schema only)', () => {
-    // OA-04 and OA-05 will implement these; for now the authored
-    // value round-trips without silently fitting a linear line.
-    const poly = applyEnhancementsToECharts(s01Option(), {
+  test('OA-04 polynomial — default degree 2 fits each eligible series', () => {
+    // Build a quadratic fixture so the fit can hit the points
+    // exactly: A = x^2 + 1 at x=[0,1,2,3,4,5] = [1,2,5,10,17,26].
+    const option = {
+      series: [
+        {
+          id: 'A',
+          name: 'A',
+          type: 'bar',
+          data: [[0, 1], [1, 2], [2, 5], [3, 10], [4, 17], [5, 26]],
+        },
+      ],
+    };
+    const after = applyEnhancementsToECharts(option, {
       dhis2_fx_regression_type: 'polynomial',
     });
-    expect(poly.series).toHaveLength(2);
+    const overlay = after.series.find(
+      (s: any) => s.__dhis2DerivedKind === 'regression_polynomial',
+    )!;
+    expect(overlay).toBeDefined();
+    expect(overlay.name).toBe('A — Polynomial (2) trend');
+    expect(overlay.id).toBe('__dhis2_trend__/A/polynomial-2');
+    // Each fitted y should land on the data value within 1e-6.
+    overlay.data.forEach(([x, y]: [number, number], i: number) => {
+      expect(y).toBeCloseTo(option.series[0].data[i][1] as number, 6);
+    });
+  });
+
+  test('OA-04 polynomial — degree override 3', () => {
+    // Cubic: y = x^3 at x=[-2..3] = [-8,-1,0,1,8,27]
+    const option = {
+      series: [
+        {
+          id: 'A',
+          name: 'A',
+          type: 'bar',
+          data: [[-2, -8], [-1, -1], [0, 0], [1, 1], [2, 8], [3, 27]],
+        },
+      ],
+    };
+    const after = applyEnhancementsToECharts(option, {
+      dhis2_fx_regression_type: 'polynomial',
+      dhis2_fx_regression_polynomial_degree: 3,
+    });
+    const overlay = after.series.find(
+      (s: any) => s.__dhis2DerivedKind === 'regression_polynomial',
+    )!;
+    expect(overlay.name).toBe('A — Polynomial (3) trend');
+    expect(overlay.id).toBe('__dhis2_trend__/A/polynomial-3');
+    overlay.data.forEach(([x, y]: [number, number], i: number) => {
+      expect(y).toBeCloseTo(option.series[0].data[i][1] as number, 6);
+    });
+  });
+
+  test('OA-04 polynomial — invalid degree falls back to 2', () => {
+    const option = {
+      series: [
+        {
+          id: 'A',
+          name: 'A',
+          type: 'bar',
+          data: [[0, 1], [1, 2], [2, 5], [3, 10]],
+        },
+      ],
+    };
+    const after = applyEnhancementsToECharts(option, {
+      dhis2_fx_regression_type: 'polynomial',
+      dhis2_fx_regression_polynomial_degree: 99,
+    });
+    const overlay = after.series.find(
+      (s: any) => s.__dhis2DerivedKind === 'regression_polynomial',
+    )!;
+    expect(overlay.id).toBe('__dhis2_trend__/A/polynomial-2');
+  });
+
+  test('OA-04 switching algorithms replaces the overlay in place', () => {
+    const linearOnce = applyEnhancementsToECharts(s01Option(), {
+      dhis2_fx_regression_type: 'linear',
+    });
+    expect(
+      linearOnce.series.some(
+        (s: any) => s.__dhis2DerivedKind === 'regression_linear',
+      ),
+    ).toBe(true);
+    const switched = applyEnhancementsToECharts(linearOnce, {
+      dhis2_fx_regression_type: 'polynomial',
+    });
+    expect(
+      switched.series.some(
+        (s: any) => s.__dhis2DerivedKind === 'regression_linear',
+      ),
+    ).toBe(false);
+    expect(
+      switched.series.filter(
+        (s: any) => s.__dhis2DerivedKind === 'regression_polynomial',
+      ),
+    ).toHaveLength(2);
+  });
+
+  test('loess is reserved but currently skips fitting (schema only)', () => {
+    // OA-05 will implement LOESS; for now authored form_data
+    // round-trips without silently fitting a linear/polynomial line.
     const loess = applyEnhancementsToECharts(s01Option(), {
       dhis2_fx_regression_type: 'loess',
     });
     expect(loess.series).toHaveLength(2);
+    expect(
+      loess.series.some((s: any) => s.__dhis2DerivedKind),
+    ).toBe(false);
   });
 
   test('scalar data (number-only) uses the index as x — slope computed correctly', () => {

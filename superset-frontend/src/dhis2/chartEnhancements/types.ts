@@ -76,6 +76,13 @@ export type EnhancedOptions = {
    * (LOESS) land.
    */
   regressionType?: 'none' | 'linear' | 'polynomial' | 'loess';
+  /**
+   * OA-04 — degree of the polynomial fit when `regressionType ===
+   * 'polynomial'`.  Minimum 2 (degree-1 is the linear case, handled
+   * by its own algorithm), maximum `MAX_POLYNOMIAL_DEGREE`.  Ignored
+   * for other algorithms.
+   */
+  regressionPolynomialDegree?: number;
 };
 
 /**
@@ -103,6 +110,7 @@ export const ENHANCED_FORM_KEYS = {
   // ---- DHIS2 options composer parity (G28+) --------------------------
   cumulativeValues: 'dhis2_fx_cumulative_values',
   regressionType: 'dhis2_fx_regression_type',
+  regressionPolynomialDegree: 'dhis2_fx_regression_polynomial_degree',
   aggregationType: 'dhis2_fx_aggregation_type',
   hideEmptyRows: 'dhis2_fx_hide_empty_rows',
   hideEmptyColumns: 'dhis2_fx_hide_empty_columns',
