@@ -46,6 +46,17 @@ export const VARIABLE_AXIS_AUTO_TRIGGER_KEY =
 export const SERIES_DIMENSION_KEY = 'dhis2_series_dimension';
 export const SERIES_DIM_AUTO = '__auto__';
 export const SERIES_DIM_METRIC_NAMES = '__metric_names__';
+
+/**
+ * CE-002 — category axis composition is now independent of the
+ * series/breakdown role.  The key lives on the Category Axis
+ * section; values match
+ * ``src/dhis2/chartEnhancements/sections/categoryAxisSection.ts``.
+ */
+export const CATEGORY_MODE_KEY = 'dhis2_category_mode';
+export const CATEGORY_MODE_AUTO = 'auto';
+export const CATEGORY_MODE_DIMENSION = 'dimension';
+export const CATEGORY_MODE_METRIC_NAMES = 'metric_names';
 /**
  * Sentinel for "never fire the variable-axis reshape".  Used by
  * the legacy-tri-state → series_dim migration (hydrateExplore) to
@@ -81,19 +92,45 @@ export function usesVariableAxis(formData: unknown): boolean {
   // if set, otherwise 2+ metrics && no x_axis heuristic).  Authors
   // who want to escape variable-axis mode pick "Metric names" or
   // a specific column explicitly.
-  const seriesDim = fd[SERIES_DIMENSION_KEY];
+  // Superset's ChartProps.convertKeysToCamelCase renames custom
+  // DHIS2 keys over the chart boundary: dhis2_series_dimension →
+  // dhis2SeriesDimension, dhis2_use_variable_axis →
+  // dhis2UseVariableAxis, x_axis → xAxis.  The helper runs in BOTH
+  // contexts (pre-render buildQuery + post-render transformProps),
+  // so check both spellings on every key and prefer the explicit
+  // snake_case when both are present.
+  const dualRead = (snake: string, camel: string) =>
+    fd[snake] ?? fd[camel];
+
+  // CE-002 — the Category Axis section owns an independent
+  // ``dhis2_category_mode`` dropdown that decides whether the
+  // X-axis is metric names, a dimension, or Auto.  When the
+  // author sets Metric names, variable-axis mode fires
+  // unconditionally — the Break down by control never has to
+  // "steal" the category role again.
+  const categoryMode = dualRead(CATEGORY_MODE_KEY, 'dhis2CategoryMode');
+  if (categoryMode === CATEGORY_MODE_METRIC_NAMES) return true;
+  if (categoryMode === CATEGORY_MODE_DIMENSION) {
+    // Explicit "use the x_axis dimension" — never fire variable-axis.
+    return false;
+  }
+  // CATEGORY_MODE_AUTO (default) falls through to the series/
+  // tri-state logic below so legacy saved charts behave unchanged.
+
+  const seriesDim = dualRead(SERIES_DIMENSION_KEY, 'dhis2SeriesDimension');
   if (typeof seriesDim === 'string' && seriesDim.length > 0) {
     if (seriesDim === SERIES_DIM_METRIC_NAMES) return true;
     if (seriesDim === SERIES_DIM_NO_SPLIT) return false;
     if (seriesDim !== SERIES_DIM_AUTO) return false;
   }
 
-  const flag = fd[USE_VARIABLE_AXIS_KEY];
+  const flag = dualRead(USE_VARIABLE_AXIS_KEY, 'dhis2UseVariableAxis');
   if (flag === 'off' || flag === false) return false;
   if (flag === 'on' || flag === true) return true;
-  if (fd[VARIABLE_AXIS_AUTO_TRIGGER_KEY] === false) return false;
+  if (dualRead(VARIABLE_AXIS_AUTO_TRIGGER_KEY, 'dhis2VariableAxisAutoTrigger') === false)
+    return false;
   const xAxisSet = (() => {
-    const x = fd.x_axis;
+    const x = dualRead('x_axis', 'xAxis');
     if (typeof x === 'string') return x.trim().length > 0;
     if (x && typeof x === 'object') {
       const name = (x as Record<string, unknown>).column_name;
@@ -112,13 +149,31 @@ export function usesVariableAxis(formData: unknown): boolean {
  * ``groupby`` before query time so the plugin sees the field as
  * the series split.
  */
+/**
+ * Reserved sentinel values for the Series / Legend role that are
+ * NOT physical dataset columns.  Keep in one place so every helper
+ * (pickedSeriesDimension, normaliseRoleValue in panelAndSeriesShaping,
+ * query builders, legend formatters) can use the same guard.
+ */
+export const SERIES_ROLE_SENTINELS: ReadonlySet<string> = new Set([
+  SERIES_DIM_AUTO,
+  SERIES_DIM_METRIC_NAMES,
+  SERIES_DIM_NO_SPLIT,
+]);
+
+export function isSeriesRoleSentinel(value: unknown): boolean {
+  return typeof value === 'string' && SERIES_ROLE_SENTINELS.has(value);
+}
+
 export function pickedSeriesDimension(formData: unknown): string | null {
   if (!formData || typeof formData !== 'object') return null;
   const fd = formData as Record<string, unknown>;
-  const seriesDim = fd[SERIES_DIMENSION_KEY];
+  // Dual snake/camel read — Superset camelCases custom keys over
+  // the chart boundary.  Snake-case is checked first because the
+  // pre-render buildQuery path still sees the original key.
+  const seriesDim = fd[SERIES_DIMENSION_KEY] ?? fd.dhis2SeriesDimension;
   if (typeof seriesDim !== 'string' || !seriesDim.length) return null;
-  if (seriesDim === SERIES_DIM_AUTO) return null;
-  if (seriesDim === SERIES_DIM_METRIC_NAMES) return null;
+  if (isSeriesRoleSentinel(seriesDim)) return null;
   return seriesDim;
 }
 

@@ -37,6 +37,16 @@ export const SERIES_DIMENSION_FORM_KEY = 'dhis2_series_dimension';
 /** Form-data key — picked field that drives small-multiples / facets. */
 export const PANEL_DIMENSION_FORM_KEY = 'dhis2_panel_dimension';
 
+/** Form-data key — how the Category Axis is composed. */
+export const CATEGORY_MODE_FORM_KEY = 'dhis2_category_mode';
+/** Fall back to the x_axis dimension picker; if no x_axis AND 2+ metrics,
+ *  promote metric names into categories (preserves the legacy auto-trigger). */
+export const CATEGORY_MODE_AUTO = 'auto';
+/** Use whatever column the x_axis picker holds as the category axis. */
+export const CATEGORY_MODE_DIMENSION = 'dimension';
+/** Metric names become the category axis (the classic variable-axis mode). */
+export const CATEGORY_MODE_METRIC_NAMES = 'metric_names';
+
 /** Sentinel value — fall back to the plugin's existing series logic. */
 export const SERIES_DIM_AUTO = '__auto__';
 /** Sentinel value — use metric names as the category axis. Overrides
@@ -66,26 +76,56 @@ function columnLabel(entry: unknown): string | null {
 }
 
 /**
- * Dimensions available for Series assignment.  Draws from the
- * dimensions the author already picked in ``groupby`` / ``columns``,
- * excluding whichever column is already assigned to the Category
- * Axis (x_axis) and the Panel role.  That way the three role
- * dropdowns never offer the same column to be picked for two
- * roles at once.
+ * CE-003 — dimensions available for Series / Panel assignment.
+ *
+ * Draws from:
+ *   1. Dataset metadata (``datasource.columns``), filtered to
+ *      categorical/temporal dtypes — the author no longer has to
+ *      pre-select a column in Dimensions before it shows up in a
+ *      role dropdown.
+ *   2. The author's already-picked ``groupby`` / ``columns`` /
+ *      ``x_axis`` values — covers adhoc columns the dataset metadata
+ *      wouldn't know about.
+ *
+ * Excludes columns already assigned to a sibling role so Category /
+ * Series / Panel always carry distinct choices.
  */
 function listAvailableDimensions(
   formData: any,
+  datasource: any,
   excludeNames: string[] = [],
 ): [string, string][] {
   const skip = new Set(excludeNames.filter(Boolean));
   const names = new Set<string>();
-  const push = (entry: unknown) => {
-    const name = columnLabel(entry);
-    if (name && !skip.has(name)) names.add(name);
+  const labels = new Map<string, string>();
+  const push = (name: string | null, label?: string) => {
+    if (!name || skip.has(name) || names.has(name)) return;
+    names.add(name);
+    labels.set(name, label || name);
   };
-  for (const entry of formData?.groupby ?? []) push(entry);
-  for (const entry of formData?.columns ?? []) push(entry);
-  return [...names].map(n => [n, n] as [string, string]);
+  // 1) dataset metadata
+  const datasetColumns = Array.isArray(datasource?.columns)
+    ? (datasource.columns as any[])
+    : [];
+  for (const col of datasetColumns) {
+    // dtype is a GenericDataType enum: 0=Numeric, 1=String, 2=Temporal.
+    // Keep String + Temporal (categorical + dates); drop pure Numeric so
+    // the dropdown isn't flooded with metric-like columns.  If dtype is
+    // absent, include the column — better over-offer than under-offer.
+    const dtype = col?.type_generic ?? col?.dtype;
+    const isCategorical = dtype === undefined || dtype === 1 || dtype === 2;
+    if (!isCategorical) continue;
+    const name = col?.column_name ?? col?.name;
+    if (typeof name !== 'string' || !name) continue;
+    const label = col?.verbose_name || name;
+    push(name, label);
+  }
+  // 2) adhoc / already-picked columns that may not be in dataset metadata
+  const pickEntry = (entry: unknown) => push(columnLabel(entry));
+  for (const entry of formData?.groupby ?? []) pickEntry(entry);
+  for (const entry of formData?.columns ?? []) pickEntry(entry);
+  pickEntry(formData?.x_axis);
+  return [...names].map(n => [n, labels.get(n) ?? n] as [string, string]);
 }
 
 // --- Memoisation helper for mapStateToProps ---
@@ -111,12 +151,17 @@ function memoisedChoices(
   return next;
 }
 
-function formDataFingerprint(formData: any): string {
+function formDataFingerprint(formData: any, datasource?: any): string {
   const nameOf = (entry: unknown) => columnLabel(entry) ?? '';
   const g = (formData?.groupby ?? []).map(nameOf).join('|');
   const c = (formData?.columns ?? []).map(nameOf).join('|');
   const x = nameOf(formData?.x_axis);
-  return `${g}>${c}>${x}`;
+  // Include a cheap dataset signature so choices refresh when the
+  // author switches datasets (via Chart Source) without having to
+  // reload the page.  Length is enough — the columns array reference
+  // changes whenever Superset rehydrates the datasource.
+  const dsLen = Array.isArray(datasource?.columns) ? datasource.columns.length : 0;
+  return `${g}>${c}>${x}>ds=${dsLen}`;
 }
 
 export function buildCategoryAxisSection(): any {
@@ -125,16 +170,36 @@ export function buildCategoryAxisSection(): any {
     tabOverride: 'data',
     expanded: true,
     description: t(
-      'Assign fields to the two in-chart roles. Small-multiples (one chart per value) lives in its own section below.',
+      'Pick what forms the X-axis categories. Series split (how the data is broken into series) is a separate decision below.',
     ),
     controlSetRows: [
       [
         {
+          name: CATEGORY_MODE_FORM_KEY,
+          config: {
+            type: 'SelectControl',
+            label: t('Category axis'),
+            description: t(
+              'What forms the X-axis categories. "Dimension" uses the column picker below. "Metric names" turns the selected metrics into the X-axis (one tick per metric). "Auto" uses the Dimension when set; otherwise falls back to metric names when 2+ metrics are selected.',
+            ),
+            renderTrigger: true,
+            clearable: false,
+            default: CATEGORY_MODE_AUTO,
+            choices: [
+              [CATEGORY_MODE_AUTO, t('Auto (dimension if set, else metric names)')],
+              [CATEGORY_MODE_DIMENSION, t('Dimension (pick a column below)')],
+              [CATEGORY_MODE_METRIC_NAMES, t('Metric names')],
+            ],
+          },
+        },
+      ],
+      [
+        {
           name: 'x_axis',
           override: {
-            label: t('Category Axis'),
+            label: t('Dimension'),
             description: t(
-              'The column whose values become the chart\'s X-axis ticks. Overridden when Series / Legend = "Metrics as category axis" below.',
+              'The column whose values become the X-axis ticks when Category axis is "Dimension" or "Auto".',
             ),
           },
         },
@@ -146,29 +211,26 @@ export function buildCategoryAxisSection(): any {
             type: 'SelectControl',
             label: t('Break down by'),
             description: t(
-              'How the data is broken into series. "Auto" lets the plugin decide (usually: metrics as series, or metric-names if 2+ metrics & no Category Axis). "Metrics as category axis" puts metric names on X and overrides the Category Axis above. "No split" keeps each metric as its own series regardless of count. Picking a column groups rows by that column at query time and shows it in the legend.',
+              'How the data is broken into series. "Auto" lets the plugin decide. "No split" keeps each metric as its own series. Picking a column groups rows by that column at query time and shows it in the legend. "Metrics as category axis" was moved to the Category axis control above — set Category axis = Metric names instead.',
             ),
             renderTrigger: true,
             clearable: false,
             default: SERIES_DIM_AUTO,
             mapStateToProps: (state: any) => {
               const fd = state?.form_data ?? {};
+              const ds = state?.datasource ?? {};
               const panel = fd[PANEL_DIMENSION_FORM_KEY] ?? PANEL_DIM_NONE;
               const catAxis = columnLabel(fd.x_axis);
-              const key = `${formDataFingerprint(fd)}|panel=${panel}`;
+              const key = `${formDataFingerprint(fd, ds)}|panel=${panel}`;
               return {
                 choices: memoisedChoices('series', key, () => {
                   const exclude = [
                     catAxis,
                     panel && panel !== PANEL_DIM_NONE ? panel : null,
                   ].filter((n): n is string => !!n);
-                  const dimChoices = listAvailableDimensions(fd, exclude);
+                  const dimChoices = listAvailableDimensions(fd, ds, exclude);
                   return [
                     [SERIES_DIM_AUTO, t('Auto (plugin decides)')] as [string, string],
-                    [
-                      SERIES_DIM_METRIC_NAMES,
-                      t('Metrics as category axis (overrides Category Axis above)'),
-                    ] as [string, string],
                     [
                       SERIES_DIM_NO_SPLIT,
                       t('Each metric as its own series (no split)'),
@@ -219,6 +281,7 @@ export function buildSmallMultiplesSection(): any {
             default: PANEL_DIM_NONE,
             mapStateToProps: (state: any) => {
               const fd = state?.form_data ?? {};
+              const ds = state?.datasource ?? {};
               const series = fd[SERIES_DIMENSION_FORM_KEY] ?? SERIES_DIM_AUTO;
               const catAxis = columnLabel(fd.x_axis);
               const seriesCol =
@@ -232,11 +295,11 @@ export function buildSmallMultiplesSection(): any {
               const exclude = [catAxis, seriesCol].filter(
                 (n): n is string => !!n,
               );
-              const key = `${formDataFingerprint(fd)}|series=${series}`;
+              const key = `${formDataFingerprint(fd, ds)}|series=${series}`;
               return {
                 choices: memoisedChoices('panel', key, () => [
                   [PANEL_DIM_NONE, t('None (single chart)')] as [string, string],
-                  ...listAvailableDimensions(fd, exclude),
+                  ...listAvailableDimensions(fd, ds, exclude),
                 ]),
               };
             },

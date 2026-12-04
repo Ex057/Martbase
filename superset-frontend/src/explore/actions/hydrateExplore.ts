@@ -214,6 +214,33 @@ export const hydrateExplore =
       }
     }
 
+    // CE-002 — split category placement away from series breakdown.
+    //
+    // The Break down by dropdown used to carry a "Metrics as category
+    // axis" option; it was moved into its own Category axis control
+    // (``dhis2_category_mode``).  Translate any saved / just-migrated
+    // ``series_dimension === '__metric_names__'`` into the new
+    // category-mode key so the UI chip reflects the actual render
+    // and the series slot is free for an independent pick.
+    //
+    // Only applies when category_mode wasn't already set by the
+    // author (respects explicit choices).
+    const existingCategoryMode = (initialFormData as any).dhis2_category_mode;
+    const categoryModeAlreadyExplicit =
+      typeof existingCategoryMode === 'string' &&
+      existingCategoryMode.length > 0 &&
+      existingCategoryMode !== 'auto';
+    if (!categoryModeAlreadyExplicit) {
+      const seriesDim = (initialFormData as any).dhis2_series_dimension;
+      if (seriesDim === '__metric_names__') {
+        (initialFormData as any).dhis2_category_mode = 'metric_names';
+        // Free the series slot for a genuine series pick; Auto is the
+        // modern default and keeps variable-axis firing via the
+        // category-mode gate.
+        (initialFormData as any).dhis2_series_dimension = '__auto__';
+      }
+    }
+
     const initialDatasource = dataset;
     initialDatasource.currency_formats = Object.fromEntries(
       (initialDatasource.metrics ?? [])

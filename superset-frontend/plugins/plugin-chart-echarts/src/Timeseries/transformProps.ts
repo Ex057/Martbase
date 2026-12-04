@@ -244,23 +244,35 @@ export default function transformProps(
     isPhysicalColumn(chartProps.rawFormData?.x_axis) &&
     isDefined(verboseMap[xAxisLabel])
   ) {
-    // Only substitute to the verbose_name when the query result rows
-    // are actually keyed by the verbose label (upstream Superset path).
-    // For DHIS2 staged datasets rows stay keyed by the raw column_name
-    // ("period"), and substituting to the verbose ("Period") leaves
-    // extractSeries without a matching x-axis key — then it treats the
-    // whole row as one phantom series and the chart renders one
-    // giant concatenated legend entry (repro: slice 165 with x_axis +
-    // groupby + 2 metrics on a DHIS2 staged dataset).
+    // ``rebaseForecastDatum`` (called just above) renames row keys
+    // via ``verboseMap``.  If the raw column has a verbose mapping
+    // (period → Period) the rebased rows are keyed by the VERBOSE
+    // name, so xAxisLabel has to follow — otherwise extractSeries
+    // looks up row['period'] and gets undefined, producing
+    // ``[null, metric_value]`` tuples and a chart with no X-axis
+    // (S01 regression).
+    //
+    // The previous guard tried to avoid "phantom series" on DHIS2
+    // staged datasets where colnames keep the raw name; but the
+    // real decider is what the REBASED rows carry, not what the
+    // query response's colnames array says.  Check rebasedData
+    // directly — if its first row has the verbose key, use it.
     const verbose = verboseMap[xAxisLabel];
-    const resultColnames = Array.isArray(queryData.colnames)
-      ? queryData.colnames
-      : [];
-    if (
-      resultColnames.includes(verbose) &&
-      !resultColnames.includes(xAxisLabel)
-    ) {
+    const sampleRow = rebasedData[0];
+    if (sampleRow && verbose in sampleRow && !(xAxisLabel in sampleRow)) {
       xAxisLabel = verbose;
+    } else {
+      // Fall back to the historical check for completeness —
+      // keeps the previous behaviour on non-DHIS2 datasets.
+      const resultColnames = Array.isArray(queryData.colnames)
+        ? queryData.colnames
+        : [];
+      if (
+        resultColnames.includes(verbose) &&
+        !resultColnames.includes(xAxisLabel)
+      ) {
+        xAxisLabel = verbose;
+      }
     }
   }
   const isHorizontal = orientation === OrientationType.Horizontal;
