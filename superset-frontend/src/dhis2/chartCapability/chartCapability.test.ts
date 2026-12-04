@@ -413,6 +413,53 @@ describe('chartCapability — Selected variables bridge', () => {
     ).toBe(true);
   });
 
+  it('usesVariableAxis: category_mode="metric_names" forces on', () => {
+    // CE-002 — Category axis composition is independent of the
+    // Break down by dropdown.  Setting the mode to metric_names
+    // fires variable-axis regardless of series_dim.
+    expect(
+      usesVariableAxis({
+        dhis2_category_mode: 'metric_names',
+        metrics: [{ label: 'only' }],
+      }),
+    ).toBe(true);
+    expect(
+      usesVariableAxis({
+        dhis2_category_mode: 'metric_names',
+        dhis2_series_dimension: '__no_split__',
+        x_axis: 'period',
+      }),
+    ).toBe(true);
+  });
+
+  it('usesVariableAxis: category_mode="dimension" never fires', () => {
+    // Explicit Dimension = respect it even when 2+ metrics would
+    // otherwise auto-trigger.
+    expect(
+      usesVariableAxis({
+        dhis2_category_mode: 'dimension',
+        metrics: [{ label: 'a' }, { label: 'b' }],
+      }),
+    ).toBe(false);
+  });
+
+  it('usesVariableAxis: category_mode="auto" falls through to series/tri-state', () => {
+    // Legacy behaviour preserved when author hasn't explicitly
+    // chosen a category mode.
+    expect(
+      usesVariableAxis({
+        dhis2_category_mode: 'auto',
+        dhis2_use_variable_axis: 'on',
+      }),
+    ).toBe(true);
+    expect(
+      usesVariableAxis({
+        dhis2_category_mode: 'auto',
+        metrics: [{ label: 'a' }, { label: 'b' }],
+      }),
+    ).toBe(true);
+  });
+
   it('usesVariableAxis: Series dim = "__no_split__" forces off', () => {
     // The __no_split__ sentinel is the modern equivalent of the
     // tri-state 'off' value.  hydrateExplore mirrors saved

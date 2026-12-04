@@ -33,6 +33,7 @@
  */
 
 import {
+  isSeriesRoleSentinel,
   SERIES_DIM_AUTO,
   SERIES_DIM_METRIC_NAMES,
   SERIES_DIM_NO_SPLIT,
@@ -61,12 +62,15 @@ function columnName(entry: unknown): string | null {
   return null;
 }
 
-/** Normalise a sentinel-or-column value into a real column name or null. */
+/**
+ * Normalise a sentinel-or-column value into a real column name or null.
+ * Shares the series-role sentinel set with selectedVariables.ts so the
+ * two helpers never diverge again (CE-001 regression) and adds the
+ * panel-specific ``__none__`` sentinel.
+ */
 function normaliseRoleValue(value: unknown): string | null {
   if (typeof value !== 'string' || !value.length) return null;
-  if (value === SERIES_DIM_AUTO) return null;
-  if (value === SERIES_DIM_METRIC_NAMES) return null;
-  if (value === SERIES_DIM_NO_SPLIT) return null;
+  if (isSeriesRoleSentinel(value)) return null;
   if (value === PANEL_DIM_NONE) return null;
   return value;
 }
