@@ -43,3 +43,20 @@ For every chart option: verify baseline, edit to distinct valid value, assert pr
 | WP12 | NOT_STARTED | NOT_STARTED |
 
 Reference catalogue 72 keys / 34 proposed families; verified implementation 0 by this task, actual repository coverage not assessed. Update after every batch. No commits or tests claimed.
+
+## Chart Options audit ledger (OA-01..OA-47)
+
+Session execution plan: `20_Chart_Options_Session_Plan.md`.
+
+| Milestone | Status | Commit | Evidence |
+|---|---|---|---|
+| OA-01 | IMPLEMENTED | TBD | `coverage/chart-option-coverage.json` (68 keys, 2938 files scanned); `tools/chart-engine-v2/inventory-check.mjs` returns `ok: true`. Summary: 15 WIRED / 2 SHARED_APPLY_ONLY / 6 READER_ONLY / 43 DECLARED_NO_CONSUMER / 2 UNDECLARED / 0 ORPHAN. 53 diagnostics queued for OA-02+. |
+| OA-02 | NOT_STARTED | — | — |
+| OA-03..OA-42 | NOT_STARTED | — | — |
+| OA-43..OA-47 (Thresholds) | NOT_STARTED | — | — |
+
+**OA-01 key findings surfaced by inventory:**
+- `dhis2_fx_regression_type` → `DECLARED_NO_CONSUMER` (confirms FX-001 trend-line gap).
+- 43 keys declared with zero consumers anywhere — matches the audit's broad-gap claim.
+- `dhis2_fx_chart_title` wired through 34 transformProps (baseline sentinel verified).
+- `dhis2_fx_force_axis_legend` + `dhis2_fx_nest_compound_series`: UNDECLARED — used only in shared_apply, no control. Likely internal; revisit in OA-02.
