@@ -194,15 +194,14 @@ describe('applyAggregationOverride (OA-08 / FX-003)', () => {
     expect(result.metrics).toEqual([]);
   });
 
-  test('camelCase form key accepted (CE-009 duality)', () => {
+  test('camelCase form key accepted (CE-009 / OA-12 duality)', () => {
+    // OA-12 — the shared `fd()` helper is now a Proxy that dual-
+    // reads snake and camel case.  A chart whose form_data has been
+    // camelized over Superset's runtime boundary still resolves the
+    // author's aggregation choice correctly.
     const result = applyAggregationOverride([simple('x')], {
       dhis2FxAggregationType: 'avg',
     } as any);
-    // readAggregationType only dual-reads via fd(formData); verify
-    // that if callers pass camelCase, we don't silently fall to
-    // default.  Current implementation treats camelCase as absent
-    // (snake-only read).  Document the policy here so a future
-    // change is intentional, not accidental.
-    expect((result.metrics[0] as any).aggregate).toBe('SUM');
+    expect((result.metrics[0] as any).aggregate).toBe('AVG');
   });
 });

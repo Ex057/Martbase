@@ -31,10 +31,59 @@ import {
 
 type FormData = Record<string, unknown> | undefined;
 
+/**
+ * Convert a snake_case key to camelCase so dual-read lookups find
+ * the same value regardless of whether Superset's chart runtime has
+ * already camelized form_data over the component boundary (CE-009 /
+ * FX-027).
+ */
+function toCamel(snake: string): string {
+  return snake.replace(/_([a-z0-9])/g, (_, ch) => ch.toUpperCase());
+}
+
+/**
+ * OA-12 / FX-027 — `fd()` returns a Proxy that dual-reads snake AND
+ * camelCase variants of every key access.  Readers written as
+ * `fd(formData)[ENHANCED_FORM_KEYS.chartTitle]` thus work whether
+ * Superset has camelized form_data over the chart boundary or not;
+ * no per-reader change required.
+ *
+ * Precedence: snake_case first (the authored on-disk shape), then
+ * camelCase.  A partial camelize that leaves some keys snake still
+ * resolves to the authored value.
+ */
 function fd(formData: unknown): Record<string, unknown> {
-  return formData && typeof formData === 'object'
-    ? (formData as Record<string, unknown>)
-    : {};
+  const base =
+    formData && typeof formData === 'object'
+      ? (formData as Record<string, unknown>)
+      : {};
+  return new Proxy(base, {
+    get(target, prop) {
+      if (typeof prop !== 'string') return (target as any)[prop];
+      if (prop in target) return (target as any)[prop];
+      // Snake miss → try camelCase.
+      if (prop.includes('_')) {
+        const camel = toCamel(prop);
+        if (camel in target) return (target as any)[camel];
+      }
+      return undefined;
+    },
+    has(target, prop) {
+      if (typeof prop !== 'string') return prop in target;
+      if (prop in target) return true;
+      if (prop.includes('_')) {
+        const camel = toCamel(prop);
+        return camel in target;
+      }
+      return false;
+    },
+    ownKeys(target) {
+      return Reflect.ownKeys(target);
+    },
+    getOwnPropertyDescriptor(target, prop) {
+      return Object.getOwnPropertyDescriptor(target, prop);
+    },
+  });
 }
 
 export function readChartTitle(formData: FormData): {
