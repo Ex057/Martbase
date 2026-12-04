@@ -527,6 +527,27 @@ function parseJsonArray(raw: unknown): unknown[] {
 }
 
 /**
+ * OA-28 / FX-016 — resolve `dhis2_fx_responsive_legend` to a
+ * canonical tri-state: 'off' | 'on' | 'auto'.  Unset / undeclared
+ * defaults to 'auto' so saved charts (which previously treated the
+ * key as "scroll when long") keep the expected behaviour.  Legacy
+ * boolean values are mapped: true → 'on', false → 'off'.  Unknown
+ * strings collapse to 'auto'.
+ */
+export type ResponsiveLegendMode = 'off' | 'on' | 'auto';
+
+export function readResponsiveLegend(
+  formData: FormData,
+): ResponsiveLegendMode {
+  const f = fd(formData);
+  const raw = f[ENHANCED_FORM_KEYS.responsiveLegend];
+  if (raw === false || raw === 'false' || raw === 'off') return 'off';
+  if (raw === true || raw === 'true' || raw === 'on') return 'on';
+  if (raw === 'auto' || raw == null || raw === '') return 'auto';
+  return 'auto';
+}
+
+/**
  * OA-25 / FX-013 — resolve `dhis2_fx_data_labels` to a canonical
  * tri-state (really a five-state).  Distinguishes AUTHOR-UNSET
  * from AUTHOR-EXPLICIT-OFF so later defaulting cannot re-enable

@@ -35,6 +35,7 @@ import {
   readAllReferenceLines,
   readDataLabels,
   readReferenceLines,
+  readResponsiveLegend,
   readRegressionLoessSpan,
   readRegressionPolynomialDegree,
   readRegressionType,
@@ -366,18 +367,54 @@ function applyReferenceLines(option: ChartOption, formData: any): void {
   });
 }
 
+// OA-28 / FX-016 — responsive legend tri-state.
+//   'off'  — author explicitly disabled scroll; preserve native
+//            legend.type (typically 'plain') and never force.
+//   'on'   — force scroll regardless of series count, but only
+//            when the author hasn't set an explicit `legend.type`
+//            that signals a deliberate choice (preserve explicit
+//            'plain' / 'scroll' they authored).
+//   'auto' — pick 'scroll' when the series count exceeds
+//            AUTO_SCROLL_THRESHOLD, else 'plain'.  Still preserves
+//            any explicit native type.
+const AUTO_SCROLL_THRESHOLD = 10;
+
 function applyLegendResponsive(option: ChartOption, formData: any): void {
-  const opts = readEnhancedOptions(formData);
-  if (!opts.responsiveLegend) return;
+  const mode = readResponsiveLegend(formData);
+  if (mode === 'off') return; // author disabled; leave native alone
+
   const legend = option.legend;
-  const apply = (entry: Record<string, any>) => ({
-    ...entry,
-    type: entry.type ?? 'scroll',
-  });
+  const seriesCount = Array.isArray(option.series) ? option.series.length : 0;
+
+  const pickType = (entryType: unknown): 'plain' | 'scroll' | undefined => {
+    // Preserve an explicit author-set legend.type.
+    if (entryType === 'plain' || entryType === 'scroll') {
+      return entryType;
+    }
+    if (mode === 'on') return 'scroll';
+    // auto
+    return seriesCount > AUTO_SCROLL_THRESHOLD ? 'scroll' : 'plain';
+  };
+
+  const apply = (entry: Record<string, any>) => {
+    if (!entry || typeof entry !== 'object') return entry;
+    const resolved = pickType(entry.type);
+    if (!resolved) return entry;
+    // Idempotent: if the type is already what we'd pick, return
+    // the same reference.
+    if (entry.type === resolved) return entry;
+    return { ...entry, type: resolved };
+  };
+
   if (Array.isArray(legend)) {
     option.legend = legend.map(apply);
   } else if (legend && typeof legend === 'object') {
     option.legend = apply(legend);
+  } else if (mode === 'on') {
+    // No legend authored; create one so 'on' isn't a no-op.
+    option.legend = { type: 'scroll' };
+  } else if (mode === 'auto' && seriesCount > AUTO_SCROLL_THRESHOLD) {
+    option.legend = { type: 'scroll' };
   }
 }
 
