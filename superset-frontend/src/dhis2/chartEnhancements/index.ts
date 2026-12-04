@@ -107,3 +107,4 @@ export { buildSeriesSection } from './sections/seriesSection';
 export { buildStyleSection } from './sections/styleSection';
 export { buildLimitsSection } from './sections/limitsSection';
 export { buildOutliersSection } from './sections/outliersSection';
+export { buildThresholdsSection } from './sections/thresholdsSection';
