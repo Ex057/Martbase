@@ -111,6 +111,7 @@ import {
   applyAggregationOverrideGlobally,
   applyCompletedOnlyGlobally,
   applyTopLimitGlobally,
+  applyPivotAliasesGlobally,
 } from 'src/dhis2/chartEnhancements';
 
 export default class MainPreset extends Preset {
@@ -268,6 +269,11 @@ export default class MainPreset extends Preset {
     // at the query stage; smaller of (authored row_limit, top_limit)
     // wins so exports and chart render share identical scope.
     applyTopLimitGlobally();
+    // OA-33 / FX-023 — pivot_table_v2's transformProps gets its
+    // formData pre-mapped: DHIS2 shared total/subtotal keys project
+    // onto the pivot plugin's native camelCase keys so the shared
+    // controls actually drive the renderer.
+    applyPivotAliasesGlobally();
     return this;
   }
 }

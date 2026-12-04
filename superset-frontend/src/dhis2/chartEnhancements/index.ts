@@ -38,6 +38,10 @@ export {
 } from './outliers/detect';
 export { applyOutlierMarkers } from './outliers/applyOutlierMarkers';
 export {
+  applyPivotAliasesGlobally,
+  mapPivotAliases,
+} from './pivot/applyPivotAliases';
+export {
   formatFullPrecision,
   pickValueFormatter,
 } from './skipRounding/formatPrecision';

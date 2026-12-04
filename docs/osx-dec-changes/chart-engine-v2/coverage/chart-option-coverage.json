@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-04T18:38:46.856Z",
-  "head": "8af8ba49822e685db26ea75a8d6200c354a25723",
+  "generated_at": "2026-12-04T18:44:08.400Z",
+  "head": "f96a25c1c799d4f61ce31ba6022b75c75ca5cfea",
   "tool": "tools/chart-engine-v2/inventory-options.mjs",
   "canonical_key_count": 60,
   "extra_key_count": 10,
-  "scanned_file_count": 2989,
+  "scanned_file_count": 2991,
   "summary": {
     "WIRED": 15,
-    "SHARED_APPLY_ONLY": 35,
+    "SHARED_APPLY_ONLY": 39,
     "READER_ONLY": 3,
-    "DECLARED_NO_CONSUMER": 15,
+    "DECLARED_NO_CONSUMER": 11,
     "UNDECLARED": 2,
     "ORPHAN": 0
   },
@@ -106,25 +106,25 @@
     },
     {
       "key": "dhis2_fx_show_column_totals",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "declaration_count": 2,
       "reader_count": 0
     },
     {
       "key": "dhis2_fx_show_row_totals",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "declaration_count": 2,
       "reader_count": 0
     },
     {
       "key": "dhis2_fx_show_column_subtotals",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "declaration_count": 2,
       "reader_count": 0
     },
     {
       "key": "dhis2_fx_show_row_subtotals",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "declaration_count": 2,
       "reader_count": 0
     },
@@ -639,8 +639,8 @@
         "reader": 1,
         "query": 0,
         "transform": 4,
-        "shared_apply": 1,
-        "test": 4,
+        "shared_apply": 2,
+        "test": 5,
         "docs": 0,
         "other": 14
       },
@@ -664,12 +664,14 @@
           "superset-frontend/src/visualizations/ViolinDistribution/transformProps.ts"
         ],
         "shared_apply": [
-          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts"
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.ts"
         ],
         "test": [
           "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/axisLabelDensity.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.test.ts",
           "superset-frontend/src/visualizations/ViolinDistribution/ViolinDistributionViz.test.tsx"
         ],
         "docs": [],
@@ -1273,7 +1275,7 @@
         "query": 0,
         "transform": 0,
         "shared_apply": 0,
-        "test": 0,
+        "test": 1,
         "docs": 0,
         "other": 0
       },
@@ -1286,7 +1288,9 @@
         "query": [],
         "transform": [],
         "shared_apply": [],
-        "test": [],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.test.ts"
+        ],
         "docs": [],
         "other": []
       }
@@ -1322,14 +1326,14 @@
     "dhis2_fx_show_column_totals": {
       "camel": "showColumnTotals",
       "snake": "dhis2_fx_show_column_totals",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "counts": {
         "declaration": 2,
         "reader": 0,
         "query": 0,
         "transform": 0,
-        "shared_apply": 0,
-        "test": 1,
+        "shared_apply": 1,
+        "test": 2,
         "docs": 0,
         "other": 0
       },
@@ -1341,9 +1345,12 @@
         "reader": [],
         "query": [],
         "transform": [],
-        "shared_apply": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.ts"
+        ],
         "test": [
-          "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts"
+          "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.test.ts"
         ],
         "docs": [],
         "other": []
@@ -1352,13 +1359,46 @@
     "dhis2_fx_show_row_totals": {
       "camel": "showRowTotals",
       "snake": "dhis2_fx_show_row_totals",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "counts": {
         "declaration": 2,
         "reader": 0,
         "query": 0,
         "transform": 0,
-        "shared_apply": 0,
+        "shared_apply": 1,
+        "test": 2,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_show_column_subtotals": {
+      "camel": "showColumnSubTotals",
+      "snake": "dhis2_fx_show_column_subtotals",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 0,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
         "test": 1,
         "docs": 0,
         "other": 0
@@ -1371,38 +1411,12 @@
         "reader": [],
         "query": [],
         "transform": [],
-        "shared_apply": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.ts"
+        ],
         "test": [
-          "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts"
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.test.ts"
         ],
-        "docs": [],
-        "other": []
-      }
-    },
-    "dhis2_fx_show_column_subtotals": {
-      "camel": "showColumnSubTotals",
-      "snake": "dhis2_fx_show_column_subtotals",
-      "status": "DECLARED_NO_CONSUMER",
-      "counts": {
-        "declaration": 2,
-        "reader": 0,
-        "query": 0,
-        "transform": 0,
-        "shared_apply": 0,
-        "test": 0,
-        "docs": 0,
-        "other": 0
-      },
-      "files": {
-        "declaration": [
-          "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts",
-          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
-        ],
-        "reader": [],
-        "query": [],
-        "transform": [],
-        "shared_apply": [],
-        "test": [],
         "docs": [],
         "other": []
       }
@@ -1410,14 +1424,14 @@
     "dhis2_fx_show_row_subtotals": {
       "camel": "showRowSubTotals",
       "snake": "dhis2_fx_show_row_subtotals",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "counts": {
         "declaration": 2,
         "reader": 0,
         "query": 0,
         "transform": 0,
-        "shared_apply": 0,
-        "test": 0,
+        "shared_apply": 1,
+        "test": 1,
         "docs": 0,
         "other": 0
       },
@@ -1429,8 +1443,12 @@
         "reader": [],
         "query": [],
         "transform": [],
-        "shared_apply": [],
-        "test": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.test.ts"
+        ],
         "docs": [],
         "other": []
       }
@@ -2199,7 +2217,7 @@
         "query": 0,
         "transform": 0,
         "shared_apply": 0,
-        "test": 0,
+        "test": 1,
         "docs": 0,
         "other": 0
       },
@@ -2212,7 +2230,9 @@
         "query": [],
         "transform": [],
         "shared_apply": [],
-        "test": [],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.test.ts"
+        ],
         "docs": [],
         "other": []
       }
@@ -2498,7 +2518,7 @@
         "query": 0,
         "transform": 0,
         "shared_apply": 0,
-        "test": 0,
+        "test": 1,
         "docs": 0,
         "other": 0
       },
@@ -2511,7 +2531,9 @@
         "query": [],
         "transform": [],
         "shared_apply": [],
-        "test": [],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.test.ts"
+        ],
         "docs": [],
         "other": []
       }
@@ -3710,6 +3732,23 @@
       "dhis2_fx_density",
       "dhis2_fx_force_axis_legend",
       "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.test.ts": [
+      "dhis2_fx_density",
+      "dhis2_fx_display_density",
+      "dhis2_fx_hide_empty_rows",
+      "dhis2_fx_show_column_subtotals",
+      "dhis2_fx_show_column_totals",
+      "dhis2_fx_show_hierarchy",
+      "dhis2_fx_show_row_subtotals",
+      "dhis2_fx_show_row_totals"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/pivot/applyPivotAliases.ts": [
+      "dhis2_fx_density",
+      "dhis2_fx_show_column_subtotals",
+      "dhis2_fx_show_column_totals",
+      "dhis2_fx_show_row_subtotals",
+      "dhis2_fx_show_row_totals"
     ],
     "superset-frontend/src/theme/density.ts": [
       "dhis2_fx_density"
