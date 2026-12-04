@@ -444,13 +444,39 @@ function applyRegressionOverlays(option: ChartOption, formData: any): void {
   const polynomialDegree = readRegressionPolynomialDegree(formData);
   const loessSpan = readRegressionLoessSpan(formData);
 
+  // OA-06 — detect horizontal orientation via axis types.  In
+  // Timeseries horizontal mode the author's roles are preserved;
+  // only the ECharts axis definitions and the series data tuple
+  // order are swapped (see plugin-chart-echarts Timeseries/
+  // transformProps.ts around `[xIndex, yIndex] = isHorizontal ?
+  // [1, 0] : [0, 1]`).  For horizontal series the independent
+  // variable sits at `datum[1]` (yAxis = category/time) and the
+  // observed value at `datum[0]` (xAxis = value).  Swap on read
+  // so the fit runs over the logical category axis regardless of
+  // visual orientation.
+  const axisIs = (axis: any): string | undefined => {
+    if (!axis) return undefined;
+    const first = Array.isArray(axis) ? axis[0] : axis;
+    return typeof first?.type === 'string' ? first.type : undefined;
+  };
+  const yType = axisIs(option.yAxis);
+  const xType = axisIs(option.xAxis);
+  const isHorizontal =
+    (yType === 'category' || yType === 'time') && xType === 'value';
+
   const originals = option.series.filter(
     (s: any) =>
       s &&
       typeof s === 'object' &&
       (s.type === 'bar' || s.type === 'line') &&
       Array.isArray(s.data) &&
-      !s.__dhis2DerivedKind,
+      !s.__dhis2DerivedKind &&
+      // FX-034 / OA-15 collision prevention — never fit a trend
+      // over a Prophet forecast or the confidence bands.  Timeseries
+      // marks these with name suffixes '__yhat', '__yhat_upper',
+      // '__yhat_lower' (see plugin-chart-echarts/src/types.ts
+      // ForecastSeriesEnum).
+      !(typeof s.name === 'string' && /__yhat(_upper|_lower)?$/.test(s.name)),
   );
 
   const overlays: any[] = [];
@@ -458,21 +484,44 @@ function applyRegressionOverlays(option: ChartOption, formData: any): void {
     const xs: number[] = [];
     const pairs: { x: number; y: number }[] = [];
     series.data.forEach((datum: any, index: number) => {
-      // Accept [x, y], {value: [x, y]}, or scalar (index as x).
+      // Accept [a, b], {value: [a, b]}, or scalar.
+      // For vertical: a = category (independent), b = value (observed).
+      // For horizontal: a = value (observed), b = category (independent).
+      // Swap on read so pairs always expose {x: independent, y: observed}.
+      // A missing coordinate makes the whole point unusable — the
+      // fit's finite-check in linear/polynomial/loess drops NaNs.
       let x: number;
       let y: number;
       if (Array.isArray(datum) && datum.length >= 2) {
-        x = typeof datum[0] === 'number' ? datum[0] : index;
-        y = typeof datum[1] === 'number' ? datum[1] : Number.NaN;
+        const a = typeof datum[0] === 'number' ? datum[0] : Number.NaN;
+        const b = typeof datum[1] === 'number' ? datum[1] : Number.NaN;
+        if (isHorizontal) {
+          x = b;
+          y = a;
+        } else {
+          x = a;
+          y = b;
+        }
       } else if (
         datum &&
         typeof datum === 'object' &&
         Array.isArray((datum as any).value)
       ) {
         const v = (datum as any).value as any[];
-        x = typeof v[0] === 'number' ? v[0] : index;
-        y = typeof v[1] === 'number' ? v[1] : Number.NaN;
+        const a = typeof v[0] === 'number' ? v[0] : Number.NaN;
+        const b = typeof v[1] === 'number' ? v[1] : Number.NaN;
+        if (isHorizontal) {
+          x = b;
+          y = a;
+        } else {
+          x = a;
+          y = b;
+        }
       } else if (typeof datum === 'number') {
+        // Scalar data (no explicit coord) — use the array index as
+        // the independent variable; orientation doesn't apply because
+        // ECharts pairs the scalar with xAxis.data or yAxis.data on
+        // its own.
         x = index;
         y = datum;
       } else {
@@ -496,8 +545,11 @@ function applyRegressionOverlays(option: ChartOption, formData: any): void {
     }
     if (!fitted) continue;
 
+    // Output matches the source's tuple order (ECharts interprets
+    // based on axis types): vertical emits [independent, fitted];
+    // horizontal emits [fitted, independent].
     const fittedPairs: Array<[number, number] | null> = fitted.map((y, i) =>
-      y == null ? null : [xs[i], y],
+      y == null ? null : isHorizontal ? [y, xs[i]] : [xs[i], y],
     );
 
     const originalColor =
@@ -548,6 +600,11 @@ function applyRegressionOverlays(option: ChartOption, formData: any): void {
       label: { show: false },
       xAxisIndex: series.xAxisIndex ?? 0,
       yAxisIndex: series.yAxisIndex ?? 0,
+      // OA-06 — fitted overlays MUST NOT participate in the source
+      // series' stack group, or their values would stack on top of
+      // the original bars/areas and drift above the data domain.
+      // Set stack=undefined explicitly to override ECharts inheritance.
+      stack: undefined,
       z: (series.z ?? 2) + 1,
       silent: false,
       __dhis2DerivedKind: kind,

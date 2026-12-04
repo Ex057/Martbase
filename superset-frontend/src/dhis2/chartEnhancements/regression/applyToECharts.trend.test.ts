@@ -343,6 +343,153 @@ describe('applyEnhancementsToECharts — regression overlays (OA-03)', () => {
     ).toHaveLength(2);
   });
 
+  test('OA-06 horizontal orientation — swaps pair order on read and emit', () => {
+    // Horizontal bar: yAxis category, xAxis value.  Series data
+    // tuples are [value, category_index] (per Timeseries plugin).
+    // The fit must run over the category axis, not the value axis.
+    const option = {
+      xAxis: { type: 'value' },
+      yAxis: { type: 'category', data: ['J', 'F', 'M', 'A', 'M', 'J'] },
+      series: [
+        {
+          id: 'A',
+          name: 'A',
+          type: 'bar',
+          // [value, category] because yAxis is category.
+          data: [
+            [10, 0],
+            [20, 1],
+            [30, 2],
+            [40, 3],
+            [50, 4],
+            [60, 5],
+          ],
+        },
+      ],
+    };
+    const after = applyEnhancementsToECharts(option, {
+      dhis2_fx_regression_type: 'linear',
+    });
+    const overlay = after.series.find(
+      (s: any) => s.__dhis2DerivedKind === 'regression_linear',
+    )!;
+    // Fit: slope=10, intercept=10 → fitted [10..60].  Emitted in
+    // horizontal order [fitted, category] so ECharts renders
+    // correctly on value xAxis / category yAxis.
+    expect(overlay.data).toEqual([
+      [10, 0],
+      [20, 1],
+      [30, 2],
+      [40, 3],
+      [50, 4],
+      [60, 5],
+    ]);
+  });
+
+  test('OA-06 stacking — overlay explicitly carries stack: undefined', () => {
+    const option = {
+      xAxis: { type: 'category' },
+      yAxis: { type: 'value' },
+      series: [
+        {
+          id: 'A',
+          name: 'A',
+          type: 'bar',
+          stack: 'total',
+          data: [[0, 10], [1, 20], [2, 30], [3, 40]],
+        },
+      ],
+    };
+    const after = applyEnhancementsToECharts(option, {
+      dhis2_fx_regression_type: 'linear',
+    });
+    const overlay = after.series.find(
+      (s: any) => s.__dhis2DerivedKind === 'regression_linear',
+    )!;
+    expect(overlay.stack).toBeUndefined();
+  });
+
+  test('OA-06 Prophet forecast collision — __yhat series are not fit', () => {
+    // FX-034 / OA-15 — the trend applier must never produce a
+    // regression fit over a forecast series.  ECharts Timeseries
+    // emits forecast bands with names suffixed '__yhat',
+    // '__yhat_upper', '__yhat_lower' (ForecastSeriesEnum).
+    const option = {
+      xAxis: { type: 'category' },
+      yAxis: { type: 'value' },
+      series: [
+        {
+          id: 'A',
+          name: 'A',
+          type: 'bar',
+          data: [[0, 10], [1, 20], [2, 30], [3, 40]],
+        },
+        {
+          id: 'A-yhat',
+          name: 'A__yhat',
+          type: 'line',
+          data: [[0, 11], [1, 22], [2, 33], [3, 44]],
+        },
+        {
+          id: 'A-yhat-u',
+          name: 'A__yhat_upper',
+          type: 'line',
+          data: [[0, 15], [1, 25], [2, 35], [3, 45]],
+        },
+        {
+          id: 'A-yhat-l',
+          name: 'A__yhat_lower',
+          type: 'line',
+          data: [[0, 5], [1, 15], [2, 25], [3, 35]],
+        },
+      ],
+    };
+    const after = applyEnhancementsToECharts(option, {
+      dhis2_fx_regression_type: 'linear',
+    });
+    const overlays = after.series.filter(
+      (s: any) => s.__dhis2DerivedKind === 'regression_linear',
+    );
+    // Exactly one overlay: for 'A'.  Forecast bands excluded.
+    expect(overlays).toHaveLength(1);
+    expect(overlays[0].name).toBe('A — Linear trend');
+  });
+
+  test('OA-06 mixed axis — overlay inherits xAxisIndex/yAxisIndex from source', () => {
+    // MixedTimeseries uses multiple yAxis groups; the overlay must
+    // bind to the same axes as the source series to stay on-scale.
+    const option = {
+      xAxis: { type: 'category' },
+      yAxis: [{ type: 'value' }, { type: 'value' }],
+      series: [
+        {
+          id: 'L',
+          name: 'Left',
+          type: 'bar',
+          yAxisIndex: 0,
+          data: [[0, 10], [1, 20], [2, 30]],
+        },
+        {
+          id: 'R',
+          name: 'Right',
+          type: 'line',
+          yAxisIndex: 1,
+          data: [[0, 100], [1, 110], [2, 120]],
+        },
+      ],
+    };
+    const after = applyEnhancementsToECharts(option, {
+      dhis2_fx_regression_type: 'linear',
+    });
+    const overlays = after.series.filter(
+      (s: any) => s.__dhis2DerivedKind === 'regression_linear',
+    );
+    const left = overlays.find((s: any) => /Left/.test(s.name))!;
+    const right = overlays.find((s: any) => /Right/.test(s.name))!;
+    expect(left.yAxisIndex).toBe(0);
+    expect(right.yAxisIndex).toBe(1);
+  });
+
   test('OA-05 loess — too few points → no overlay added', () => {
     const sparse = {
       series: [
