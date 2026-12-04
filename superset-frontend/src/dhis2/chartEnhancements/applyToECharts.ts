@@ -109,18 +109,79 @@ function applyDensity(option: ChartOption, formData: any): void {
   };
 }
 
+// OA-24 / FX-012 — log axis consumer.  Routes to the VALUE axis
+// (xAxis for horizontal cartesian, yAxis for vertical).  Validates
+// that every observation is strictly positive before applying — a
+// log axis with non-positive data fails to render in ECharts.  When
+// invalid, emit a console.warn diagnostic and leave the axis
+// untouched.  Idempotent: setting type='log' twice is the same as
+// once.
 function applyLogAxis(option: ChartOption, formData: any): void {
   const opts = readEnhancedOptions(formData);
   if (!opts.logAxis) return;
-  const yAxis = option.yAxis;
+  if (!option || typeof option !== 'object') return;
+
+  // Orientation detection via axis types.
+  const axisType = (axis: any): string | undefined => {
+    const first = Array.isArray(axis) ? axis[0] : axis;
+    return typeof first?.type === 'string' ? first.type : undefined;
+  };
+  const yType = axisType(option.yAxis);
+  const xType = axisType(option.xAxis);
+  const horizontal =
+    (yType === 'category' || yType === 'time') && xType === 'value';
+
+  // Positive-domain validation.  Walk every eligible series' data
+  // and bail if any finite observation is <= 0.  A diagnostic is
+  // printed once per invalid chart (not once per bad point) so the
+  // console stays readable.
+  if (Array.isArray(option.series)) {
+    for (const series of option.series) {
+      if (!series || typeof series !== 'object') continue;
+      if (!Array.isArray(series.data)) continue;
+      for (const datum of series.data) {
+        let obs: number | null = null;
+        if (Array.isArray(datum) && datum.length >= 2) {
+          const idx = horizontal ? 0 : 1;
+          if (typeof datum[idx] === 'number' && Number.isFinite(datum[idx])) {
+            obs = datum[idx];
+          }
+        } else if (typeof datum === 'number' && Number.isFinite(datum)) {
+          obs = datum;
+        } else if (
+          datum &&
+          typeof datum === 'object' &&
+          Array.isArray((datum as any).value)
+        ) {
+          const v = (datum as any).value as any[];
+          const idx = horizontal ? 0 : 1;
+          if (typeof v[idx] === 'number' && Number.isFinite(v[idx])) obs = v[idx];
+        }
+        if (obs !== null && obs <= 0) {
+          // eslint-disable-next-line no-console
+          console.warn(
+            '[dhis2_fx_log_axis] non-positive value detected in series ' +
+              `"${series.name ?? series.id ?? '(unnamed)'}"; log axis ` +
+              'suppressed — a logarithmic axis requires strictly positive ' +
+              'observations.',
+          );
+          return;
+        }
+      }
+    }
+  }
+
   const apply = (axis: Record<string, any>) => {
     if (!axis || typeof axis !== 'object') return axis;
-    return { ...axis, type: axis.type === 'category' ? axis.type : 'log' };
+    if (axis.type === 'category' || axis.type === 'time') return axis;
+    return { ...axis, type: 'log' };
   };
-  if (Array.isArray(yAxis)) {
-    option.yAxis = yAxis.map(apply);
-  } else if (yAxis && typeof yAxis === 'object') {
-    option.yAxis = apply(yAxis);
+  const key = horizontal ? 'xAxis' : 'yAxis';
+  const target = option[key];
+  if (Array.isArray(target)) {
+    option[key] = target.map(apply);
+  } else if (target && typeof target === 'object') {
+    option[key] = apply(target);
   }
 }
 
