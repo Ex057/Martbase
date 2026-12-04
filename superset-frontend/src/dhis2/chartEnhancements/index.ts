@@ -68,6 +68,11 @@ export {
   type ThresholdLineStyle,
 } from './thresholds/thresholds';
 export {
+  applyThresholdsToECharts,
+  buildGaugeAxisSegments,
+  resolveBigNumberColor,
+} from './thresholds/applyThresholds';
+export {
   formatFullPrecision,
   pickValueFormatter,
 } from './skipRounding/formatPrecision';

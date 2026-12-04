@@ -63,6 +63,7 @@ import { applyPerMetric } from './perMetric/applyPerMetric';
 import { applyPerSeries } from './perSeries/applyPerSeries';
 import { applySkipRounding } from './skipRounding/applySkipRounding';
 import { applyStyleAndLegend } from './style/applyStyleAndLegend';
+import { applyThresholdsToECharts } from './thresholds/applyThresholds';
 
 type ChartOption = Record<string, any>;
 type ThemeLike = { colors?: Record<string, any> } | undefined;
@@ -1100,6 +1101,11 @@ export function applyEnhancementsToECharts(
   // to full-precision.  Runs AFTER outlier markers so markPoint
   // labels pick it up too.
   applySkipRounding(next, formData);
+  // OA-44 — gauge/bullet threshold bands.  Runs AFTER per-series and
+  // per-metric so authored identity colours stay on non-band
+  // surfaces, but the gauge axis + bullet reference lines pick up
+  // their threshold colours here.
+  applyThresholdsToECharts(next, formData);
   // OA-15 / FX-034 — final presentation-stage guard: when multiple
   // derivers produce series with the same display name (e.g. a
   // regression overlay AND a rolling mean on the same original),
