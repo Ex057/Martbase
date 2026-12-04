@@ -74,9 +74,17 @@ export const nullDisplayRow = [
     name: ENHANCED_FORM_KEYS.nullDisplay,
     config: {
       type: 'SelectControl',
+      // Phase 3 Fix #6 follow-up A — freeform enabled so authors
+      // can type an arbitrary display string (e.g. "—", "·", "n/d"
+      // or a locale-specific null glyph) instead of being locked
+      // to the four presets.  Unblocks folding CohortCascade /
+      // StockStatus's plugin-local ``null_value_text`` TextControl
+      // into this shared row.  Keys match the presets so saved
+      // charts resolve via resolveNullDisplayText() in callers.
+      freeform: true,
       label: t('Null value display'),
       description: t(
-        'How missing values render in tables, labels and tooltips.',
+        'How missing values render in tables, labels and tooltips. Pick a preset or type a custom string.',
       ),
       renderTrigger: true,
       default: 'dash',
@@ -89,6 +97,34 @@ export const nullDisplayRow = [
     },
   },
 ];
+
+/**
+ * Phase 3 Fix #6 follow-up A — resolve a nullDisplay form-data
+ * value to the actual display string a chart should render.  The
+ * four preset keys map to their canonical glyphs; anything else
+ * is treated as the author's freeform choice and returned as-is.
+ * Plugins that previously read ``null_value_text`` can migrate to
+ * this helper + the shared ``nullDisplay`` form key without
+ * losing the custom-text affordance.
+ */
+export function resolveNullDisplayText(
+  value: unknown,
+  fallback: string = '—',
+): string {
+  if (typeof value !== 'string' || !value.length) return fallback;
+  switch (value) {
+    case 'dash':
+      return '—';
+    case 'na':
+      return 'N/A';
+    case 'zero':
+      return '0';
+    case 'empty':
+      return '';
+    default:
+      return value;
+  }
+}
 
 export const densityRow = [
   {
@@ -109,6 +145,43 @@ export const densityRow = [
     },
   },
 ];
+
+/**
+ * Phase 3 Fix #6 follow-up B — normalise a plugin-local density
+ * value to the shared vocabulary.  The shared Style density row
+ * uses ``compact`` / ``comfortable`` / ``spacious``; several
+ * plugins ship(ped) bespoke sets that overlap unevenly:
+ *
+ *   CohortCascade   compact / standard / presentation
+ *   StockStatus     compact / standard
+ *   Summary         micro / compact / standard / comfortable
+ *
+ * This helper is the migration bridge so saved charts keep their
+ * visual density when their bespoke density_tier form key is
+ * dropped in favour of the shared ``dhis2_fx_density`` row.
+ *
+ * Unknown / missing values fall back to the shared default
+ * (``comfortable``) — matching what a fresh chart would render
+ * without explicit author input.
+ */
+export function normalizeDensityTier(
+  value: unknown,
+): 'compact' | 'comfortable' | 'spacious' {
+  if (typeof value !== 'string' || !value.length) return 'comfortable';
+  switch (value) {
+    case 'compact':
+    case 'micro':
+      return 'compact';
+    case 'comfortable':
+    case 'standard':
+      return 'comfortable';
+    case 'spacious':
+    case 'presentation':
+      return 'spacious';
+    default:
+      return 'comfortable';
+  }
+}
 
 function metricLabelsFromState(state: any): string[] {
   const metrics: unknown = state?.controls?.metrics?.value ?? [];
