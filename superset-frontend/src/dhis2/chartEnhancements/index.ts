@@ -48,6 +48,14 @@ export {
   type ResolvedStyle,
 } from './precedence/resolveStyle';
 export {
+  isInteractionEnabled,
+  isExportFormatEnabled,
+  resolveAllowedInteractions,
+  resolveAllowedExports,
+  type DashboardContext,
+  type UserContext,
+} from './interactions/hostHooks';
+export {
   formatFullPrecision,
   pickValueFormatter,
 } from './skipRounding/formatPrecision';
