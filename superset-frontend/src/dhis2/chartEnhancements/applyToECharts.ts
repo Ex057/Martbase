@@ -59,6 +59,7 @@ import {
   buildLabelFormatter,
   computePercentages,
 } from './dataLabels/computePercents';
+import { applyPerMetric } from './perMetric/applyPerMetric';
 import { applyPerSeries } from './perSeries/applyPerSeries';
 import { applySkipRounding } from './skipRounding/applySkipRounding';
 
@@ -1048,6 +1049,11 @@ export function applyEnhancementsToECharts(
   // AFTER applyRangeAxisOverrides so the primary yAxis carries
   // any shared min/max BEFORE a secondary axis is appended.
   applyPerSeries(next, formData);
+  // OA-31 / FX-019 — per-metric colours + formatters bind to metric
+  // IDENTITY, not series order.  Runs before cumulative / regression
+  // so derived overlays can inherit the parent's authored colour
+  // through the OA-15 identity sidecar rather than get overwritten.
+  applyPerMetric(next, formData);
   // Cumulative BEFORE regression so the trend fits run against the
   // running totals the author actually sees on the chart.
   applyCumulativeValues(next, formData);

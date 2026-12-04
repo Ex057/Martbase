@@ -276,7 +276,9 @@ export function readPerMetricColors(formData: FormData): PerMetricColor[] {
         !!entry &&
         typeof entry === 'object' &&
         typeof (entry as any).metricKey === 'string' &&
-        typeof (entry as any).colour === 'string',
+        (entry as any).metricKey.length > 0 &&
+        typeof (entry as any).colour === 'string' &&
+        (entry as any).colour.length > 0,
     )
     .map(entry => ({ ...entry }));
 }
