@@ -82,7 +82,17 @@ export function applyOutlierMarkers(option: any, formData: any): void {
 
   option.series = option.series.map((series: any) => {
     if (!series || typeof series !== 'object') return series;
-    if (series.type !== 'bar' && series.type !== 'line') return series;
+    // OA-34 / FX-024 — scatter is the canonical outlier-analysis
+    // shape; include it alongside bar + line.  boxplot's own
+    // outlier whiskers are a different render; its series.type
+    // is 'boxplot' and we leave it to the plugin.
+    if (
+      series.type !== 'bar' &&
+      series.type !== 'line' &&
+      series.type !== 'scatter'
+    ) {
+      return series;
+    }
     if (isDerivedSeries(series)) return series;
     if (!Array.isArray(series.data)) return series;
 
