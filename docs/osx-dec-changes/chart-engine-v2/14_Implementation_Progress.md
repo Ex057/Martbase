@@ -50,8 +50,8 @@ Session execution plan: `20_Chart_Options_Session_Plan.md`.
 
 | Milestone | Status | Commit | Evidence |
 |---|---|---|---|
-| OA-01 | IMPLEMENTED | TBD | `coverage/chart-option-coverage.json` (68 keys, 2938 files scanned); `tools/chart-engine-v2/inventory-check.mjs` returns `ok: true`. Summary: 15 WIRED / 2 SHARED_APPLY_ONLY / 6 READER_ONLY / 43 DECLARED_NO_CONSUMER / 2 UNDECLARED / 0 ORPHAN. 53 diagnostics queued for OA-02+. |
-| OA-02 | NOT_STARTED | — | — |
+| OA-01 | IMPLEMENTED | 0460208245 | `coverage/chart-option-coverage.json` (68 keys, 2938 files scanned); `tools/chart-engine-v2/inventory-check.mjs` returns `ok: true`. Summary: 15 WIRED / 2 SHARED_APPLY_ONLY / 6 READER_ONLY / 43 DECLARED_NO_CONSUMER / 2 UNDECLARED / 0 ORPHAN. 53 diagnostics queued for OA-02+. |
+| OA-02 | IMPLEMENTED | TBD | `coverage/chart-matrix.json` + `Chart_Options_Chart_By_Chart_Matrix.md` (40 families × 68 keys = 2720 cells). Roll-up: 75 WIRED / 74 SHARED_ONLY / 2293 GAP / 74 UNDECLARED. The 2293 GAP count combines true applicability gaps and NA cells — positive-capability declarations in OA-19 will separate them. |
 | OA-03..OA-42 | NOT_STARTED | — | — |
 | OA-43..OA-47 (Thresholds) | NOT_STARTED | — | — |
 
