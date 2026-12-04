@@ -11,7 +11,7 @@
  */
 
 /**
- * OA-44 — KPI / Gauge / Bullet threshold renderers.
+ * OA-44 + OA-45 — threshold renderers.
  */
 
 import {
@@ -208,16 +208,16 @@ describe('applyThresholdsToECharts — gauge', () => {
     );
   });
 
-  test('non-gauge series are left untouched', () => {
+  test('non-gauge series are left untouched when not a known type', () => {
     const opt = {
       series: [
         { type: 'gauge', min: 0, max: 100 },
-        { type: 'line', data: [[0, 10]] },
+        { type: 'boxplot', data: [[0, 10]] },
       ],
     };
-    const lineBefore = opt.series[1];
+    const otherBefore = opt.series[1];
     applyThresholdsToECharts(opt, GAUGE_FD);
-    expect(opt.series[1]).toBe(lineBefore);
+    expect(opt.series[1]).toBe(otherBefore);
   });
 });
 
@@ -294,5 +294,421 @@ describe('applyThresholdsToECharts — defensive paths', () => {
   test('non-array series → no-op', () => {
     const opt = { series: undefined };
     expect(() => applyThresholdsToECharts(opt as any, GAUGE_FD)).not.toThrow();
+  });
+});
+
+// --------------------------------------------------------------------
+// OA-45 — cartesian (bar / line / scatter)
+// --------------------------------------------------------------------
+
+const CART_FD_BANDS = GAUGE_FD;
+const CART_FD_POINT = {
+  [THRESHOLD_FORM_KEYS.mode]: 'point_coloring',
+  [THRESHOLD_FORM_KEYS.thresholds]: [
+    { id: 'low', value: 30, color: '#0f0' },
+    { id: 'mid', value: 60, color: '#ff0' },
+    { id: 'high', value: 80, color: '#f00' },
+  ],
+};
+
+function verticalBar(): any {
+  return {
+    xAxis: { type: 'category', data: ['a', 'b', 'c'] },
+    yAxis: { type: 'value' },
+    series: [
+      {
+        id: 's',
+        type: 'bar',
+        data: [['a', 20], ['b', 50], ['c', 90]],
+      },
+    ],
+  };
+}
+
+function horizontalBar(): any {
+  return {
+    xAxis: { type: 'value' },
+    yAxis: { type: 'category', data: ['a', 'b', 'c'] },
+    series: [
+      {
+        id: 's',
+        type: 'bar',
+        data: [[20, 'a'], [50, 'b'], [90, 'c']],
+      },
+    ],
+  };
+}
+
+function lineChart(): any {
+  return {
+    xAxis: { type: 'category', data: ['a', 'b', 'c'] },
+    yAxis: { type: 'value' },
+    series: [
+      { id: 's', type: 'line', data: [['a', 15], ['b', 65], ['c', 95]] },
+    ],
+  };
+}
+
+function scatterChart(): any {
+  return {
+    xAxis: { type: 'value' },
+    yAxis: { type: 'value' },
+    series: [
+      { id: 's', type: 'scatter', data: [[1, 15], [2, 65], [3, 95]] },
+    ],
+  };
+}
+
+describe('applyThresholdsToECharts — cartesian (OA-45)', () => {
+  test('vertical bar bands → markLines on yAxis (orientation-aware)', () => {
+    const opt = verticalBar();
+    applyThresholdsToECharts(opt, CART_FD_BANDS);
+    const data = opt.series[0].markLine.data;
+    expect(data).toHaveLength(3);
+    for (const entry of data) {
+      expect(entry.yAxis).toBeDefined();
+      expect(entry.xAxis).toBeUndefined();
+      expect(entry.__dhis2DerivedKind).toBe('threshold');
+      expect(entry.__dhis2_threshold__).toBeDefined();
+    }
+  });
+
+  test('horizontal bar bands → markLines on xAxis', () => {
+    const opt = horizontalBar();
+    applyThresholdsToECharts(opt, CART_FD_BANDS);
+    const data = opt.series[0].markLine.data;
+    for (const entry of data) {
+      expect(entry.xAxis).toBeDefined();
+      expect(entry.yAxis).toBeUndefined();
+    }
+  });
+
+  test('line chart bands → markLines on value axis', () => {
+    const opt = lineChart();
+    applyThresholdsToECharts(opt, CART_FD_BANDS);
+    expect(opt.series[0].markLine.data).toHaveLength(3);
+  });
+
+  test('scatter chart bands → markLines added', () => {
+    const opt = scatterChart();
+    applyThresholdsToECharts(opt, CART_FD_BANDS);
+    expect(opt.series[0].markLine.data).toHaveLength(3);
+  });
+
+  test('point_coloring on vertical bar → per-datum itemStyle.color', () => {
+    const opt = verticalBar();
+    applyThresholdsToECharts(opt, CART_FD_POINT);
+    const data = opt.series[0].data;
+    // value=20 → no band (below lowest, no fallback) → stays plain tuple
+    expect(Array.isArray(data[0])).toBe(true);
+    // value=50 → low band '#0f0'
+    expect(data[1].itemStyle.color).toBe('#0f0');
+    // value=90 → high band '#f00'
+    expect(data[2].itemStyle.color).toBe('#f00');
+  });
+
+  test('point_coloring on horizontal bar reads obs from datum[0]', () => {
+    const opt = horizontalBar();
+    applyThresholdsToECharts(opt, CART_FD_POINT);
+    const data = opt.series[0].data;
+    expect(data[1].itemStyle.color).toBe('#0f0'); // 50 → low
+    expect(data[2].itemStyle.color).toBe('#f00'); // 90 → high
+  });
+
+  test('point_coloring with fallback paints below-lowest values', () => {
+    const opt = verticalBar();
+    applyThresholdsToECharts(opt, {
+      ...CART_FD_POINT,
+      [THRESHOLD_FORM_KEYS.fallbackColor]: '#ccc',
+    });
+    expect(opt.series[0].data[0].itemStyle.color).toBe('#ccc');
+  });
+
+  test('derived overlays (regression / cumulative) are skipped', () => {
+    const opt = {
+      xAxis: { type: 'category' },
+      yAxis: { type: 'value' },
+      series: [
+        {
+          id: 'trend',
+          type: 'line',
+          data: [[0, 10], [1, 80]],
+          __dhis2DerivedKind: 'regression_linear',
+        },
+      ],
+    };
+    const before = opt.series[0];
+    applyThresholdsToECharts(opt, CART_FD_POINT);
+    expect(opt.series[0]).toBe(before);
+  });
+
+  test('bands + line_only parity — both add markLines; point_coloring omits them', () => {
+    const bands = verticalBar();
+    const lineOnly = verticalBar();
+    const pointColoring = verticalBar();
+    applyThresholdsToECharts(bands, CART_FD_BANDS);
+    applyThresholdsToECharts(lineOnly, {
+      ...CART_FD_BANDS,
+      [THRESHOLD_FORM_KEYS.mode]: 'line_only',
+    });
+    applyThresholdsToECharts(pointColoring, CART_FD_POINT);
+    expect(bands.series[0].markLine.data).toHaveLength(3);
+    expect(lineOnly.series[0].markLine.data).toHaveLength(3);
+    expect(pointColoring.series[0].markLine).toBeUndefined();
+  });
+
+  test('re-apply strips old threshold markLines before appending new', () => {
+    const opt = verticalBar();
+    applyThresholdsToECharts(opt, CART_FD_BANDS);
+    applyThresholdsToECharts(opt, CART_FD_BANDS);
+    expect(opt.series[0].markLine.data).toHaveLength(3);
+  });
+});
+
+// --------------------------------------------------------------------
+// OA-45 — pie / funnel / treemap / sunburst
+// --------------------------------------------------------------------
+
+const PIE_FD = {
+  [THRESHOLD_FORM_KEYS.mode]: 'point_coloring',
+  [THRESHOLD_FORM_KEYS.thresholds]: [
+    { id: 'low', value: 100, color: '#0f0' },
+    { id: 'mid', value: 500, color: '#ff0' },
+    { id: 'high', value: 1000, color: '#f00' },
+  ],
+};
+
+describe('applyThresholdsToECharts — pie / funnel (OA-45)', () => {
+  test('pie slices get per-slice itemStyle.color by band', () => {
+    const opt = {
+      series: [
+        {
+          type: 'pie',
+          data: [
+            { name: 'a', value: 50 },
+            { name: 'b', value: 300 },
+            { name: 'c', value: 1200 },
+          ],
+        },
+      ],
+    };
+    applyThresholdsToECharts(opt, PIE_FD);
+    const data = opt.series[0].data;
+    // 50 → below low, no fallback → unchanged
+    expect(data[0].itemStyle).toBeUndefined();
+    // 300 → low band
+    expect(data[1].itemStyle.color).toBe('#0f0');
+    // 1200 → high band
+    expect(data[2].itemStyle.color).toBe('#f00');
+  });
+
+  test('pie with scalar data entries normalizes to object + colour', () => {
+    const opt = {
+      series: [{ type: 'pie', data: [300, 1200] }],
+    };
+    applyThresholdsToECharts(opt, PIE_FD);
+    expect(opt.series[0].data[0].value).toBe(300);
+    expect(opt.series[0].data[0].itemStyle.color).toBe('#0f0');
+    expect(opt.series[0].data[1].itemStyle.color).toBe('#f00');
+  });
+
+  test('funnel works same as pie', () => {
+    const opt = {
+      series: [{ type: 'funnel', data: [{ name: 'a', value: 300 }] }],
+    };
+    applyThresholdsToECharts(opt, PIE_FD);
+    expect(opt.series[0].data[0].itemStyle.color).toBe('#0f0');
+  });
+
+  test('line_only mode leaves pie untouched (bands/point only)', () => {
+    const opt = {
+      series: [{ type: 'pie', data: [{ name: 'a', value: 300 }] }],
+    };
+    applyThresholdsToECharts(opt, {
+      ...PIE_FD,
+      [THRESHOLD_FORM_KEYS.mode]: 'line_only',
+    });
+    expect(opt.series[0].data[0].itemStyle).toBeUndefined();
+  });
+
+  test('pie preserves original itemStyle under cache flag', () => {
+    const opt = {
+      series: [
+        {
+          type: 'pie',
+          data: [{ name: 'a', value: 300, itemStyle: { color: '#aaa' } }],
+        },
+      ],
+    };
+    applyThresholdsToECharts(opt, PIE_FD);
+    expect(opt.series[0].data[0].__dhis2ThresholdOriginalColor).toBe('#aaa');
+    expect(opt.series[0].data[0].itemStyle.color).toBe('#0f0');
+  });
+});
+
+describe('applyThresholdsToECharts — treemap / sunburst (OA-45)', () => {
+  test('treemap colours every leaf by value', () => {
+    const opt = {
+      series: [
+        {
+          type: 'treemap',
+          data: [
+            {
+              name: 'parent',
+              value: 1500,
+              children: [
+                { name: 'c1', value: 50 },
+                { name: 'c2', value: 400 },
+                { name: 'c3', value: 1200 },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    applyThresholdsToECharts(opt, PIE_FD);
+    const kids = opt.series[0].data[0].children;
+    expect(kids[1].itemStyle.color).toBe('#0f0');
+    expect(kids[2].itemStyle.color).toBe('#f00');
+    // Parent itself has value 1500 → high band.
+    expect(opt.series[0].data[0].itemStyle.color).toBe('#f00');
+  });
+
+  test('sunburst traverses nested children recursively', () => {
+    const opt = {
+      series: [
+        {
+          type: 'sunburst',
+          data: [
+            {
+              name: 'root',
+              children: [
+                {
+                  name: 'level1',
+                  value: 400,
+                  children: [{ name: 'leaf', value: 1200 }],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    applyThresholdsToECharts(opt, PIE_FD);
+    const level1 = opt.series[0].data[0].children[0];
+    const leaf = level1.children[0];
+    expect(level1.itemStyle.color).toBe('#0f0');
+    expect(leaf.itemStyle.color).toBe('#f00');
+  });
+});
+
+// --------------------------------------------------------------------
+// OA-45 — heatmap visualMap override
+// --------------------------------------------------------------------
+
+describe('applyThresholdsToECharts — heatmap (OA-45)', () => {
+  const HEAT_FD = {
+    [THRESHOLD_FORM_KEYS.mode]: 'bands',
+    [THRESHOLD_FORM_KEYS.thresholds]: [
+      { id: 'low', value: 50, color: '#fee' },
+      { id: 'high', value: 80, color: '#fcc' },
+    ],
+  };
+
+  test('bands mode replaces visualMap with piecewise pieces', () => {
+    const opt = {
+      visualMap: { type: 'continuous', min: 0, max: 100 },
+      series: [{ type: 'heatmap', data: [] }],
+    };
+    applyThresholdsToECharts(opt, HEAT_FD);
+    expect(opt.visualMap.type).toBe('piecewise');
+    expect(opt.visualMap.pieces).toHaveLength(2);
+    expect(opt.visualMap.pieces[0].color).toBe('#fee');
+    expect(opt.visualMap.pieces[1].color).toBe('#fcc');
+    // Original visualMap preserved for restore.
+    expect(opt.__dhis2OriginalVisualMap.type).toBe('continuous');
+  });
+
+  test('point_coloring mode leaves heatmap visualMap alone', () => {
+    const opt = {
+      visualMap: { type: 'continuous', min: 0, max: 100 },
+      series: [{ type: 'heatmap', data: [] }],
+    };
+    const before = opt.visualMap;
+    applyThresholdsToECharts(opt, {
+      ...HEAT_FD,
+      [THRESHOLD_FORM_KEYS.mode]: 'point_coloring',
+    });
+    expect(opt.visualMap).toBe(before);
+  });
+
+  test('fallbackColor prepends an lt piece', () => {
+    const opt = {
+      series: [{ type: 'heatmap', data: [] }],
+    };
+    applyThresholdsToECharts(opt, {
+      ...HEAT_FD,
+      [THRESHOLD_FORM_KEYS.fallbackColor]: '#eef',
+    });
+    expect(opt.visualMap.pieces).toHaveLength(3);
+    expect(opt.visualMap.pieces[0].lt).toBe(50);
+    expect(opt.visualMap.pieces[0].color).toBe('#eef');
+  });
+
+  test('operator > emits gt piece; default emits gte', () => {
+    const opt = {
+      series: [{ type: 'heatmap', data: [] }],
+    };
+    applyThresholdsToECharts(opt, {
+      [THRESHOLD_FORM_KEYS.mode]: 'bands',
+      [THRESHOLD_FORM_KEYS.thresholds]: [
+        { id: 'strict', value: 50, color: '#fee', operator: '>' },
+      ],
+    });
+    expect(opt.visualMap.pieces[0].gt).toBe(50);
+    expect(opt.visualMap.pieces[0].gte).toBeUndefined();
+  });
+
+  test('no heatmap in series → visualMap untouched', () => {
+    const opt = {
+      visualMap: { type: 'continuous' },
+      series: [{ type: 'bar', data: [] }],
+    };
+    const before = opt.visualMap;
+    applyThresholdsToECharts(opt, HEAT_FD);
+    expect(opt.visualMap).toBe(before);
+  });
+});
+
+// --------------------------------------------------------------------
+// OA-45 — map choropleth / bubble
+// --------------------------------------------------------------------
+
+describe('applyThresholdsToECharts — map (OA-45)', () => {
+  test('country_map-style series:map gets visualMap pieces', () => {
+    const opt = {
+      series: [{ type: 'map', data: [] }],
+    };
+    applyThresholdsToECharts(opt, {
+      [THRESHOLD_FORM_KEYS.mode]: 'point_coloring',
+      [THRESHOLD_FORM_KEYS.thresholds]: [
+        { id: 'a', value: 10, color: '#aaa' },
+      ],
+    });
+    expect(opt.visualMap.type).toBe('piecewise');
+    expect(opt.visualMap.pieces[0].color).toBe('#aaa');
+  });
+
+  test('bubble map (effectScatter) also gets visualMap pieces', () => {
+    const opt = {
+      series: [{ type: 'effectScatter', data: [] }],
+    };
+    applyThresholdsToECharts(opt, {
+      [THRESHOLD_FORM_KEYS.mode]: 'bands',
+      [THRESHOLD_FORM_KEYS.thresholds]: [
+        { id: 'a', value: 10, color: '#aaa' },
+      ],
+    });
+    expect(opt.visualMap.pieces).toHaveLength(1);
   });
 });

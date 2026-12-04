@@ -11,31 +11,35 @@
  */
 
 /**
- * OA-44 — KPI / Gauge / Bullet threshold renderers.
+ * OA-44 + OA-45 — threshold renderers.
  *
- * Two consumer surfaces:
- *   1. `resolveBigNumberColor(formData, value)` — pure helper that
- *      non-ECharts KPI plugins (big_number family, comparison_kpi,
- *      summary, marquee_kpi) call to colour their single number
- *      according to the authored ThresholdSpec.  Returns `undefined`
- *      when thresholds are off / value is non-finite / value falls
- *      below the lowest band and no fallback colour is set.
- *   2. `applyThresholdsToECharts(option, formData)` — gauge and bullet
- *      bands applier.  Walks `option.series`, and for each series
- *      with `type === 'gauge'` builds the segmented `axisLine.lineStyle.color`
- *      from the ThresholdSpec.  For `type === 'bar'` series that look
- *      like a bullet (single-value horizontal with explicit min/max)
- *      it appends threshold reference lines marked `derivedKind:
- *      'threshold'` so OA-15 collision rename picks them up.
+ * OA-44 surfaces:
+ *   - `resolveBigNumberColor(formData, value)` — non-ECharts KPI
+ *     plugins (big_number family, comparison_kpi, summary,
+ *     marquee_kpi) colour their single number from the authored
+ *     ThresholdSpec.
+ *   - Gauge axisLine segmentation via `buildGaugeAxisSegments`.
+ *   - Bullet / bar threshold reference lines.
  *
- * The applier is a pass in `applyEnhancementsToECharts` — it runs
- * after per-series + per-metric so authored series colours stay
- * authoritative for non-band surfaces, but threshold BAND colours
- * win on the gauge axis itself (the whole point of the capability).
+ * OA-45 surfaces (added here):
+ *   - Orientation-aware threshold reference lines on every cartesian
+ *     series type (bar / line / scatter / custom); the shared
+ *     reference-line model is REUSED via the OA-23 markLine pattern
+ *     but every entry is stamped `derivedKind: 'threshold'` + the
+ *     `__dhis2_threshold__` sentinel so OA-15's collision rename
+ *     treats them as derived.
+ *   - Per-datum point coloring on scatter / line when `mode ===
+ *     'point_coloring'`.
+ *   - Per-slice / per-leaf colouring on pie / funnel / treemap /
+ *     sunburst when `mode === 'bands' | 'point_coloring'`.
+ *   - Heatmap: `visualMap` discrete-pieces override when
+ *     `mode === 'bands'` (preserves the plugin's continuous visualMap
+ *     under `__dhis2OriginalVisualMap` so a mode flip can restore it).
  *
- * Idempotency: a sentinel `__dhis2ThresholdApplied: <mode>` is
- * stamped on every touched series so a repeated enhancement pass
- * does not accumulate band segments.
+ * All appliers are idempotent via `__dhis2ThresholdApplied: <mode>`
+ * on each touched series / on the option root for chart-level patches
+ * (heatmap).  Threshold markLines + visualMap pieces strip-then-
+ * append on re-run.
  */
 
 import { readThresholdSpec, resolveThresholdForValue } from './thresholds';
@@ -43,8 +47,43 @@ import type { ThresholdSpec } from './thresholds';
 
 const MARKER_FLAG = '__dhis2ThresholdApplied';
 const BAND_MARK_SENTINEL = '__dhis2_threshold__';
+const VISUAL_MAP_SENTINEL = '__dhis2_threshold_visualmap__';
+const DERIVED_KIND = '__dhis2DerivedKind';
+const SLICE_CACHE_FLAG = '__dhis2ThresholdOriginalColor';
+const VISUAL_MAP_CACHE = '__dhis2OriginalVisualMap';
 
 type ChartOption = Record<string, any>;
+
+// --------------------------------------------------------------------
+// Shared helpers.
+// --------------------------------------------------------------------
+
+function finite(n: unknown): n is number {
+  return typeof n === 'number' && Number.isFinite(n);
+}
+
+/**
+ * Detect cartesian orientation via axis types.  Horizontal =
+ * yAxis(category|time) + xAxis(value).  Caller only invokes this
+ * when a cartesian series exists.
+ */
+function isHorizontalCartesian(option: ChartOption): boolean {
+  const axisType = (axis: any): string | undefined => {
+    const first = Array.isArray(axis) ? axis[0] : axis;
+    return typeof first?.type === 'string' ? first.type : undefined;
+  };
+  const yType = axisType(option.yAxis);
+  const xType = axisType(option.xAxis);
+  return (yType === 'category' || yType === 'time') && xType === 'value';
+}
+
+function stripThresholdMarkLineEntries(existing: unknown): any[] {
+  if (!Array.isArray(existing)) return [];
+  return existing.filter(
+    (entry: any) =>
+      !(entry && typeof entry === 'object' && entry[BAND_MARK_SENTINEL]),
+  );
+}
 
 // --------------------------------------------------------------------
 // KPI colour resolver (big_number family + marquee_kpi + summary).
@@ -55,10 +94,6 @@ type ChartOption = Record<string, any>;
  * the matching band's `color`, the spec's `fallbackColor` when the
  * value is below the lowest band, or `undefined` when thresholds are
  * off / value is not finite / no band matches and no fallback.
- *
- * Non-ECharts KPI plugins consume this in their render component
- * (not transformProps) so a value change re-colours without a full
- * re-mount.
  */
 export function resolveBigNumberColor(
   formData: unknown,
@@ -73,29 +108,13 @@ export function resolveBigNumberColor(
 }
 
 // --------------------------------------------------------------------
-// Gauge / Bullet applier (ECharts).
+// Gauge applier.
 // --------------------------------------------------------------------
-
-function finite(n: unknown): n is number {
-  return typeof n === 'number' && Number.isFinite(n);
-}
 
 /**
  * Build ECharts' `[[position, color], ...]` segments for a gauge's
  * `axisLine.lineStyle.color`.  Positions are fractions in [0, 1] of
  * the gauge's min..max range.
- *
- * Contract:
- *   - Thresholds at or below `min` collapse to position 0.
- *   - Thresholds at or above `max` are clipped to position 1.
- *   - The last segment always ends at position 1 using the highest
- *     threshold's colour (so the "above top" region is visually
- *     coloured, matching the common gauge semantics).
- *   - When `fallbackColor` is set and the lowest threshold sits above
- *     `min`, a leading `[fraction, fallbackColor]` segment covers the
- *     sub-threshold region.
- *   - When mode is 'off' or thresholds are empty, returns an empty
- *     array (caller skips the patch).
  */
 export function buildGaugeAxisSegments(
   spec: ThresholdSpec,
@@ -112,7 +131,6 @@ export function buildGaugeAxisSegments(
   const segments: Array<[number, string]> = [];
   let coverageStart = 0;
   if (spec.fallbackColor) {
-    // Fallback occupies min..firstThreshold.
     const first = spec.thresholds[0];
     const firstFrac = clip((first.value - min) / span);
     if (firstFrac > 0) {
@@ -121,10 +139,6 @@ export function buildGaugeAxisSegments(
     }
   }
 
-  // Each threshold's band runs from its own value up to the NEXT
-  // threshold's value (or to max for the last).  The segment is
-  // emitted at the END fraction with the lower-threshold's colour —
-  // matching ECharts' `[[endPos, color], ...]` convention.
   for (let i = 0; i < spec.thresholds.length; i += 1) {
     const current = spec.thresholds[i];
     const next = spec.thresholds[i + 1];
@@ -135,7 +149,6 @@ export function buildGaugeAxisSegments(
     coverageStart = endFrac;
   }
 
-  // Ensure final segment ends at 1 so the whole axis is coloured.
   if (segments.length && segments[segments.length - 1][0] < 1) {
     const last = spec.thresholds[spec.thresholds.length - 1];
     segments.push([1, last.color]);
@@ -144,12 +157,7 @@ export function buildGaugeAxisSegments(
   return segments;
 }
 
-function patchGaugeSeries(
-  series: any,
-  spec: ThresholdSpec,
-): any {
-  if (!series || typeof series !== 'object') return series;
-  if (series.type !== 'gauge') return series;
+function patchGaugeSeries(series: any, spec: ThresholdSpec): any {
   const min = finite(series.min) ? series.min : 0;
   const max = finite(series.max) ? series.max : 100;
   const segments = buildGaugeAxisSegments(spec, min, max);
@@ -175,57 +183,287 @@ function patchGaugeSeries(
   };
 }
 
-function patchBulletSeries(
-  series: any,
-  spec: ThresholdSpec,
-): any {
-  if (!series || typeof series !== 'object') return series;
-  if (series.type !== 'bar') return series;
-  // Heuristic for "bullet-like": single-value horizontal bar.  Authors
-  // who do NOT want threshold reference lines on their bar can set
-  // threshold_mode to 'off' or 'point_coloring'.
-  if (spec.mode !== 'bands' && spec.mode !== 'line_only') return series;
-  if (!spec.thresholds.length) return series;
+// --------------------------------------------------------------------
+// Cartesian series: bar / line / scatter / custom.
+// --------------------------------------------------------------------
 
-  const existingMarkLine =
-    series.markLine && typeof series.markLine === 'object'
-      ? series.markLine
-      : {};
-  const existingData = Array.isArray(existingMarkLine.data)
-    ? existingMarkLine.data
-    : [];
-  // Strip previously-stamped threshold entries so a re-run doesn't
-  // accumulate duplicates.
-  const kept = existingData.filter(
-    (entry: any) => !(entry && typeof entry === 'object' && entry[BAND_MARK_SENTINEL]),
-  );
-  const newLines = spec.thresholds.map(t => ({
+function buildThresholdMarkLines(
+  spec: ThresholdSpec,
+  horizontal: boolean,
+): any[] {
+  const axisKey = horizontal ? 'xAxis' : 'yAxis';
+  return spec.thresholds.map(t => ({
     [BAND_MARK_SENTINEL]: t.id,
+    [DERIVED_KIND]: 'threshold',
     name: t.label ?? `threshold-${t.value}`,
-    xAxis: t.value,
+    [axisKey]: t.value,
     lineStyle: {
       color: t.color,
       type: t.lineStyle ?? 'dashed',
     },
     label: t.label ? { show: true, formatter: t.label } : undefined,
   }));
+}
+
+function recolorCartesianDataPoints(
+  series: any,
+  spec: ThresholdSpec,
+  horizontal: boolean,
+): any {
+  if (!Array.isArray(series.data)) return series;
+  // Index of the observed (value) coordinate in a [a, b] tuple.
+  // For vertical bar/line, data is [category, value] → idx 1.
+  // For horizontal bar/line, data is [value, category] → idx 0.
+  const obsIdx = horizontal ? 0 : 1;
+  const nextData = series.data.map((datum: any) => {
+    let obs: number | null = null;
+    if (Array.isArray(datum) && datum.length >= 2) {
+      const v = datum[obsIdx];
+      if (typeof v === 'number' && Number.isFinite(v)) obs = v;
+    } else if (typeof datum === 'number' && Number.isFinite(datum)) {
+      obs = datum;
+    } else if (
+      datum &&
+      typeof datum === 'object' &&
+      !Array.isArray(datum) &&
+      typeof (datum as any).value === 'number'
+    ) {
+      obs = (datum as any).value;
+    }
+    if (obs === null) return datum;
+    const band = resolveThresholdForValue(spec, obs);
+    const colour = band ? band.color : spec.fallbackColor;
+    if (!colour) return datum;
+    // Normalize to object form so itemStyle rides with the datum.
+    const base =
+      datum && typeof datum === 'object' && !Array.isArray(datum)
+        ? { ...(datum as any) }
+        : { value: datum };
+    return {
+      ...base,
+      itemStyle: { ...(base.itemStyle || {}), color: colour },
+    };
+  });
+  return { ...series, data: nextData };
+}
+
+function patchCartesianSeries(
+  series: any,
+  spec: ThresholdSpec,
+  horizontal: boolean,
+): any {
+  const type = series.type;
+  if (type !== 'bar' && type !== 'line' && type !== 'scatter' && type !== 'custom') {
+    return series;
+  }
+  // Skip derived overlays (regression, cumulative, etc.) — they
+  // inherit the parent's styling via OA-15.
+  if ((series as any)[DERIVED_KIND]) return series;
+
+  let next = series;
+
+  if (spec.mode === 'point_coloring') {
+    next = recolorCartesianDataPoints(next, spec, horizontal);
+  } else if (spec.mode === 'bands' || spec.mode === 'line_only') {
+    const existingMarkLine =
+      next.markLine && typeof next.markLine === 'object' ? next.markLine : {};
+    const kept = stripThresholdMarkLineEntries(existingMarkLine.data);
+    const newLines = buildThresholdMarkLines(spec, horizontal);
+    next = {
+      ...next,
+      markLine: {
+        ...existingMarkLine,
+        symbol: 'none',
+        data: [...kept, ...newLines],
+      },
+    };
+  }
+
+  return { ...next, [MARKER_FLAG]: spec.mode };
+}
+
+// --------------------------------------------------------------------
+// Pie / Funnel / Treemap / Sunburst slice & leaf colouring.
+// --------------------------------------------------------------------
+
+function sliceValue(entry: any): number | null {
+  if (entry == null) return null;
+  if (typeof entry === 'number' && Number.isFinite(entry)) return entry;
+  if (typeof entry === 'object') {
+    const v = (entry as any).value;
+    if (typeof v === 'number' && Number.isFinite(v)) return v;
+  }
+  return null;
+}
+
+function colourSliceData(
+  entries: any[] | undefined,
+  spec: ThresholdSpec,
+): any[] | undefined {
+  if (!Array.isArray(entries)) return entries;
+  return entries.map(entry => {
+    const v = sliceValue(entry);
+    if (v === null) return entry;
+    const band = resolveThresholdForValue(spec, v);
+    const colour = band ? band.color : spec.fallbackColor;
+    if (!colour) return entry;
+    const base =
+      entry && typeof entry === 'object' && !Array.isArray(entry)
+        ? { ...(entry as any) }
+        : { value: entry };
+    return {
+      ...base,
+      [SLICE_CACHE_FLAG]: base.itemStyle?.color,
+      itemStyle: { ...(base.itemStyle || {}), color: colour },
+    };
+  });
+}
+
+function colourTreemapChildren(
+  nodes: any[] | undefined,
+  spec: ThresholdSpec,
+): any[] | undefined {
+  if (!Array.isArray(nodes)) return nodes;
+  return nodes.map(node => {
+    const v = sliceValue(node);
+    const band = v !== null ? resolveThresholdForValue(spec, v) : undefined;
+    const colour = band ? band.color : v !== null ? spec.fallbackColor : undefined;
+    const children = colourTreemapChildren(node?.children, spec);
+    const next: any = { ...(node || {}) };
+    if (colour) {
+      next.itemStyle = { ...(next.itemStyle || {}), color: colour };
+    }
+    if (children) next.children = children;
+    return next;
+  });
+}
+
+function patchPieLikeSeries(series: any, spec: ThresholdSpec): any {
+  const type = series.type;
+  if (
+    type !== 'pie' &&
+    type !== 'funnel' &&
+    type !== 'treemap' &&
+    type !== 'sunburst'
+  ) {
+    return series;
+  }
+  // OA-43 assigned point_coloring as the mode for pie/funnel/
+  // treemap/sunburst.  Honour 'bands' + 'point_coloring' identically
+  // for these (both mean "colour each slice by its value's band").
+  if (spec.mode !== 'bands' && spec.mode !== 'point_coloring') return series;
+  if (type === 'treemap' || type === 'sunburst') {
+    const nextChildren = colourTreemapChildren(series.data, spec);
+    return {
+      ...series,
+      data: nextChildren,
+      [MARKER_FLAG]: spec.mode,
+    };
+  }
   return {
     ...series,
-    markLine: {
-      ...existingMarkLine,
-      symbol: 'none',
-      data: [...kept, ...newLines],
-    },
+    data: colourSliceData(series.data, spec),
     [MARKER_FLAG]: spec.mode,
   };
 }
 
-/**
- * Apply threshold bands / lines to an ECharts option.  Pure — returns
- * a new series array when any series is patched; returns the input
- * unchanged otherwise.  Runs AFTER per-series + per-metric so
- * authored series identity is preserved on non-band surfaces.
- */
+// --------------------------------------------------------------------
+// Heatmap visualMap override.
+// --------------------------------------------------------------------
+
+function buildVisualMapPieces(
+  spec: ThresholdSpec,
+): Array<{ gte?: number; gt?: number; lt?: number; label?: string; color: string }> {
+  const pieces: ReturnType<typeof buildVisualMapPieces> = [];
+  // Below-lowest band.
+  if (spec.fallbackColor) {
+    pieces.push({
+      lt: spec.thresholds[0].value,
+      color: spec.fallbackColor,
+      label: '< ' + spec.thresholds[0].value,
+    });
+  }
+  // Each threshold → piece covering [value, nextValue).
+  for (let i = 0; i < spec.thresholds.length; i += 1) {
+    const current = spec.thresholds[i];
+    const next = spec.thresholds[i + 1];
+    const useGt = current.operator === '>';
+    const piece: any = useGt
+      ? { gt: current.value }
+      : { gte: current.value };
+    if (next) piece.lt = next.value;
+    piece.color = current.color;
+    piece.label = current.label ?? '>= ' + current.value;
+    pieces.push(piece);
+  }
+  return pieces;
+}
+
+function patchHeatmap(option: ChartOption, spec: ThresholdSpec): void {
+  if (!Array.isArray(option.series)) return;
+  const hasHeatmap = option.series.some(
+    (s: any) => s && typeof s === 'object' && s.type === 'heatmap',
+  );
+  if (!hasHeatmap) return;
+  // Only bands mode overrides the continuous scale.  line_only /
+  // point_coloring leave the heatmap's native visualMap alone.
+  if (spec.mode !== 'bands') return;
+
+  const pieces = buildVisualMapPieces(spec);
+  if (!pieces.length) return;
+  // Preserve original visualMap once so mode flips can restore it.
+  if (option.visualMap && option[VISUAL_MAP_CACHE] === undefined) {
+    option[VISUAL_MAP_CACHE] = option.visualMap;
+  }
+  option.visualMap = {
+    [VISUAL_MAP_SENTINEL]: true,
+    type: 'piecewise',
+    pieces,
+    orient: 'horizontal',
+    bottom: 10,
+    left: 'center',
+  };
+}
+
+// --------------------------------------------------------------------
+// Map choropleth / bubble (point_coloring for country_map / world_map
+// / dhis2_map).  Maps expose their coloured regions via visualMap
+// pieces too, but emit them only when the current chart carries
+// a `__dhis2Map` sentinel (set by DHIS2 map plugins) or via option
+// root heuristic.  We piggy-back on the same visualMap override as
+// heatmap when `mode === 'point_coloring'` or `'bands'` AND the
+// option's `series[0].type === 'map'` / 'effectScatter'.
+// --------------------------------------------------------------------
+
+function patchMapVisualMap(option: ChartOption, spec: ThresholdSpec): void {
+  if (!Array.isArray(option.series)) return;
+  const hasMap = option.series.some(
+    (s: any) =>
+      s &&
+      typeof s === 'object' &&
+      (s.type === 'map' || s.type === 'effectScatter'),
+  );
+  if (!hasMap) return;
+  if (spec.mode !== 'bands' && spec.mode !== 'point_coloring') return;
+  const pieces = buildVisualMapPieces(spec);
+  if (!pieces.length) return;
+  if (option.visualMap && option[VISUAL_MAP_CACHE] === undefined) {
+    option[VISUAL_MAP_CACHE] = option.visualMap;
+  }
+  option.visualMap = {
+    [VISUAL_MAP_SENTINEL]: true,
+    type: 'piecewise',
+    pieces,
+    orient: 'horizontal',
+    bottom: 10,
+    left: 'center',
+  };
+}
+
+// --------------------------------------------------------------------
+// Top-level applier.
+// --------------------------------------------------------------------
+
 export function applyThresholdsToECharts(
   option: ChartOption,
   formData: unknown,
@@ -235,10 +473,28 @@ export function applyThresholdsToECharts(
   if (spec.mode === 'off' || !spec.thresholds.length) return;
   if (!Array.isArray(option.series)) return;
 
+  const horizontal = isHorizontalCartesian(option);
+
   option.series = option.series.map((entry: any) => {
     if (!entry || typeof entry !== 'object') return entry;
-    if (entry.type === 'gauge') return patchGaugeSeries(entry, spec);
-    if (entry.type === 'bar') return patchBulletSeries(entry, spec);
-    return entry;
+    switch (entry.type) {
+      case 'gauge':
+        return patchGaugeSeries(entry, spec);
+      case 'bar':
+      case 'line':
+      case 'scatter':
+      case 'custom':
+        return patchCartesianSeries(entry, spec, horizontal);
+      case 'pie':
+      case 'funnel':
+      case 'treemap':
+      case 'sunburst':
+        return patchPieLikeSeries(entry, spec);
+      default:
+        return entry;
+    }
   });
+
+  patchHeatmap(option, spec);
+  patchMapVisualMap(option, spec);
 }
