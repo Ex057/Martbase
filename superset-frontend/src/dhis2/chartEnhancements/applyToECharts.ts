@@ -584,25 +584,28 @@ function ensureAxisAndLegendLabels(
         show: axis.axisLabel?.show !== false,
       },
     };
-    // ECharts hides tick labels when:
-    //   - axisLabel.interval === 'auto' (or unset) picks a sparse set
-    //   - axisLabel.hideOverlap drops labels that collide
-    // In faceted small-multiples each facet is narrow and often has
-    // few x-values (e.g. one period).  Both defaults then hide the
-    // label entirely.  Force every tick to render on categorical
-    // axes to keep the "x-axis must always be labelled" guarantee.
-    // Time axes keep their smart interval (dates genuinely need it).
+    // OA-29 / FX-017 — axis-label density defaults.  The audit
+    // flagged that this block was blindly resetting the author's
+    // intentional `axisLabel.interval` and `hideOverlap`.  Only
+    // patch when the value is TRULY undefined (unset) — explicit
+    // 'auto' / `null` / `true` / `false` are deliberate author
+    // choices that must survive.
+    //
+    // Narrow faceted small-multiples still get the default "every
+    // tick labelled" guarantee because their plugin leaves these
+    // keys unset (undefined).  Authors who want sparse labels can
+    // set interval='auto' or hideOverlap=true explicitly.
     const t = (next as any).type;
     const isCategoryLike = !t || t === 'category';
     if (isCategoryLike) {
       const iv = axis.axisLabel?.interval;
-      if (iv === undefined || iv === null || iv === 'auto') {
+      if (iv === undefined) {
         next.axisLabel = { ...next.axisLabel, interval: 0 };
       }
-      if (axis.axisLabel?.hideOverlap !== false) {
+      if (axis.axisLabel?.hideOverlap === undefined) {
         // Keep labels readable at low facet widths by preferring
-        // rotation over hiding.  Default to 30° if the plugin
-        // hasn't already specified a rotation.
+        // rotation over hiding.  Default to 30° rotation if the
+        // plugin hasn't already specified one.
         next.axisLabel = {
           ...next.axisLabel,
           hideOverlap: false,
