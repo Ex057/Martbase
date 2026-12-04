@@ -30,6 +30,10 @@ import {
   buildCategoryAxisSection,
   CATEGORY_AXIS_SECTION_MARKER_KEY,
 } from './sections/categoryAxisSection';
+import {
+  PIVOT_AXIS_FORM_KEYS,
+  PIVOT_AXIS_SECTION_MARKER_KEY,
+} from './sections/pivotAxisSection';
 
 /**
  * Charts whose transformProps already call preprocessForVariableAxis.
@@ -250,6 +254,49 @@ function stripStackControlFromSections(config: any): any {
   return { ...config, controlPanelSections: newSections };
 }
 
+/**
+ * Phase 3 Fix #9 — remove the pivot plugin's native groupbyRows /
+ * groupbyColumns / metrics / metricsLayout rows from every section
+ * EXCEPT the new shared Pivot Axes section.  Without this the
+ * controls would render twice (plugin's Query section AND our
+ * Pivot Axes section).
+ *
+ * Only runs when a config carries at least one pivot-axis row AND
+ * the composer added a Pivot Axes section (so non-pivot plugins
+ * that happen to use a key like ``metrics`` are untouched).
+ */
+function stripPivotAxisControlsFromSections(config: any): any {
+  if (!config?.controlPanelSections) return config;
+  const sections = config.controlPanelSections as any[];
+  const hasPivotAxisSection = sections.some(
+    s => s && (s as any)[PIVOT_AXIS_SECTION_MARKER_KEY] === true,
+  );
+  if (!hasPivotAxisSection) return config;
+  const nameOf = (entry: unknown): string | undefined => {
+    if (typeof entry === 'string') return entry;
+    if (entry && typeof entry === 'object')
+      return (entry as any).name as string | undefined;
+    return undefined;
+  };
+  const newSections = sections
+    .map(section => {
+      if (!section?.controlSetRows) return section;
+      if ((section as any)[PIVOT_AXIS_SECTION_MARKER_KEY]) return section;
+      const rows = (section.controlSetRows as unknown[])
+        .map(row => {
+          if (!Array.isArray(row)) return row;
+          return row.filter(
+            entry => !PIVOT_AXIS_FORM_KEYS.has(nameOf(entry) ?? ''),
+          );
+        })
+        .filter((row: any) => !Array.isArray(row) || row.length > 0);
+      if (!rows.length) return null;
+      return { ...section, controlSetRows: rows };
+    })
+    .filter(Boolean);
+  return { ...config, controlPanelSections: newSections };
+}
+
 export function applyChartEnhancementsGlobally(): void {
   const registry = getChartControlPanelRegistry();
   const keys: string[] = ((registry as any).keys?.() ?? []) as string[];
@@ -271,13 +318,20 @@ export function applyChartEnhancementsGlobally(): void {
     //       shared Axes section now owns the promoted "Stacking"
     //       row; drop the plugin's own ``stack`` entry so the
     //       control isn't rendered twice.
+    //   (7) stripPivotAxisControlsFromSections — Phase 3 Fix #9.
+    //       The shared Pivot Axes section now owns groupbyRows /
+    //       groupbyColumns / metrics / metricsLayout for pivot
+    //       tables; drop the plugin's native copies so each
+    //       control renders once.
     const withAdvanced: any = withEnhancedControls(current as any);
     const composed: any = getOptionsByType(key, withAdvanced);
     const deduped: any = stripAdhocFiltersFromSections(composed);
     const trimmed: any = dropRemovedSections(deduped);
     const categorised: any = moveXAxisToCategoryAxis(trimmed);
     const stackPromoted: any = stripStackControlFromSections(categorised);
-    registry.registerValue(key, stackPromoted as any);
+    const pivotPromoted: any =
+      stripPivotAxisControlsFromSections(stackPromoted);
+    registry.registerValue(key, pivotPromoted as any);
   }
 }
 

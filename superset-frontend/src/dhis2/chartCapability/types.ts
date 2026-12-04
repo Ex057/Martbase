@@ -98,6 +98,10 @@ export type VizFlags = {
   isMixedType?: boolean;
   /** radar / polar family */
   isRadar?: boolean;
+  /** Plugin renders freeform D3-formatted values in labels / cells
+   *  via the shared ``value_format`` form key. Opts the chart into
+   *  the Style section's Value format row (Phase 3 Fix #6). */
+  hasValueFormat?: boolean;
 };
 
 export type ChartCapability = {

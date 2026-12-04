@@ -19,7 +19,6 @@
 import { t } from '@superset-ui/core';
 import {
   ControlPanelConfig,
-  D3_FORMAT_OPTIONS,
   sharedControls,
 } from '@superset-ui/chart-controls';
 import { dhis2DataFiltersSection } from 'src/explore/components/controls/DHIS2ColumnFilterControl/shared';
@@ -279,18 +278,13 @@ const config: ControlPanelConfig = {
             },
           },
         ],
+        // Phase 3 Fix #6 — value_format row removed; the shared
+        // Style section now owns it (same form key, saved charts
+        // unchanged).  null_value_text stays plugin-local because
+        // the shared equivalent (dhis2_fx_null_display) is a
+        // fixed-choice SelectControl — not a freeform TextControl
+        // — and migrating would be a behaviour change.
         [
-          {
-            name: 'value_format',
-            config: {
-              type: 'SelectControl',
-              freeform: true,
-              label: t('Number Format'),
-              default: 'SMART_NUMBER',
-              choices: D3_FORMAT_OPTIONS,
-              renderTrigger: true,
-            },
-          },
           {
             name: 'null_value_text',
             config: {

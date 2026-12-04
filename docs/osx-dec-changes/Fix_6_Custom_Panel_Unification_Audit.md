@@ -160,3 +160,26 @@ Each step is a small, reviewable PR; none of them are the "60–100 hour" rewrit
 4. **Row height**: promote to shared Style (useful for table-family charts) or keep plugin-local?
 
 These are UX-shaped choices, not engineering ones. Resolve them before opening PR #1 in §7.
+
+---
+
+## 9. What actually shipped (PR #203)
+
+The four UX decisions were resolved against the recommended defaults. On wiring the folds, three of the audit's "fold → Style" recommendations ran into form-key / control-type mismatches that would have required migration infrastructure out of scope for a single PR:
+
+| Row                         | Audit recommendation | Actually shipped                                                                                                               |
+| --------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `value_format` (both)       | Fold → Style         | **Done.** Added to `buildStyleSection` behind a new `hasValueFormat` capability flag. CohortCascade's Formatting section deleted; StockStatus's row deleted. Form key unchanged so saved charts render identically. |
+| `null_value_text` (both)    | Fold → Style         | **Deferred.** Shared `nullDisplay` is a fixed-choice SelectControl (`dhis2_fx_null_display`); plugin control is a freeform TextControl (`null_value_text`). Folding would be a user-visible behaviour change. Kept plugin-local. |
+| `density_tier` (both)       | Fold → Style         | **Deferred.** Three distinct choice vocabularies in play (plugin A: compact/standard/presentation, plugin B: compact/standard, shared: micro/compact/standard/comfortable) — reconciliation needs a `normalizeDensityTier` migration helper + saved-chart data migration. Kept plugin-local. |
+| Label + Value font size (Cascade) | Collapse to one | **Deferred.** Shared Style `fontSize` is gated on `isPivotTable`; adding Cascade to that gate would need the font-size control extended to non-pivot contexts. Kept plugin-local. |
+| `sort_by` (StockStatus)     | Keep bespoke         | **Kept bespoke as decided.**                                                                                                   |
+| `row_height` (StockStatus)  | Keep plugin-local    | **Kept plugin-local as decided.**                                                                                              |
+
+### Follow-up work the full §7 roadmap still needs
+
+1. Lift the shared `fontSize` control out of its `isPivotTable` gate so Cascade / Stock / future tables can consume it.
+2. Add a freeform-text option to `nullDisplay` (or a sibling `nullDisplayText` row) so plugins can migrate off the bespoke `null_value_text` without losing the custom-string affordance.
+3. Write `normalizeDensityTier(viz, oldValue) → sharedValue` and run it on save to migrate `density_tier` to a shared vocabulary.
+
+Each is an independent small PR and un-blocks the remaining fold in a reviewable chunk. The §7 sequence stays accurate — only the dependency ordering shifted: the "add these to Style" prep PRs need to grow beyond one row before the plugin-side deletion PRs can follow.
