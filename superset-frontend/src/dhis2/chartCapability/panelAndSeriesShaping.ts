@@ -180,10 +180,21 @@ export function applyPanelAndSeriesToGroupby<T extends FormDataLike>(
 /**
  * Column name the author picked for the Panel / small-multiples
  * role, or null for None / unset.
+ *
+ * Reads both snake_case and camelCase keys because Superset
+ * camelCases form_data at the chart component boundary — the
+ * same ``dhis2_panel_dimension`` arrives as ``dhis2PanelDimension``
+ * inside the plugin's React component.  Pre-chart callers
+ * (buildQuery, hydrateExplore) see snake_case; render-time
+ * callers (withPanelFacets HOC) see camelCase.  Checking both
+ * lets the helper be used everywhere.
  */
 export function pickedPanelDimension(formData: unknown): string | null {
   if (!formData || typeof formData !== 'object') return null;
-  return normaliseRoleValue((formData as FormDataLike)[PANEL_DIMENSION_KEY]);
+  const fd = formData as FormDataLike;
+  const value =
+    fd[PANEL_DIMENSION_KEY] ?? fd.dhis2PanelDimension;
+  return normaliseRoleValue(value);
 }
 
 /**
