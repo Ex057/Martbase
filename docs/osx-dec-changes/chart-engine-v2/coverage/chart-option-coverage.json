@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-04T11:17:05.923Z",
-  "head": "a1a27a49defe80bfa265a3510fcfa25a4fe42130",
+  "generated_at": "2026-12-04T11:34:29.674Z",
+  "head": "ab11670cd5f5a5e3667b73cc59840cda2c8d91f3",
   "tool": "tools/chart-engine-v2/inventory-options.mjs",
   "canonical_key_count": 60,
   "extra_key_count": 10,
-  "scanned_file_count": 2957,
+  "scanned_file_count": 2958,
   "summary": {
     "WIRED": 15,
     "SHARED_APPLY_ONLY": 10,
@@ -2510,7 +2510,7 @@
         "query": 4,
         "transform": 14,
         "shared_apply": 3,
-        "test": 38,
+        "test": 39,
         "docs": 0,
         "other": 38
       },
@@ -2584,6 +2584,7 @@
           "superset-frontend/src/dhis2/chartCapability/acceptanceMatrix.test.ts",
           "superset-frontend/src/dhis2/chartCapability/chartCapability.test.ts",
           "superset-frontend/src/dhis2/chartCapability/resolveChartLayout.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/applyGlobally.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/limits/applySeriesLimitAndSort.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/regression/applyToECharts.trend.test.ts",
@@ -2860,7 +2861,7 @@
         "query": 1,
         "transform": 1,
         "shared_apply": 1,
-        "test": 4,
+        "test": 5,
         "docs": 0,
         "other": 5
       },
@@ -2883,6 +2884,7 @@
           "superset-frontend/plugins/plugin-chart-pivot-table/test/plugin/buildQuery.test.ts",
           "superset-frontend/plugins/plugin-chart-pivot-table/test/plugin/transformProps.test.ts",
           "superset-frontend/src/dhis2/chartCapability/chartCapability.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/applyGlobally.test.ts",
           "superset-frontend/src/explore/controlUtils/standardizedFormData.test.ts"
         ],
         "docs": [],
@@ -2905,7 +2907,7 @@
         "query": 1,
         "transform": 2,
         "shared_apply": 1,
-        "test": 3,
+        "test": 4,
         "docs": 0,
         "other": 7
       },
@@ -2928,6 +2930,7 @@
         "test": [
           "superset-frontend/plugins/plugin-chart-pivot-table/test/plugin/buildQuery.test.ts",
           "superset-frontend/plugins/plugin-chart-pivot-table/test/plugin/transformProps.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/applyGlobally.test.ts",
           "superset-frontend/src/explore/controlUtils/standardizedFormData.test.ts"
         ],
         "docs": [],
@@ -2952,7 +2955,7 @@
         "query": 0,
         "transform": 1,
         "shared_apply": 1,
-        "test": 1,
+        "test": 2,
         "docs": 0,
         "other": 2
       },
@@ -2970,7 +2973,8 @@
           "superset-frontend/src/dhis2/chartEnhancements/applyGlobally.ts"
         ],
         "test": [
-          "superset-frontend/plugins/plugin-chart-pivot-table/test/plugin/transformProps.test.ts"
+          "superset-frontend/plugins/plugin-chart-pivot-table/test/plugin/transformProps.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/applyGlobally.test.ts"
         ],
         "docs": [],
         "other": [
@@ -4140,6 +4144,12 @@
       "dhis2_use_variable_axis",
       "groupbyColumns",
       "groupbyRows",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/applyGlobally.test.ts": [
+      "groupbyColumns",
+      "groupbyRows",
+      "metricsLayout",
       "x_axis"
     ],
     "superset-frontend/src/dhis2/chartEnhancements/applyGlobally.ts": [
