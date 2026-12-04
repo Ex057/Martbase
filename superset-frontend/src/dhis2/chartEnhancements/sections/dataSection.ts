@@ -83,6 +83,30 @@ export function buildDataSection(
         },
       },
     ]);
+    // Phase 3 Fix #7 — Auto-trigger mode checkbox.
+    // Exposes the implicit "2+ metrics && no x_axis" heuristic
+    // behind tri-state = Auto so authors can disable it without
+    // flipping the tri-state to Off (which would also prevent
+    // the explicit On choice from being reached by Save/Load).
+    // Default on; saved charts without the key keep their current
+    // behaviour.  Visibility-gated to tri-state = Auto so the
+    // checkbox only appears when it actually does something.
+    rows.push([
+      {
+        name: 'dhis2_variable_axis_auto_trigger',
+        config: {
+          type: 'CheckboxControl',
+          label: t('Auto-trigger on 2+ metrics'),
+          description: t(
+            'When Data Variables is set to "Auto", activate the metric-names reshape as soon as 2 or more metrics are selected. Uncheck to require an explicit "On" instead.',
+          ),
+          renderTrigger: true,
+          default: true,
+          visibility: ({ controls }: any) =>
+            (controls?.dhis2_use_variable_axis?.value ?? 'auto') === 'auto',
+        },
+      },
+    ]);
   }
 
   // Sort direction (every chart)

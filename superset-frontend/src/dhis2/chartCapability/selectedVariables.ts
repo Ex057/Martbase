@@ -27,6 +27,16 @@
 export const USE_VARIABLE_AXIS_KEY = 'dhis2_use_variable_axis';
 
 /**
+ * Phase 3 Fix #7 — "Auto-trigger on 2+ metrics" checkbox.  Backs
+ * the Data-section row that lets an author disable the implicit
+ * heuristic without flipping Data Variables to Off.  Default true
+ * (matches pre-Fix #7 behaviour); saved charts without the key
+ * continue to auto-trigger exactly as before.
+ */
+export const VARIABLE_AXIS_AUTO_TRIGGER_KEY =
+  'dhis2_variable_axis_auto_trigger';
+
+/**
  * Phase 2 Fix #5 PR A introduced two new role-assignment form keys
  * backing the Category Axis section's Series / Panel dropdowns.
  * PR B (this change) wires the Series key into the variable-axis
@@ -63,6 +73,12 @@ export function usesVariableAxis(formData: unknown): boolean {
   // period was set as x_axis).
   if (flag === 'off' || flag === false) return false;
   if (flag === 'on' || flag === true) return true;
+  // Tri-state is "auto" (or unset).  Fix #7 — the Auto-trigger
+  // checkbox lets an author opt out of the 2+ metrics heuristic
+  // explicitly.  Only honour an explicit `false`; the default
+  // (undefined / true) preserves historical behaviour so saved
+  // charts without the key still auto-trigger.
+  if (fd[VARIABLE_AXIS_AUTO_TRIGGER_KEY] === false) return false;
   const xAxisSet = (() => {
     const x = fd.x_axis;
     if (typeof x === 'string') return x.trim().length > 0;
