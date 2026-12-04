@@ -323,14 +323,43 @@ function ensureAxisAndLegendLabels(
 ): void {
   if (formData?.dhis2_fx_force_axis_legend === false) return;
 
-  const promoteAxis = (axis: Record<string, any>) => ({
-    ...axis,
-    show: axis.show !== false,
-    axisLabel: {
-      ...(axis.axisLabel || {}),
-      show: axis.axisLabel?.show !== false,
-    },
-  });
+  const promoteAxis = (axis: Record<string, any>) => {
+    const next: Record<string, any> = {
+      ...axis,
+      show: axis.show !== false,
+      axisLabel: {
+        ...(axis.axisLabel || {}),
+        show: axis.axisLabel?.show !== false,
+      },
+    };
+    // ECharts hides tick labels when:
+    //   - axisLabel.interval === 'auto' (or unset) picks a sparse set
+    //   - axisLabel.hideOverlap drops labels that collide
+    // In faceted small-multiples each facet is narrow and often has
+    // few x-values (e.g. one period).  Both defaults then hide the
+    // label entirely.  Force every tick to render on categorical
+    // axes to keep the "x-axis must always be labelled" guarantee.
+    // Time axes keep their smart interval (dates genuinely need it).
+    const t = (next as any).type;
+    const isCategoryLike = !t || t === 'category';
+    if (isCategoryLike) {
+      const iv = axis.axisLabel?.interval;
+      if (iv === undefined || iv === null || iv === 'auto') {
+        next.axisLabel = { ...next.axisLabel, interval: 0 };
+      }
+      if (axis.axisLabel?.hideOverlap !== false) {
+        // Keep labels readable at low facet widths by preferring
+        // rotation over hiding.  Default to 30° if the plugin
+        // hasn't already specified a rotation.
+        next.axisLabel = {
+          ...next.axisLabel,
+          hideOverlap: false,
+          rotate: axis.axisLabel?.rotate ?? 30,
+        };
+      }
+    }
+    return next;
+  };
   if (Array.isArray(option.xAxis)) {
     option.xAxis = option.xAxis.map(promoteAxis);
   } else if (option.xAxis && typeof option.xAxis === 'object') {
@@ -349,6 +378,29 @@ function ensureAxisAndLegendLabels(
       ? existing.map((entry: any) => ({ ...entry, show: entry.show !== false }))
       : { ...existing, show: existing.show !== false };
     option.legend = showList as any;
+  }
+
+  // Series-level labels (value above each bar).  When the x-axis is
+  // sparse or hidden (narrow facets, one-period data) the value
+  // labels are often the only way an author can read what each bar
+  // represents.  Force label.show on every series that doesn't
+  // already carry an explicit label config.
+  if (Array.isArray(option.series)) {
+    option.series = option.series.map((s: any) => {
+      if (!s || typeof s !== 'object') return s;
+      if (s.label && typeof s.label === 'object' && s.label.show === false) {
+        // Author explicitly turned labels off — respect that.
+        return s;
+      }
+      return {
+        ...s,
+        label: {
+          ...(s.label || {}),
+          show: true,
+          position: s.label?.position ?? 'top',
+        },
+      };
+    });
   }
 }
 
