@@ -1,0 +1,569 @@
+{
+  "baseline": "1962d14b55abbaf1e22ad369b5436d83d3479d21",
+  "status": "REFERENCE_ONLY_REFRESH_WP00",
+  "note": "No implementation or test execution asserted; discover actual HEAD and individual controls.",
+  "variants": [
+    {
+      "family_id": "bar",
+      "variant": "standard",
+      "legacy_keys": [
+        "echarts_timeseries_bar"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "line",
+      "variant": "straight",
+      "legacy_keys": [
+        "echarts_timeseries_line"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "line",
+      "variant": "smooth",
+      "legacy_keys": [
+        "echarts_timeseries_smooth"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "line",
+      "variant": "step",
+      "legacy_keys": [
+        "echarts_timeseries_step"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "area",
+      "variant": "standard / stacked / percent",
+      "legacy_keys": [
+        "echarts_area"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "combination",
+      "variant": "generic",
+      "legacy_keys": [
+        "echarts_timeseries"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "combination",
+      "variant": "mixed / dual axis",
+      "legacy_keys": [
+        "mixed_timeseries"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "scatter",
+      "variant": "scatter",
+      "legacy_keys": [
+        "echarts_timeseries_scatter"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "scatter",
+      "variant": "bubble",
+      "legacy_keys": [
+        "bubble_v2",
+        "bubble"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "waterfall",
+      "variant": "waterfall",
+      "legacy_keys": [
+        "waterfall"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "heatmap",
+      "variant": "matrix",
+      "legacy_keys": [
+        "heatmap_v2"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "heatmap",
+      "variant": "calendar",
+      "legacy_keys": [
+        "cal_heatmap"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "histogram",
+      "variant": "histogram",
+      "legacy_keys": [
+        "histogram_v2"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "box",
+      "variant": "box / whisker",
+      "legacy_keys": [
+        "box_plot"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "violin",
+      "variant": "violin",
+      "legacy_keys": [
+        "violin_distribution"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "parallel",
+      "variant": "parallel",
+      "legacy_keys": [
+        "para"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "radar",
+      "variant": "radar",
+      "legacy_keys": [
+        "radar"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "statistical_test",
+      "variant": "paired t-test",
+      "legacy_keys": [
+        "paired_ttest"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "control",
+      "variant": "control chart",
+      "legacy_keys": [
+        "control_chart"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "pie",
+      "variant": "pie / donut",
+      "legacy_keys": [
+        "pie"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "pie",
+      "variant": "rose / radial area",
+      "legacy_keys": [
+        "rose"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "funnel",
+      "variant": "funnel",
+      "legacy_keys": [
+        "funnel"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "hierarchy",
+      "variant": "treemap",
+      "legacy_keys": [
+        "treemap_v2"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "hierarchy",
+      "variant": "sunburst",
+      "legacy_keys": [
+        "sunburst_v2"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "hierarchy",
+      "variant": "partition",
+      "legacy_keys": [
+        "partition"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "hierarchy",
+      "variant": "tree",
+      "legacy_keys": [
+        "tree_chart"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "flow",
+      "variant": "sankey",
+      "legacy_keys": [
+        "sankey_v2"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "flow",
+      "variant": "chord",
+      "legacy_keys": [
+        "chord"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "network",
+      "variant": "graph",
+      "legacy_keys": [
+        "graph_chart"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "word_cloud",
+      "variant": "word cloud",
+      "legacy_keys": [
+        "word_cloud"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "cohort",
+      "variant": "cohort cascade",
+      "legacy_keys": [
+        "cohort_cascade"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "table",
+      "variant": "standard",
+      "legacy_keys": [
+        "table"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "table",
+      "variant": "advanced grid",
+      "legacy_keys": [
+        "ag-grid-table"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "table",
+      "variant": "time-oriented",
+      "legacy_keys": [
+        "time_table"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "pivot",
+      "variant": "cross-tab",
+      "legacy_keys": [
+        "pivot_table_v2"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "pivot",
+      "variant": "period pivot",
+      "legacy_keys": [
+        "time_pivot"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "template",
+      "variant": "Handlebars",
+      "legacy_keys": [
+        "handlebars"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "kpi",
+      "variant": "single value",
+      "legacy_keys": [
+        "big_number_total"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "kpi",
+      "variant": "trend",
+      "legacy_keys": [
+        "big_number"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "kpi",
+      "variant": "period comparison",
+      "legacy_keys": [
+        "pop_kpi"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "kpi",
+      "variant": "measure comparison",
+      "legacy_keys": [
+        "comparison_kpi"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "performance",
+      "variant": "radial gauge",
+      "legacy_keys": [
+        "gauge_chart"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "performance",
+      "variant": "bullet",
+      "legacy_keys": [
+        "bullet"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "metric_display",
+      "variant": "ticker",
+      "legacy_keys": [
+        "marquee_kpi"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "metric_display",
+      "variant": "slideshow",
+      "legacy_keys": [
+        "slideshow"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "metric_display",
+      "variant": "summary",
+      "legacy_keys": [
+        "summary"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "ranked_variance",
+      "variant": "ranked variance",
+      "legacy_keys": [
+        "ranked_variance"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "inventory",
+      "variant": "stock status",
+      "legacy_keys": [
+        "stock_status"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "gantt",
+      "variant": "timeline",
+      "legacy_keys": [
+        "gantt_chart"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "population",
+      "variant": "age / sex",
+      "legacy_keys": [
+        "age_sex_pyramid"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "small_multiples",
+      "variant": "faceted child charts",
+      "legacy_keys": [
+        "small_multiples"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "time_analysis",
+      "variant": "period change",
+      "legacy_keys": [
+        "compare"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "time_analysis",
+      "variant": "horizon bands",
+      "legacy_keys": [
+        "horizon"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "map",
+      "variant": "organisation unit geography",
+      "legacy_keys": [
+        "dhis2_map"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "map",
+      "variant": "administrative boundary geography",
+      "legacy_keys": [
+        "ug_maps"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "map",
+      "variant": "multilayer",
+      "legacy_keys": [
+        "vital_maps",
+        "deck_multi"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "map",
+      "variant": "chart overlay",
+      "legacy_keys": [
+        "cartodiagram"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "map",
+      "variant": "country boundaries",
+      "legacy_keys": [
+        "country_map"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "map",
+      "variant": "world boundaries",
+      "legacy_keys": [
+        "world_map"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "map",
+      "variant": "point / cluster",
+      "legacy_keys": [
+        "mapbox"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "map",
+      "variant": "arc",
+      "legacy_keys": [
+        "deck_arc"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "map",
+      "variant": "GeoJSON",
+      "legacy_keys": [
+        "deck_geojson"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "map",
+      "variant": "grid",
+      "legacy_keys": [
+        "deck_grid"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "map",
+      "variant": "hexagon",
+      "legacy_keys": [
+        "deck_hex"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "map",
+      "variant": "density heatmap",
+      "legacy_keys": [
+        "deck_heatmap"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "map",
+      "variant": "path",
+      "legacy_keys": [
+        "deck_path"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "map",
+      "variant": "polygon",
+      "legacy_keys": [
+        "deck_polygon"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "map",
+      "variant": "scatter",
+      "legacy_keys": [
+        "deck_scatter"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "map",
+      "variant": "screen grid",
+      "legacy_keys": [
+        "deck_screengrid"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "family_id": "map",
+      "variant": "contour",
+      "legacy_keys": [
+        "deck_contour"
+      ],
+      "status": "NOT_STARTED"
+    }
+  ]
+}
