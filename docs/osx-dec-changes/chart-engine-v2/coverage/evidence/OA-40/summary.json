@@ -1,0 +1,128 @@
+{
+  "generated_at": "2026-12-04T19:12:05.961Z",
+  "total": 10,
+  "passed": 8,
+  "failed": 2,
+  "results": [
+    {
+      "scenario": "T01_trend_linear",
+      "slice": 162,
+      "slice_name": "Test period series",
+      "viz_type": "echarts_timeseries_bar",
+      "errors": [],
+      "canvases": 1,
+      "echartsRoots": 1,
+      "rendered": true,
+      "ok": true,
+      "screenshot": "/Users/stephocay/projects/hispuganda/dhis2-superset/docs/osx-dec-changes/chart-engine-v2/coverage/evidence/OA-40/T01_trend_linear.png"
+    },
+    {
+      "scenario": "T06_cumulative",
+      "slice": 162,
+      "slice_name": "Test period series",
+      "viz_type": "echarts_timeseries_bar",
+      "errors": [],
+      "canvases": 1,
+      "echartsRoots": 1,
+      "rendered": true,
+      "ok": true,
+      "screenshot": "/Users/stephocay/projects/hispuganda/dhis2-superset/docs/osx-dec-changes/chart-engine-v2/coverage/evidence/OA-40/T06_cumulative.png"
+    },
+    {
+      "scenario": "T12_axis_range",
+      "slice": 162,
+      "slice_name": "Test period series",
+      "viz_type": "echarts_timeseries_bar",
+      "errors": [],
+      "canvases": 1,
+      "echartsRoots": 1,
+      "rendered": true,
+      "ok": true,
+      "screenshot": "/Users/stephocay/projects/hispuganda/dhis2-superset/docs/osx-dec-changes/chart-engine-v2/coverage/evidence/OA-40/T12_axis_range.png"
+    },
+    {
+      "scenario": "T14_reference_lines",
+      "slice": 162,
+      "slice_name": "Test period series",
+      "viz_type": "echarts_timeseries_bar",
+      "errors": [],
+      "canvases": 1,
+      "echartsRoots": 1,
+      "rendered": true,
+      "ok": true,
+      "screenshot": "/Users/stephocay/projects/hispuganda/dhis2-superset/docs/osx-dec-changes/chart-engine-v2/coverage/evidence/OA-40/T14_reference_lines.png"
+    },
+    {
+      "scenario": "T16_labels_off",
+      "slice": 162,
+      "slice_name": "Test period series",
+      "viz_type": "echarts_timeseries_bar",
+      "errors": [],
+      "canvases": 1,
+      "echartsRoots": 1,
+      "rendered": true,
+      "ok": true,
+      "screenshot": "/Users/stephocay/projects/hispuganda/dhis2-superset/docs/osx-dec-changes/chart-engine-v2/coverage/evidence/OA-40/T16_labels_off.png"
+    },
+    {
+      "scenario": "T17_responsive_legend_on",
+      "slice": 162,
+      "slice_name": "Test period series",
+      "viz_type": "echarts_timeseries_bar",
+      "errors": [],
+      "canvases": 1,
+      "echartsRoots": 1,
+      "rendered": true,
+      "ok": true,
+      "screenshot": "/Users/stephocay/projects/hispuganda/dhis2-superset/docs/osx-dec-changes/chart-engine-v2/coverage/evidence/OA-40/T17_responsive_legend_on.png"
+    },
+    {
+      "scenario": "T23_outlier_iqr",
+      "slice": 162,
+      "slice_name": "Test period series",
+      "viz_type": "echarts_timeseries_bar",
+      "errors": [],
+      "canvases": 1,
+      "echartsRoots": 1,
+      "rendered": true,
+      "ok": true,
+      "screenshot": "/Users/stephocay/projects/hispuganda/dhis2-superset/docs/osx-dec-changes/chart-engine-v2/coverage/evidence/OA-40/T23_outlier_iqr.png"
+    },
+    {
+      "scenario": "T18_palette_font",
+      "slice": 162,
+      "slice_name": "Test period series",
+      "viz_type": "echarts_timeseries_bar",
+      "errors": [],
+      "canvases": 1,
+      "echartsRoots": 1,
+      "rendered": true,
+      "ok": true,
+      "screenshot": "/Users/stephocay/projects/hispuganda/dhis2-superset/docs/osx-dec-changes/chart-engine-v2/coverage/evidence/OA-40/T18_palette_font.png"
+    },
+    {
+      "scenario": "T20_pivot_row_totals",
+      "slice": 90,
+      "slice_name": "Pivot Table",
+      "viz_type": "pivot_table_v2",
+      "errors": [],
+      "canvases": 0,
+      "echartsRoots": 0,
+      "rendered": false,
+      "ok": false,
+      "screenshot": "/Users/stephocay/projects/hispuganda/dhis2-superset/docs/osx-dec-changes/chart-engine-v2/coverage/evidence/OA-40/T20_pivot_row_totals.png"
+    },
+    {
+      "scenario": "T24_pie_percent",
+      "slice": 150,
+      "slice_name": "Work Location Preference",
+      "viz_type": "pie",
+      "errors": [],
+      "canvases": 0,
+      "echartsRoots": 0,
+      "rendered": false,
+      "ok": false,
+      "screenshot": "/Users/stephocay/projects/hispuganda/dhis2-superset/docs/osx-dec-changes/chart-engine-v2/coverage/evidence/OA-40/T24_pie_percent.png"
+    }
+  ]
+}
