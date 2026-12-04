@@ -17,7 +17,10 @@
  */
 
 import { t } from '@superset-ui/core';
-import type { VizFlags } from 'src/dhis2/chartCapability';
+import {
+  type VizFlags,
+  supportsCartesianAxesFromFlags,
+} from 'src/dhis2/chartCapability';
 import { ENHANCED_FORM_KEYS } from '../types';
 import { getVocabularyFromFlags, type VizVocabulary } from '../vocabulary';
 
@@ -27,18 +30,12 @@ export function buildAxesSection(
   flags: VizFlags,
   vocab: VizVocabulary = getVocabularyFromFlags(flags),
 ): any | null {
-  // OA-16 / FX-035 — unknown viz_types fail closed.  Emitting axes
-  // against a viz_type whose semantics we don't know risks surfacing
-  // controls with no backing transformProps consumer.
-  if (flags.isUnknown) return null;
-  if (
-    flags.isPartOfWhole ||
-    flags.isSingleValue ||
-    flags.isPivotTable ||
-    flags.isOutlierType
-  ) {
-    return null;
-  }
+  // OA-20 / FX-007 — gate by the shared positive capability so
+  // map, presentational and (via OA-16) unknown viz_types are also
+  // excluded.  The previous negative list omitted maps + summary +
+  // marquee, which silently surfaced an Axes section on charts
+  // that had no cartesian axes to configure.
+  if (!supportsCartesianAxesFromFlags(flags)) return null;
 
   const rows: any[] = [];
 

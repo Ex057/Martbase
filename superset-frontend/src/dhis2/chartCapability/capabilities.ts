@@ -123,6 +123,32 @@ export function isTabularVizType(vizType: string): boolean {
 }
 
 /**
+ * OA-20 / FX-007 — positive helper used both by `deriveCapabilities`
+ * and by the Axes section builder.  A viz_type supports a cartesian
+ * axis when its flags DO NOT carry any of the "no-axes" markers.
+ *
+ * Audit §3 FX-007: "Axes section excludes only selected families;
+ * ordinary table/map/presentational/unknown types may receive axes
+ * (E10). Gate by actual axes."  Current negative gate omitted map +
+ * presentational — adding them here closes the gap.
+ *
+ * Takes flags (not a viz_type) so the Axes section builder can call
+ * it directly without a second registry lookup.  Callers that have
+ * a viz_type string can resolve via getFlagsForVizType first.
+ */
+export function supportsCartesianAxesFromFlags(flags: VizFlags): boolean {
+  if (flags.isUnknown) return false;
+  return (
+    !flags.isSingleValue &&
+    !flags.isPartOfWhole &&
+    !flags.isPivotTable &&
+    !flags.isOutlierType &&
+    !flags.isMap &&
+    !flags.isPresentational
+  );
+}
+
+/**
  * Derive the positive capability set for a viz_type.  Pure function
  * of (vizType, flags) — no I/O.  Filter plugins get the empty set;
  * unknown / unregistered types also get empty (OA-16 fail-closed
@@ -189,17 +215,10 @@ export function deriveCapabilities(
   const supportsLimits =
     !flags.isSingleValue && !flags.isMap && !flags.isPresentational;
 
-  // supportsNumericAxis: axes section applies — same families as
-  // the Axes section builder's positive gate, kept in sync here
-  // so a client can check the capability without rebuilding the
-  // section.
-  const supportsNumericAxis =
-    !flags.isSingleValue &&
-    !flags.isPartOfWhole &&
-    !flags.isPivotTable &&
-    !flags.isOutlierType &&
-    !flags.isMap &&
-    !flags.isPresentational;
+  // supportsNumericAxis: axes section applies.  Delegate to the
+  // shared positive helper so this stays in lockstep with the Axes
+  // section builder — a change in one place reflects everywhere.
+  const supportsNumericAxis = supportsCartesianAxesFromFlags(flags);
 
   // supportsCompletionFilter: any query-driven chart (not a filter
   // plugin, not a pure template).  Even single-value KPIs query
