@@ -272,6 +272,38 @@ export function readRegressionLoessSpan(formData: FormData): number {
 }
 
 /**
+ * OA-08 / FX-003 — resolve `dhis2_fx_aggregation_type` to a canonical
+ * enum.  'default' means pass through; the others map to uppercase
+ * SQL aggregates in applyAggregationOverride.
+ */
+export function readAggregationType(
+  formData: FormData,
+):
+  | 'default'
+  | 'sum'
+  | 'avg'
+  | 'count'
+  | 'min'
+  | 'max'
+  | 'stddev'
+  | 'variance' {
+  const f = fd(formData);
+  const raw = f[ENHANCED_FORM_KEYS.aggregationType];
+  if (
+    raw === 'sum' ||
+    raw === 'avg' ||
+    raw === 'count' ||
+    raw === 'min' ||
+    raw === 'max' ||
+    raw === 'stddev' ||
+    raw === 'variance'
+  ) {
+    return raw;
+  }
+  return 'default';
+}
+
+/**
  * OA-07 / FX-002 — resolve `dhis2_fx_cumulative_values` to a boolean.
  * Running totals are a shape-stage transform: each eligible numeric
  * series' data is rewritten in-place to its running sum.  Default

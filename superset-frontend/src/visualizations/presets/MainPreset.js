@@ -108,6 +108,7 @@ import {
   applyChartEnhancementsGlobally,
   applyPanelFacetsGlobally,
   applyFacetedTransformPropsGlobally,
+  applyAggregationOverrideGlobally,
 } from 'src/dhis2/chartEnhancements';
 
 export default class MainPreset extends Preset {
@@ -253,6 +254,10 @@ export default class MainPreset extends Preset {
     // __dhis2_facets prop bag), then component (consumes it).
     applyFacetedTransformPropsGlobally();
     applyPanelFacetsGlobally();
+    // OA-08 / FX-003 — wrap every plugin's buildQuery so the author's
+    // `dhis2_fx_aggregation_type` override rewrites simple metrics
+    // before the query is assembled.  Idempotent; safe to re-run.
+    applyAggregationOverrideGlobally();
     return this;
   }
 }

@@ -17,6 +17,8 @@ export * from './withEnhancedControls';
 export * from './applyGlobally';
 export * from './applyPanelFacetsGlobally';
 export * from './applyFacetedTransformProps';
+export * from './aggregation/applyAggregationOverride';
+export * from './aggregation/applyAggregationOverrideGlobally';
 export * from './withPanelFacets';
 export { default as ChartExportMenu } from './ChartExportMenu';
 export { default as ChartTitleBlock } from './ChartTitleBlock';

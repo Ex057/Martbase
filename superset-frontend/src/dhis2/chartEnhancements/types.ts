@@ -49,6 +49,24 @@ export type PerMetricColor = {
 
 export type InteractionMode = 'tooltip' | 'click' | 'cross_filter' | 'drill';
 
+/**
+ * OA-08 / FX-003 — canonical aggregation override values.  'default'
+ * means "respect the metric's own aggregate"; the others override at
+ * query-grain for simple metrics only.  Saved and adhoc-SQL metrics
+ * emit a diagnostic instead of being silently rewritten.  Stddev and
+ * variance follow the SAMPLE-population convention (STDDEV_SAMP,
+ * VAR_SAMP) matching Superset's backend defaults.
+ */
+export type AggregationType =
+  | 'default'
+  | 'sum'
+  | 'avg'
+  | 'count'
+  | 'min'
+  | 'max'
+  | 'stddev'
+  | 'variance';
+
 export type ExportFormat = 'csv' | 'png' | 'svg' | 'json';
 
 export type EnhancedOptions = {
