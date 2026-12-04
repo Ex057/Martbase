@@ -109,6 +109,7 @@ import {
   applyPanelFacetsGlobally,
   applyFacetedTransformPropsGlobally,
   applyAggregationOverrideGlobally,
+  applyCompletedOnlyGlobally,
 } from 'src/dhis2/chartEnhancements';
 
 export default class MainPreset extends Preset {
@@ -258,6 +259,10 @@ export default class MainPreset extends Preset {
     // `dhis2_fx_aggregation_type` override rewrites simple metrics
     // before the query is assembled.  Idempotent; safe to re-run.
     applyAggregationOverrideGlobally();
+    // OA-09 / FX-004 — wrap every plugin's buildQuery so the author's
+    // `dhis2_fx_completed_only` adds a filter on an authoritative
+    // completion column when (and only when) the dataset carries one.
+    applyCompletedOnlyGlobally();
     return this;
   }
 }

@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-04T10:22:07.324Z",
-  "head": "14908988a257bcb2cca58c2f57b7b899091e337d",
+  "generated_at": "2026-12-04T11:08:38.762Z",
+  "head": "7e8e0bd49abe00d1ed39a526905680bf886b92be",
   "tool": "tools/chart-engine-v2/inventory-options.mjs",
   "canonical_key_count": 60,
   "extra_key_count": 10,
-  "scanned_file_count": 2950,
+  "scanned_file_count": 2953,
   "summary": {
     "WIRED": 15,
-    "SHARED_APPLY_ONLY": 7,
+    "SHARED_APPLY_ONLY": 8,
     "READER_ONLY": 6,
-    "DECLARED_NO_CONSUMER": 40,
+    "DECLARED_NO_CONSUMER": 39,
     "UNDECLARED": 2,
     "ORPHAN": 0
   },
@@ -130,9 +130,9 @@
     },
     {
       "key": "dhis2_fx_completed_only",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "declaration_count": 2,
-      "reader_count": 0
+      "reader_count": 1
     },
     {
       "key": "dhis2_fx_skip_rounding",
@@ -1386,29 +1386,37 @@
     "dhis2_fx_completed_only": {
       "camel": "completedOnly",
       "snake": "dhis2_fx_completed_only",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "counts": {
         "declaration": 2,
-        "reader": 0,
+        "reader": 1,
         "query": 0,
         "transform": 0,
-        "shared_apply": 0,
-        "test": 0,
+        "shared_apply": 1,
+        "test": 1,
         "docs": 0,
-        "other": 0
+        "other": 1
       },
       "files": {
         "declaration": [
           "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts",
           "superset-frontend/src/dhis2/chartEnhancements/types.ts"
         ],
-        "reader": [],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
         "query": [],
         "transform": [],
-        "shared_apply": [],
-        "test": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/completion/applyCompletedOnly.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/completion/applyCompletedOnly.test.ts"
+        ],
         "docs": [],
-        "other": []
+        "other": [
+          "superset-frontend/src/visualizations/presets/MainPreset.js"
+        ]
       }
     },
     "dhis2_fx_skip_rounding": {
@@ -3002,6 +3010,7 @@
       "dhis2_fx_chart_title",
       "dhis2_fx_chart_title_align",
       "dhis2_fx_chart_title_color",
+      "dhis2_fx_completed_only",
       "dhis2_fx_cumulative_values",
       "dhis2_fx_data_labels",
       "dhis2_fx_density",
@@ -3604,7 +3613,14 @@
       "dhis2_fx_font_size"
     ],
     "superset-frontend/src/visualizations/presets/MainPreset.js": [
-      "dhis2_fx_aggregation_type"
+      "dhis2_fx_aggregation_type",
+      "dhis2_fx_completed_only"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/completion/applyCompletedOnly.test.ts": [
+      "dhis2_fx_completed_only"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/completion/applyCompletedOnly.ts": [
+      "dhis2_fx_completed_only"
     ],
     "superset-frontend/plugins/plugin-chart-echarts/src/Graph/constants.ts": [
       "dhis2_fx_font_size",

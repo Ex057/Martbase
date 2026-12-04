@@ -23,6 +23,7 @@ import { t } from '@superset-ui/core';
 import type { VizFlags } from 'src/dhis2/chartCapability';
 import { ENHANCED_FORM_KEYS } from '../types';
 import { getVocabularyFromFlags, type VizVocabulary } from '../vocabulary';
+import { hasCompletionColumn } from '../completion/completionMetadata';
 
 const DATA_SECTION_MARKER = '__dhis2_data_section__';
 
@@ -257,7 +258,27 @@ export function buildDataSection(
         label: t('Completed records only'),
         renderTrigger: false,
         default: false,
-        description: t('Exclude in-progress/unapproved records.'),
+        description: t(
+          'Exclude in-progress/unapproved records.  Requires the dataset to carry an authoritative completion column (e.g. `completed`).',
+        ),
+        // OA-09 / FX-004 — disable when the dataset carries no
+        // authoritative completion column, instead of silently
+        // offering a checkbox that produces no filter.  The audit
+        // §3 explicitly warns against conflating statuses — so we
+        // never guess which column represents completion; a dataset
+        // must declare a canonical name (completionMetadata.ts).
+        mapStateToProps: (state: any) => {
+          const ds = state?.datasource ?? null;
+          const eligible = hasCompletionColumn(ds);
+          return {
+            disabled: !eligible,
+            description: eligible
+              ? t('Exclude in-progress/unapproved records.')
+              : t(
+                  'This dataset carries no completion column, so the filter cannot be applied.  Add a `completed` column to enable.',
+                ),
+          };
+        },
       },
     },
     {

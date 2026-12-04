@@ -304,6 +304,22 @@ export function readAggregationType(
 }
 
 /**
+ * OA-09 / FX-004 — resolve `dhis2_fx_completed_only` to a boolean.
+ * Only truthy values that are not the explicit "off" sentinels
+ * (`false`, `'false'`, `0`, `null`, `undefined`) count as enabled.
+ * The query wrapper separately verifies the dataset actually carries
+ * a completion column before emitting a filter — the checkbox alone
+ * never produces a filter against a dataset that lacks completion
+ * metadata.
+ */
+export function readCompletedOnly(formData: FormData): boolean {
+  const f = fd(formData);
+  const raw = f[ENHANCED_FORM_KEYS.completedOnly];
+  if (raw === false || raw === 'false' || raw === 0 || raw == null) return false;
+  return Boolean(raw);
+}
+
+/**
  * OA-07 / FX-002 — resolve `dhis2_fx_cumulative_values` to a boolean.
  * Running totals are a shape-stage transform: each eligible numeric
  * series' data is rewritten in-place to its running sum.  Default

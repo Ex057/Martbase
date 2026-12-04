@@ -18,7 +18,15 @@ export * from './applyGlobally';
 export * from './applyPanelFacetsGlobally';
 export * from './applyFacetedTransformProps';
 export * from './aggregation/applyAggregationOverride';
-export * from './aggregation/applyAggregationOverrideGlobally';
+export {
+  applyAggregationOverrideGlobally,
+} from './aggregation/applyAggregationOverrideGlobally';
+export * from './completion/completionMetadata';
+export {
+  applyCompletedOnly,
+  applyCompletedOnlyGlobally,
+  type CompletionDiagnostic,
+} from './completion/applyCompletedOnly';
 export * from './withPanelFacets';
 export { default as ChartExportMenu } from './ChartExportMenu';
 export { default as ChartTitleBlock } from './ChartTitleBlock';
