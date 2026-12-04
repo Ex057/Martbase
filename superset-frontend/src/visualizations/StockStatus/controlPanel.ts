@@ -19,7 +19,6 @@
 import { t } from '@superset-ui/core';
 import {
   ControlPanelConfig,
-  D3_FORMAT_OPTIONS,
   sharedControls,
 } from '@superset-ui/chart-controls';
 import { dhis2DataFiltersSection } from 'src/explore/components/controls/DHIS2ColumnFilterControl/shared';
@@ -161,19 +160,9 @@ const config: ControlPanelConfig = {
               renderTrigger: true,
             },
           },
-          {
-            name: 'density_tier',
-            config: {
-              type: 'SelectControl',
-              label: t('Density'),
-              default: 'compact',
-              choices: [
-                ['compact', t('Compact')],
-                ['standard', t('Standard')],
-              ],
-              renderTrigger: true,
-            },
-          },
+          // density_tier row removed in Phase 3 Fix #6 fold —
+          // shared Style's Display density owns it via
+          // dhis2_fx_density + normalizeDensityTier.
         ],
         [
           {
@@ -279,29 +268,10 @@ const config: ControlPanelConfig = {
             },
           },
         ],
-        [
-          {
-            name: 'value_format',
-            config: {
-              type: 'SelectControl',
-              freeform: true,
-              label: t('Number Format'),
-              default: 'SMART_NUMBER',
-              choices: D3_FORMAT_OPTIONS,
-              renderTrigger: true,
-            },
-          },
-          {
-            name: 'null_value_text',
-            config: {
-              type: 'TextControl',
-              label: t('Null Value Text'),
-              description: t('Text to display for null or missing values'),
-              default: '–',
-              renderTrigger: true,
-            },
-          },
-        ],
+        // Phase 3 Fix #6 — value_format and null_value_text rows
+        // removed; the shared Style section now owns both.  Saved
+        // charts keep rendering via resolveNullDisplayText's
+        // fallback to the legacy ``null_value_text`` form key.
       ],
     },
   ],

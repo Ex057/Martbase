@@ -26,24 +26,111 @@
 
 export const USE_VARIABLE_AXIS_KEY = 'dhis2_use_variable_axis';
 
+/**
+ * Phase 3 Fix #7 — "Auto-trigger on 2+ metrics" checkbox.  Backs
+ * the Data-section row that lets an author disable the implicit
+ * heuristic without flipping Data Variables to Off.  Default true
+ * (matches pre-Fix #7 behaviour); saved charts without the key
+ * continue to auto-trigger exactly as before.
+ */
+export const VARIABLE_AXIS_AUTO_TRIGGER_KEY =
+  'dhis2_variable_axis_auto_trigger';
+
+/**
+ * Phase 2 Fix #5 PR A introduced two new role-assignment form keys
+ * backing the Category Axis section's Series / Panel dropdowns.
+ * PR B (this change) wires the Series key into the variable-axis
+ * bridge. The Panel key is still inert; its facet renderer ships
+ * in PR C.
+ */
+export const SERIES_DIMENSION_KEY = 'dhis2_series_dimension';
+export const SERIES_DIM_AUTO = '__auto__';
+export const SERIES_DIM_METRIC_NAMES = '__metric_names__';
+
+/**
+ * CE-002 — category axis composition is now independent of the
+ * series/breakdown role.  The key lives on the Category Axis
+ * section; values match
+ * ``src/dhis2/chartEnhancements/sections/categoryAxisSection.ts``.
+ */
+export const CATEGORY_MODE_KEY = 'dhis2_category_mode';
+export const CATEGORY_MODE_AUTO = 'auto';
+export const CATEGORY_MODE_DIMENSION = 'dimension';
+export const CATEGORY_MODE_METRIC_NAMES = 'metric_names';
+/**
+ * Sentinel for "never fire the variable-axis reshape".  Used by
+ * the legacy-tri-state → series_dim migration (hydrateExplore) to
+ * mirror saved ``dhis2_use_variable_axis='off'`` into the Series
+ * / Legend dropdown so the UI reflects the actual render.  Authors
+ * can also pick it explicitly when they want to force
+ * "metrics stay as series regardless of auto-trigger".
+ */
+export const SERIES_DIM_NO_SPLIT = '__no_split__';
+
 type QueryRow = Record<string, unknown>;
 
 export function usesVariableAxis(formData: unknown): boolean {
   if (!formData || typeof formData !== 'object') return false;
   const fd = formData as Record<string, unknown>;
-  const flag = fd[USE_VARIABLE_AXIS_KEY];
-  // Tri-state: 'off' / false → never; 'on' / true → always; 'auto' /
-  // undefined → auto-trigger ONLY when multiple metrics are selected
-  // AND the user hasn't already chosen an x-axis. Picking an x_axis
-  // is an explicit statement that "this dimension drives the
-  // horizontal axis"; firing the bridge in that case would hijack
-  // the user's choice and start showing their x-axis column as a
-  // series instead (bug reported: period appearing as a series when
-  // period was set as x_axis).
+
+  // Series / Legend dropdown precedence:
+  //
+  //   '__metric_names__'      → always fire (Excel rename of On)
+  //   <a specific column>     → never fire; that column is the
+  //                              series split
+  //   '__auto__' or absent    → fall through to the tri-state /
+  //                              auto heuristic below.
+  //
+  // Reason __auto__ falls through rather than overriding: Superset
+  // fills control defaults into form_data on every explore load,
+  // so a saved chart that never carried dhis2_series_dimension
+  // still arrives with ``__auto__``.  If __auto__ silently killed
+  // the legacy tri-state fallback, charts saved with tri-state=on
+  // would stop rendering in variable-axis mode even though their
+  // on-disk payload didn't change — a silent regression.  Instead,
+  // __auto__ preserves the exact pre-PR semantics (tri-state wins
+  // if set, otherwise 2+ metrics && no x_axis heuristic).  Authors
+  // who want to escape variable-axis mode pick "Metric names" or
+  // a specific column explicitly.
+  // Superset's ChartProps.convertKeysToCamelCase renames custom
+  // DHIS2 keys over the chart boundary: dhis2_series_dimension →
+  // dhis2SeriesDimension, dhis2_use_variable_axis →
+  // dhis2UseVariableAxis, x_axis → xAxis.  The helper runs in BOTH
+  // contexts (pre-render buildQuery + post-render transformProps),
+  // so check both spellings on every key and prefer the explicit
+  // snake_case when both are present.
+  const dualRead = (snake: string, camel: string) =>
+    fd[snake] ?? fd[camel];
+
+  // CE-002 — the Category Axis section owns an independent
+  // ``dhis2_category_mode`` dropdown that decides whether the
+  // X-axis is metric names, a dimension, or Auto.  When the
+  // author sets Metric names, variable-axis mode fires
+  // unconditionally — the Break down by control never has to
+  // "steal" the category role again.
+  const categoryMode = dualRead(CATEGORY_MODE_KEY, 'dhis2CategoryMode');
+  if (categoryMode === CATEGORY_MODE_METRIC_NAMES) return true;
+  if (categoryMode === CATEGORY_MODE_DIMENSION) {
+    // Explicit "use the x_axis dimension" — never fire variable-axis.
+    return false;
+  }
+  // CATEGORY_MODE_AUTO (default) falls through to the series/
+  // tri-state logic below so legacy saved charts behave unchanged.
+
+  const seriesDim = dualRead(SERIES_DIMENSION_KEY, 'dhis2SeriesDimension');
+  if (typeof seriesDim === 'string' && seriesDim.length > 0) {
+    if (seriesDim === SERIES_DIM_METRIC_NAMES) return true;
+    if (seriesDim === SERIES_DIM_NO_SPLIT) return false;
+    if (seriesDim !== SERIES_DIM_AUTO) return false;
+  }
+
+  const flag = dualRead(USE_VARIABLE_AXIS_KEY, 'dhis2UseVariableAxis');
   if (flag === 'off' || flag === false) return false;
   if (flag === 'on' || flag === true) return true;
+  if (dualRead(VARIABLE_AXIS_AUTO_TRIGGER_KEY, 'dhis2VariableAxisAutoTrigger') === false)
+    return false;
   const xAxisSet = (() => {
-    const x = fd.x_axis;
+    const x = dualRead('x_axis', 'xAxis');
     if (typeof x === 'string') return x.trim().length > 0;
     if (x && typeof x === 'object') {
       const name = (x as Record<string, unknown>).column_name;
@@ -54,6 +141,40 @@ export function usesVariableAxis(formData: unknown): boolean {
   if (xAxisSet) return false;
   const metrics = Array.isArray(fd.metrics) ? fd.metrics : [];
   return metrics.length > 1;
+}
+
+/**
+ * Return the column name the author picked as the Series role, or
+ * null for Auto / Metric names / unset.  Callers patch this into
+ * ``groupby`` before query time so the plugin sees the field as
+ * the series split.
+ */
+/**
+ * Reserved sentinel values for the Series / Legend role that are
+ * NOT physical dataset columns.  Keep in one place so every helper
+ * (pickedSeriesDimension, normaliseRoleValue in panelAndSeriesShaping,
+ * query builders, legend formatters) can use the same guard.
+ */
+export const SERIES_ROLE_SENTINELS: ReadonlySet<string> = new Set([
+  SERIES_DIM_AUTO,
+  SERIES_DIM_METRIC_NAMES,
+  SERIES_DIM_NO_SPLIT,
+]);
+
+export function isSeriesRoleSentinel(value: unknown): boolean {
+  return typeof value === 'string' && SERIES_ROLE_SENTINELS.has(value);
+}
+
+export function pickedSeriesDimension(formData: unknown): string | null {
+  if (!formData || typeof formData !== 'object') return null;
+  const fd = formData as Record<string, unknown>;
+  // Dual snake/camel read — Superset camelCases custom keys over
+  // the chart boundary.  Snake-case is checked first because the
+  // pre-render buildQuery path still sees the original key.
+  const seriesDim = fd[SERIES_DIMENSION_KEY] ?? fd.dhis2SeriesDimension;
+  if (typeof seriesDim !== 'string' || !seriesDim.length) return null;
+  if (isSeriesRoleSentinel(seriesDim)) return null;
+  return seriesDim;
 }
 
 /**
@@ -219,22 +340,98 @@ export function preprocessForVariableAxis<T extends { formData: any; queriesData
   if (metrics.length < 2) return chartProps;
 
   const metricLabels = metrics.map(labelForMetric).filter(Boolean);
-  const rawRows: QueryRow[] =
+  let rawRows: QueryRow[] =
     chartProps.queriesData?.[0]?.data && Array.isArray(chartProps.queriesData[0].data)
       ? (chartProps.queriesData[0].data as QueryRow[])
       : [];
 
-  // The reshape only makes sense when each metric label is a direct
-  // column key in the raw rows. When the backend pivoted beforehand
-  // (x_axis + groupby set → column names like "m1, Acholi" instead of
-  // "m1"), we can't find the raw metric values and the reshape
-  // produces all-null points, yielding a blank chart. Bail out in
-  // that case — the author's current layout is already using the
-  // pivoted response, nothing to pivot a second time.
+  // Backend already pivoted? When x_axis + groupby are both set the
+  // query returns rows with compound column names like "m1, Acholi",
+  // "m2, Ankole" instead of the raw metric labels. Un-pivot in place
+  // so the rest of the reshape (which expects raw metric keys) works
+  // and the author's ON choice renders metric-names-as-category as
+  // promised. Each (x_axis, metric) combo becomes one output row and
+  // every dim value becomes a column.
   if (rawRows[0] && metricLabels.length > 0) {
-    const rowKeys = new Set(Object.keys(rawRows[0]));
-    const anyMetricFound = metricLabels.some(label => rowKeys.has(label));
-    if (!anyMetricFound) return chartProps;
+    const rowKeys = Object.keys(rawRows[0]);
+    const rowKeySet = new Set(rowKeys);
+    const anyMetricFound = metricLabels.some(label => rowKeySet.has(label));
+    if (!anyMetricFound) {
+      // Look for compound columns prefixed by a metric label and
+      // suffixed with ", <dimvalue>" — the pivotOperator convention.
+      const compoundByMetric = new Map<
+        string,
+        Array<{ column: string; dim: string }>
+      >();
+      metricLabels.forEach(label => compoundByMetric.set(label, []));
+      rowKeys.forEach(key => {
+        for (const label of metricLabels) {
+          const prefix = `${label}, `;
+          if (key.startsWith(prefix)) {
+            const dim = key.slice(prefix.length);
+            compoundByMetric.get(label)!.push({ column: key, dim });
+            break;
+          }
+        }
+      });
+      const totalCompound = Array.from(compoundByMetric.values()).reduce(
+        (n, arr) => n + arr.length,
+        0,
+      );
+      if (totalCompound === 0) {
+        // Backend didn't use the compound naming — bail out, nothing
+        // we can map safely.
+        return chartProps;
+      }
+      // Un-pivot into LONG format: one row per (input × metric × dim
+      // value). Each output row has the raw metric label as a key
+      // with its scalar value, plus a dim-column (from formData's
+      // groupby) that carries the dim value. That's the shape the
+      // WIDE-reshape path below expects — groupby values on a single
+      // key it can group on.
+      const groupbySource =
+        (formData as Record<string, unknown>).groupby ??
+        (formData as Record<string, unknown>).groupby_rows;
+      const groupbyCols = Array.isArray(groupbySource)
+        ? (groupbySource as unknown[])
+            .map(g => {
+              if (typeof g === 'string') return g;
+              if (g && typeof g === 'object') {
+                return (
+                  (g as Record<string, unknown>).label ||
+                  (g as Record<string, unknown>).column_name ||
+                  ''
+                );
+              }
+              return '';
+            })
+            .filter((g): g is string => typeof g === 'string' && !!g)
+        : [];
+      const dimColumn = groupbyCols[0] || 'dim';
+      const unpivoted: QueryRow[] = [];
+      for (const inputRow of rawRows) {
+        for (const label of metricLabels) {
+          const entries = compoundByMetric.get(label) || [];
+          entries.forEach(({ column, dim }) => {
+            // Include every metric label as a key (nulls for others)
+            // so the downstream WIDE reshape can tell "this row
+            // doesn't carry metric X" from "this row carries 0 for
+            // metric X" and doesn't overwrite a real value with a
+            // missing one.
+            const out: QueryRow = { [dimColumn]: dim };
+            metricLabels.forEach(lbl => {
+              out[lbl] = lbl === label ? inputRow[column] : null;
+            });
+            unpivoted.push(out);
+          });
+        }
+      }
+      if (unpivoted.length > 0) {
+        rawRows = unpivoted;
+      } else {
+        return chartProps;
+      }
+    }
   }
 
   // Series keys = non-metric columns on each input row. These are the
@@ -295,7 +492,15 @@ export function preprocessForVariableAxis<T extends { formData: any; queriesData
         out[group] = null;
       }
       for (const row of rawRows) {
-        out[groupKeyFor(row)] = row[label] ?? null;
+        // Only write when the row actually carries a value for this
+        // metric. Un-pivoted long-format rows have the specific
+        // metric filled and all siblings nulled; without this guard
+        // a sibling's null would clobber the real value set by an
+        // earlier row that did carry the metric.
+        const value = row[label];
+        if (value !== undefined && value !== null) {
+          out[groupKeyFor(row)] = value;
+        }
       }
       return out;
     });

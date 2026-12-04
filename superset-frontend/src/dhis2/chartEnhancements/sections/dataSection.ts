@@ -32,46 +32,19 @@ export function buildDataSection(
 ): any | null {
   const rows: any[] = [];
 
-  // Data Variables (metric-names-as-X-axis) — visible tri-state control.
-  // Only shown on chart families where the variable-axis bridge does
-  // something meaningful: axis-oriented plugins (bar, line, area,
-  // scatter, pie, sunburst, treemap, funnel, heatmap, box plot,
-  // histogram, waterfall, cohort cascade, …). Excludes:
-  //   - isSingleValue (Big Number, Gauge, Bullet, Summary, Marquee KPI)
-  //   - isPivotTable (Pivot Table has its own row/column pivots)
-  //   - isOutlierType (outlier analysis UI owns the layout)
-  //   - isMap (choropleth shading isn't axis-mappable)
-  //   - isPresentational (Summary, Marquee, Slideshow drive their own
-  //     authored layout and setting "on" would break it)
-  if (
-    !flags.isSingleValue &&
-    !flags.isPivotTable &&
-    !flags.isOutlierType &&
-    !flags.isMap &&
-    !flags.isPresentational &&
-    !flags.isMixedType
-  ) {
-    rows.push([
-      {
-        name: 'dhis2_use_variable_axis',
-        config: {
-          type: 'SelectControl',
-          label: t('Data Variables'),
-          description: t(
-            'Controls whether selected metrics become the chart\'s category axis (metrics as X-axis disaggregations) — DHIS2\'s "Data" dimension on category. Auto = activate when 2+ metrics are selected.',
-          ),
-          renderTrigger: true,
-          clearable: false,
-          default: 'auto',
-          choices: [
-            ['auto', t('Auto (activate when 2+ metrics)')],
-            ['on', t('Always use metric names as the category axis')],
-            ['off', t('Off — keep metrics as series')],
-          ],
-        },
-      },
-    ]);
-  }
+  // Data Variables tri-state and the Auto-trigger checkbox were
+  // removed in the UX cleanup.  The Series / Legend dropdown in
+  // the Category Axis section is now the single source of truth
+  // for "what drives the series split" — it covers the same three
+  // semantics (Auto / Metric names / specific column) in a cleaner
+  // way, and it sits next to the Category Axis field-role
+  // assignment where authors expect it.
+  //
+  // Backwards compat: ``usesVariableAxis`` in selectedVariables.ts
+  // continues to honour saved charts that stored
+  // ``dhis2_use_variable_axis`` (treats it as a fallback when
+  // ``dhis2_series_dimension`` is in the Auto sentinel), so no
+  // saved chart changes its render after this cleanup.
 
   // Sort direction (every chart)
   rows.push([
@@ -254,6 +227,13 @@ export function buildDataSection(
 
   return {
     label: t('Data'),
+    // Author-facing hint — renders under the section label. Intentionally
+    // short; Style tab covers cosmetics, Data tab covers data selection
+    // and field→role mapping only. Phase 1 of the Chart Options UX
+    // restructure (docs/osx-dec-changes/Chart_Options_Gap_Analysis.md).
+    description: t(
+      'Pick metrics and dimensions here. Cosmetics (colors, labels, axis titles) live on the Style tab.',
+    ),
     expanded: true,
     tabOverride: 'data',
     controlSetRows: rows,

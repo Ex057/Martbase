@@ -17,6 +17,10 @@
  * under the License.
  */
 import { getMetricLabel, getNumberFormatter, t } from '@superset-ui/core';
+import {
+  normalizeDensityTier,
+  resolveNullDisplayText,
+} from 'src/dhis2/chartEnhancements';
 import { resolveChartTitle } from 'src/utils/chartAutoSubtitle';
 import { dimensions, numericValue } from '../DHIS2Charts/roles';
 import {
@@ -38,6 +42,39 @@ const STAGE_COLORS = [
 ];
 
 import { preprocessForVariableAxis } from 'src/dhis2/chartCapability';
+
+/**
+ * Phase 3 Fix #6 fold — derive the per-element font sizes from
+ * the shared ``dhis2_fx_font_size`` form key.  The pre-fold
+ * Typography section carried two sliders (label 9–18, value
+ * 12–36) with defaults 12 / 18 — a 1.5× ratio.  The shared
+ * control offers three levels; we preserve the same ratio at
+ * each level.  Legacy per-slider values win when present so
+ * authors who tuned them before this PR keep their custom
+ * sizes.
+ */
+function resolveCascadeFontSizes(
+  fd: CohortCascadeFormData,
+): { labelFontSize: number; valueFontSize: number } {
+  const legacyLabel = (fd as any).label_font_size;
+  const legacyValue = (fd as any).value_font_size;
+  if (typeof legacyLabel === 'number' || typeof legacyValue === 'number') {
+    return {
+      labelFontSize: typeof legacyLabel === 'number' ? legacyLabel : 12,
+      valueFontSize: typeof legacyValue === 'number' ? legacyValue : 18,
+    };
+  }
+  const shared = (fd as any).dhis2_fx_font_size;
+  switch (shared) {
+    case 'small':
+      return { labelFontSize: 10, valueFontSize: 15 };
+    case 'large':
+      return { labelFontSize: 14, valueFontSize: 21 };
+    case 'normal':
+    default:
+      return { labelFontSize: 12, valueFontSize: 18 };
+  }
+}
 
 export default function transformProps(
   rawChartProps: any,
@@ -100,15 +137,32 @@ export default function transformProps(
     showValues: fd.show_values ?? true,
     barBorderRadius: fd.bar_border_radius ?? 6,
     barGap: fd.bar_gap ?? 24,
-    labelFontSize: fd.label_font_size ?? 12,
-    valueFontSize: fd.value_font_size ?? 18,
+    // Phase 3 Fix #6 fold — read from the shared fontSize form key
+    // and derive the two sizes with a 1.5× visual-hierarchy ratio.
+    // Fallback to the legacy per-slider keys keeps saved charts
+    // rendering identically for authors who tuned them before the
+    // fold.
+    ...resolveCascadeFontSizes(fd),
     percentMode: fd.percent_mode || 'cumulative',
     showDropoffEmphasis: fd.show_dropoff_emphasis ?? true,
     labelPlacement: fd.label_placement || 'outside',
     connectorStyle: fd.connector_style || 'arrow',
-    densityTier: fd.density_tier || 'standard',
+    // Phase 3 Fix #6 fold — read from the shared density form key
+    // with fallback to the legacy ``density_tier`` key so saved
+    // charts render unchanged.  normalizeDensityTier maps either
+    // to the shared ``compact / comfortable / spacious`` set.
+    densityTier: normalizeDensityTier(
+      (fd as any).dhis2_fx_density ?? fd.density_tier,
+    ),
     referenceStage,
-    nullValueText: fd.null_value_text || '–',
+    // Phase 3 Fix #6 fold — read from the shared nullDisplay form
+    // key with fallback to the legacy ``null_value_text`` so saved
+    // charts render unchanged.  resolveNullDisplayText handles the
+    // preset→glyph mapping and the freeform passthrough.
+    nullValueText: resolveNullDisplayText(
+      fd.dhis2_fx_null_display ?? fd.null_value_text,
+      '–',
+    ),
     chartTitle: resolveChartTitle(chartProps.rawFormData),
   };
 }

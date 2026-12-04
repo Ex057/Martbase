@@ -139,6 +139,108 @@ export const hydrateExplore =
       }
     }
 
+    // DHIS2 Dimensions ⇄ Category Axis dedup.
+    //
+    // When a chart's x_axis column also appears in ``groupby``, the
+    // backend ends up GROUPing by it twice.  pivotOperator then
+    // emits compound column names like ``metric, <x_val>, <dim_val>``
+    // that the ECharts timeseries plugin can't resolve — the chart
+    // crashes with "Referenced columns not available in DataFrame".
+    //
+    // The UI's Dimensions picker is the author's "friendly" column
+    // list; the Category Axis column is already in the backend
+    // GROUP BY via x_axis.  Strip the duplicate so what the author
+    // sees matches what the backend queries.
+    const xAxis = (initialFormData as any).x_axis;
+    const xAxisName =
+      typeof xAxis === 'string'
+        ? xAxis
+        : xAxis && typeof xAxis === 'object'
+          ? (xAxis as any).column_name ||
+            (xAxis as any).label ||
+            (xAxis as any).sqlExpression
+          : null;
+    if (xAxisName && Array.isArray((initialFormData as any).groupby)) {
+      const nameOf = (entry: unknown) => {
+        if (typeof entry === 'string') return entry;
+        if (entry && typeof entry === 'object') {
+          const o = entry as any;
+          return o.column_name || o.label || o.sqlExpression || '';
+        }
+        return '';
+      };
+      const filtered = ((initialFormData as any).groupby as unknown[]).filter(
+        entry => nameOf(entry) !== xAxisName,
+      );
+      if (filtered.length !== (initialFormData as any).groupby.length) {
+        (initialFormData as any).groupby = filtered;
+      }
+    }
+
+    // DHIS2 Series / Legend soft migration.
+    //
+    // Charts saved before the Series / Legend dropdown existed
+    // carry ``dhis2_use_variable_axis`` (the old tri-state) but
+    // never carry ``dhis2_series_dimension``.  Superset's reducer
+    // then fills the control's default ``__auto__`` sentinel, so
+    // the UI chip reads "Auto" while the chart actually renders
+    // in variable-axis mode via the tri-state fallback — the two
+    // disagree.  Translate the tri-state into the modern key on
+    // hydrate so the dropdown visibly mirrors the chart's render
+    // and the author can see+change the current state in one
+    // place.  The on-disk payload only changes on next Save.
+    //
+    // Mapping:
+    //   tri-state 'on' / true  → ``__metric_names__``
+    //   tri-state 'off' / false → ``__no_split__``  (new sentinel
+    //                                                 that forces
+    //                                                 non-variable-
+    //                                                 axis render)
+    //   tri-state 'auto' / unset → leave as ``__auto__``
+    //
+    // Only applies when the author has not already explicitly
+    // picked a Series / Legend value.
+    const existingSeriesDim = (initialFormData as any).dhis2_series_dimension;
+    const seriesDimAlreadyExplicit =
+      typeof existingSeriesDim === 'string' &&
+      existingSeriesDim.length > 0 &&
+      existingSeriesDim !== '__auto__';
+    if (!seriesDimAlreadyExplicit) {
+      const legacy = (initialFormData as any).dhis2_use_variable_axis;
+      if (legacy === 'on' || legacy === true) {
+        (initialFormData as any).dhis2_series_dimension = '__metric_names__';
+      } else if (legacy === 'off' || legacy === false) {
+        (initialFormData as any).dhis2_series_dimension = '__no_split__';
+      }
+    }
+
+    // CE-002 — split category placement away from series breakdown.
+    //
+    // The Break down by dropdown used to carry a "Metrics as category
+    // axis" option; it was moved into its own Category axis control
+    // (``dhis2_category_mode``).  Translate any saved / just-migrated
+    // ``series_dimension === '__metric_names__'`` into the new
+    // category-mode key so the UI chip reflects the actual render
+    // and the series slot is free for an independent pick.
+    //
+    // Only applies when category_mode wasn't already set by the
+    // author (respects explicit choices).
+    const existingCategoryMode = (initialFormData as any).dhis2_category_mode;
+    const categoryModeAlreadyExplicit =
+      typeof existingCategoryMode === 'string' &&
+      existingCategoryMode.length > 0 &&
+      existingCategoryMode !== 'auto';
+    if (!categoryModeAlreadyExplicit) {
+      const seriesDim = (initialFormData as any).dhis2_series_dimension;
+      if (seriesDim === '__metric_names__') {
+        (initialFormData as any).dhis2_category_mode = 'metric_names';
+        // Free the series slot for a genuine series pick; Auto is the
+        // modern default and keeps variable-axis firing via the
+        // category-mode gate.
+        (initialFormData as any).dhis2_series_dimension = '__auto__';
+      }
+    }
+
     const initialDatasource = dataset;
     initialDatasource.currency_formats = Object.fromEntries(
       (initialDatasource.metrics ?? [])

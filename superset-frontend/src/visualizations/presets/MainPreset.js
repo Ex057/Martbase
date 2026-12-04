@@ -104,7 +104,11 @@ import SmallMultiplesChartPlugin from '../SmallMultiples';
 import StockStatusChartPlugin from '../StockStatus';
 import AgeSexPyramidChartPlugin from '../AgeSexPyramid';
 import ViolinDistributionChartPlugin from '../ViolinDistribution';
-import { applyChartEnhancementsGlobally } from 'src/dhis2/chartEnhancements';
+import {
+  applyChartEnhancementsGlobally,
+  applyPanelFacetsGlobally,
+  applyFacetedTransformPropsGlobally,
+} from 'src/dhis2/chartEnhancements';
 
 export default class MainPreset extends Preset {
   constructor() {
@@ -244,6 +248,11 @@ export default class MainPreset extends Preset {
     // chart's control panel. The enhancer is idempotent so subsequent
     // calls (hot reload, test setup) stay safe.
     applyChartEnhancementsGlobally();
+    // Small-multiples facet renderer. The two calls MUST run in
+    // this order: transformProps first (produces the composed
+    // __dhis2_facets prop bag), then component (consumes it).
+    applyFacetedTransformPropsGlobally();
+    applyPanelFacetsGlobally();
     return this;
   }
 }

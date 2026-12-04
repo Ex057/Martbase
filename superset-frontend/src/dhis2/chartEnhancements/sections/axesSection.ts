@@ -98,6 +98,39 @@ export function buildAxesSection(
   // Log axis (already in enhanced controls — re-expose on this tab)
   rows.push([ENHANCED_FORM_KEYS.logAxis]);
 
+  // Stacking (Phase 2 Fix #4). The ECharts ``stack`` form key is
+  // promoted into the Axes section for every column-based or
+  // stacked-eligible family so authors see it grouped with the
+  // other layout intents (range axis, log axis, target lines)
+  // rather than hidden inside each plugin's bespoke Chart Options.
+  // Form key stays ``stack`` for backwards compatibility with
+  // saved charts; label is DHIS2-friendly.
+  // ``stripStackControlFromSections`` (applyGlobally.ts) removes
+  // the plugin's own ``stack`` row so the control is not rendered
+  // twice.
+  if (flags.isColumnBased || flags.isStacked) {
+    rows.push([
+      {
+        name: 'stack',
+        config: {
+          type: 'SelectControl',
+          label: t('Stacking'),
+          description: t(
+            'How series are composed on the value axis. "Stacked" sums overlapping values; "Stacked 100%" normalises each category to 100%.',
+          ),
+          renderTrigger: true,
+          clearable: false,
+          default: null,
+          choices: [
+            [null, t('None')],
+            ['Stack', t('Stacked')],
+            ['Expand', t('Stacked 100%')],
+          ],
+        },
+      },
+    ]);
+  }
+
   // Dual-axis secondary range config
   if (flags.isDualAxis) {
     rows.push([

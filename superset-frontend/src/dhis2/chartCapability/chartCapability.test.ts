@@ -348,6 +348,246 @@ describe('chartCapability — Selected variables bridge', () => {
       usesVariableAxis({ metrics: [{ label: 'a' }, { label: 'b' }] }),
     ).toBe(true);
   });
+
+  it('usesVariableAxis: Series dim = "metric names" forces on', () => {
+    // Even with the tri-state off and no metrics, the Series role
+    // pick is the author's explicit statement.
+    expect(
+      usesVariableAxis({
+        dhis2_series_dimension: '__metric_names__',
+        dhis2_use_variable_axis: 'off',
+        metrics: [{ label: 'only' }],
+      }),
+    ).toBe(true);
+  });
+
+  it('usesVariableAxis: Series dim = column picks suppress auto', () => {
+    // 2+ metrics would normally auto-trigger (no x_axis), but the
+    // author's explicit column pick overrides the heuristic.
+    expect(
+      usesVariableAxis({
+        dhis2_series_dimension: 'region',
+        metrics: [{ label: 'a' }, { label: 'b' }],
+      }),
+    ).toBe(false);
+  });
+
+  it('usesVariableAxis: Auto-trigger off suppresses the 2+ metrics heuristic', () => {
+    expect(
+      usesVariableAxis({
+        metrics: [{ label: 'a' }, { label: 'b' }],
+        dhis2_variable_axis_auto_trigger: false,
+      }),
+    ).toBe(false);
+  });
+
+  it('usesVariableAxis: Auto-trigger off does NOT override explicit On', () => {
+    expect(
+      usesVariableAxis({
+        dhis2_use_variable_axis: 'on',
+        metrics: [{ label: 'a' }],
+        dhis2_variable_axis_auto_trigger: false,
+      }),
+    ).toBe(true);
+  });
+
+  it('usesVariableAxis: Series dim = "__auto__" falls through to tri-state', () => {
+    // Superset fills control defaults into form_data, so every
+    // saved chart arrives with ``__auto__`` — treating __auto__
+    // as "override tri-state" would silently regress saved
+    // tri-state=on charts.  Instead __auto__ falls through to
+    // the legacy heuristic so saved charts render identically.
+    expect(
+      usesVariableAxis({
+        dhis2_series_dimension: '__auto__',
+        dhis2_use_variable_axis: 'on',
+        x_axis: 'period',
+        metrics: [{ label: 'a' }, { label: 'b' }],
+      }),
+    ).toBe(true);
+    expect(
+      usesVariableAxis({
+        dhis2_series_dimension: '__auto__',
+        metrics: [{ label: 'a' }, { label: 'b' }],
+      }),
+    ).toBe(true);
+  });
+
+  it('usesVariableAxis: category_mode="metric_names" forces on', () => {
+    // CE-002 — Category axis composition is independent of the
+    // Break down by dropdown.  Setting the mode to metric_names
+    // fires variable-axis regardless of series_dim.
+    expect(
+      usesVariableAxis({
+        dhis2_category_mode: 'metric_names',
+        metrics: [{ label: 'only' }],
+      }),
+    ).toBe(true);
+    expect(
+      usesVariableAxis({
+        dhis2_category_mode: 'metric_names',
+        dhis2_series_dimension: '__no_split__',
+        x_axis: 'period',
+      }),
+    ).toBe(true);
+  });
+
+  it('usesVariableAxis: category_mode="dimension" never fires', () => {
+    // Explicit Dimension = respect it even when 2+ metrics would
+    // otherwise auto-trigger.
+    expect(
+      usesVariableAxis({
+        dhis2_category_mode: 'dimension',
+        metrics: [{ label: 'a' }, { label: 'b' }],
+      }),
+    ).toBe(false);
+  });
+
+  it('usesVariableAxis: category_mode="auto" falls through to series/tri-state', () => {
+    // Legacy behaviour preserved when author hasn't explicitly
+    // chosen a category mode.
+    expect(
+      usesVariableAxis({
+        dhis2_category_mode: 'auto',
+        dhis2_use_variable_axis: 'on',
+      }),
+    ).toBe(true);
+    expect(
+      usesVariableAxis({
+        dhis2_category_mode: 'auto',
+        metrics: [{ label: 'a' }, { label: 'b' }],
+      }),
+    ).toBe(true);
+  });
+
+  it('usesVariableAxis: Series dim = "__no_split__" forces off', () => {
+    // The __no_split__ sentinel is the modern equivalent of the
+    // tri-state 'off' value.  hydrateExplore mirrors saved
+    // tri-state='off' into this value so the Series/Legend UI
+    // shows "No split (metrics stay as series)" and the chart
+    // never fires variable-axis mode — regardless of metric count
+    // or x_axis state.
+    expect(
+      usesVariableAxis({
+        dhis2_series_dimension: '__no_split__',
+        metrics: [{ label: 'a' }, { label: 'b' }],
+      }),
+    ).toBe(false);
+    expect(
+      usesVariableAxis({
+        dhis2_series_dimension: '__no_split__',
+        dhis2_use_variable_axis: 'on',
+        metrics: [{ label: 'a' }, { label: 'b' }],
+      }),
+    ).toBe(false);
+  });
+});
+
+describe('chartCapability — applyPanelAndSeriesToGroupby', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const {
+    applyPanelAndSeriesToGroupby,
+    partitionDataByPanel,
+    PANEL_DIM_NONE,
+  } = require('./panelAndSeriesShaping');
+
+  it('is a no-op for sentinel values', () => {
+    const fd = {
+      groupby: ['region'],
+      dhis2_series_dimension: '__auto__',
+      dhis2_panel_dimension: PANEL_DIM_NONE,
+    };
+    expect(applyPanelAndSeriesToGroupby(fd)).toBe(fd);
+  });
+
+  it('explicit Break down by column drops other Dimensions', () => {
+    // Break down by = <column> is the sole series authority:
+    // Dimensions picks are discarded (they'd silently multiply
+    // series via compound columns, which is what was breaking
+    // the "always have category + series" guarantee).
+    const out = applyPanelAndSeriesToGroupby({
+      groupby: ['region'],
+      dhis2_series_dimension: 'district',
+      dhis2_panel_dimension: 'period',
+    });
+    expect(out.groupby).toEqual(['period', 'district']);
+  });
+
+  it('Auto preserves Dimensions and only adds Panel', () => {
+    // Auto has no opinion on series — keep whatever Dimensions
+    // the author picked (legacy behaviour).  Panel gets prepended
+    // if set so the facet column is in the backend SELECT.
+    const out = applyPanelAndSeriesToGroupby({
+      groupby: ['region', 'period'],
+      dhis2_series_dimension: '__auto__',
+      dhis2_panel_dimension: 'district',
+    });
+    expect(out.groupby).toEqual(['district', 'region', 'period']);
+  });
+
+  it('__metric_names__ keeps only the Panel pick', () => {
+    // Variable-axis mode consumes metric labels as the series;
+    // extra Dimensions would silently multiply the series, so
+    // strip them down to just the facet column if any.
+    const out = applyPanelAndSeriesToGroupby({
+      groupby: ['region'],
+      dhis2_series_dimension: '__metric_names__',
+      dhis2_panel_dimension: 'period',
+    });
+    expect(out.groupby).toEqual(['period']);
+  });
+
+  it('__no_split__ keeps only the Panel pick', () => {
+    // "Each metric as its own series (no split)" — strip
+    // Dimensions so the chart renders exactly N metric series,
+    // no compound sub-series.
+    const out = applyPanelAndSeriesToGroupby({
+      groupby: ['region', 'district'],
+      dhis2_series_dimension: '__no_split__',
+      dhis2_panel_dimension: 'period',
+    });
+    expect(out.groupby).toEqual(['period']);
+    // Without Panel, no_split leaves groupby empty.
+    const out2 = applyPanelAndSeriesToGroupby({
+      groupby: ['region'],
+      dhis2_series_dimension: '__no_split__',
+    });
+    expect(out2.groupby).toEqual([]);
+  });
+
+  it('strips the Category Axis column from groupby in all paths', () => {
+    // Slice 165 regression: period was in both x_axis and
+    // groupby, producing "Referenced columns not available in
+    // DataFrame" at pivot time.
+    const out = applyPanelAndSeriesToGroupby({
+      x_axis: 'period',
+      groupby: ['region', 'period'],
+      dhis2_series_dimension: '__auto__',
+    });
+    expect(out.groupby).toEqual(['region']);
+  });
+
+  it('partitionDataByPanel groups by column and preserves order', () => {
+    const rows = [
+      { region: 'Kampala', value: 10 },
+      { region: 'Jinja', value: 7 },
+      { region: 'Kampala', value: 12 },
+      { region: 'Mbarara', value: 5 },
+    ];
+    const groups = partitionDataByPanel(rows, 'region');
+    expect(groups.map((g: any) => g.facet)).toEqual([
+      'Kampala',
+      'Jinja',
+      'Mbarara',
+    ]);
+    expect(groups[0].rows).toHaveLength(2);
+  });
+
+  it('partitionDataByPanel buckets missing values under ""', () => {
+    const rows = [{ value: 1 }, { region: 'Kampala', value: 2 }];
+    const groups = partitionDataByPanel(rows, 'region');
+    expect(groups.map((g: any) => g.facet)).toEqual(['', 'Kampala']);
+  });
 });
 
 describe('chartCapability — preprocessForVariableAxis', () => {
@@ -497,6 +737,55 @@ describe('chartCapability — preprocessForVariableAxis', () => {
     };
     const result = preprocessForVariableAxis(props as any, 'category_x');
     expect(result).toBe(props);
+  });
+
+  it('un-pivots backend compound columns ("<metric>, <dim>") and reshapes into one metric-row with dim columns when Data Variables is ON', () => {
+    // Slice 165 shape: backend ran GROUP BY (period, region) with 2
+    // metrics and pivoted → 1 row with 4 compound columns + period.
+    // With ON, we want metric names on the category axis and dim
+    // values as series, so the WIDE reshape produces one row per
+    // metric name with each region projected into its own column.
+    const props = {
+      formData: {
+        metrics: [
+          { label: 'Confirmed Malaria' },
+          { label: 'Microscopy Positive' },
+        ],
+      },
+      rawFormData: {
+        dhis2_use_variable_axis: 'on',
+        x_axis: 'period',
+        groupby: ['region'],
+        metrics: [
+          { label: 'Confirmed Malaria' },
+          { label: 'Microscopy Positive' },
+        ],
+      },
+      queriesData: [
+        {
+          data: [
+            {
+              period: '202611',
+              'Confirmed Malaria, Acholi': 2030,
+              'Confirmed Malaria, Ankole': 1364,
+              'Microscopy Positive, Acholi': 50,
+              'Microscopy Positive, Ankole': 73,
+            },
+          ],
+        },
+      ],
+    };
+    const result = preprocessForVariableAxis(props as any, 'category_x');
+    const resultQD = (result as any).queriesData[0];
+    expect(resultQD.data).toHaveLength(2);
+    const byVariable = (resultQD.data as any[]).reduce<Record<string, any>>(
+      (acc, row) => ({ ...acc, [row[VARIABLE_AXIS_COLUMN]]: row }),
+      {},
+    );
+    expect(byVariable['Confirmed Malaria'].Acholi).toBe(2030);
+    expect(byVariable['Confirmed Malaria'].Ankole).toBe(1364);
+    expect(byVariable['Microscopy Positive'].Acholi).toBe(50);
+    expect(byVariable['Microscopy Positive'].Ankole).toBe(73);
   });
 });
 
