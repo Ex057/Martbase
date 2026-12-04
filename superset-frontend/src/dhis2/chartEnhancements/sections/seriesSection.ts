@@ -27,6 +27,7 @@ export function buildSeriesSection(
   flags: VizFlags,
   vocab: VizVocabulary = getVocabularyFromFlags(flags),
 ): any | null {
+  if (flags.isUnknown) return null; // OA-16 / FX-035 fail-closed
   if (flags.isSingleValue || flags.isOutlierType) return null;
 
   const rows: any[] = [

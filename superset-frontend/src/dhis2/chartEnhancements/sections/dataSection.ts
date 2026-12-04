@@ -31,6 +31,10 @@ export function buildDataSection(
   flags: VizFlags,
   _vocab: VizVocabulary = getVocabularyFromFlags(flags),
 ): any | null {
+  // OA-16 / FX-035 — unknown viz_types fail closed on the shared
+  // Data section.  Author's chart stays within its plugin's native
+  // controls until the viz_type is registered.
+  if (flags.isUnknown) return null;
   const rows: any[] = [];
 
   // Data Variables tri-state and the Auto-trigger checkbox were

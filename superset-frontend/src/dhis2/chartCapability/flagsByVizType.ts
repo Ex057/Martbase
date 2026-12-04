@@ -136,5 +136,16 @@ const FLAGS: Record<string, VizFlags> = {
 };
 
 export function getFlagsForVizType(vizType: string): VizFlags {
-  return FLAGS[vizType] ?? {};
+  const registered = FLAGS[vizType];
+  if (registered) return registered;
+  // OA-16 / FX-035 — unknown viz_types fail CLOSED on every optional
+  // shared section.  Returning `{}` here would defeat every negative
+  // capability check in the section builders (the audit's concern);
+  // `{ isUnknown: true }` lets each builder short-circuit explicitly
+  // at its top instead.
+  return { isUnknown: true };
+}
+
+export function isKnownVizType(vizType: string): boolean {
+  return Object.prototype.hasOwnProperty.call(FLAGS, vizType);
 }

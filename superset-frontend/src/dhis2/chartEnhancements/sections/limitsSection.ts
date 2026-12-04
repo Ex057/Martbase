@@ -21,7 +21,10 @@ export function buildLimitsSection(
   flags: VizFlags,
   _vocab: VizVocabulary = getVocabularyFromFlags(flags),
 ): any {
-  void flags;
+  // OA-16 / FX-035 — unknown viz_types fail closed.  Audit §3 FX-008
+  // had already flagged that limits ignored flags; OA-16 fixes the
+  // specific case of unknown types getting the section too.
+  if (flags.isUnknown) return null;
   const rows: any[] = [
     [ENHANCED_FORM_KEYS.seriesLimit],
     [

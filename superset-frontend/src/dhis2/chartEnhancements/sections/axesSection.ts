@@ -27,6 +27,10 @@ export function buildAxesSection(
   flags: VizFlags,
   vocab: VizVocabulary = getVocabularyFromFlags(flags),
 ): any | null {
+  // OA-16 / FX-035 — unknown viz_types fail closed.  Emitting axes
+  // against a viz_type whose semantics we don't know risks surfacing
+  // controls with no backing transformProps consumer.
+  if (flags.isUnknown) return null;
   if (
     flags.isPartOfWhole ||
     flags.isSingleValue ||
