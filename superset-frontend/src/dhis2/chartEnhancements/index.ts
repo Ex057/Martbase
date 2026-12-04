@@ -42,6 +42,12 @@ export {
   mapPivotAliases,
 } from './pivot/applyPivotAliases';
 export {
+  resolveStyle,
+  resolveStyleWithSource,
+  type StyleLayers,
+  type ResolvedStyle,
+} from './precedence/resolveStyle';
+export {
   formatFullPrecision,
   pickValueFormatter,
 } from './skipRounding/formatPrecision';
