@@ -478,6 +478,59 @@ function stripStackControlFromSections(config: any): any {
  * the composer added a Pivot Axes section (so non-pivot plugins
  * that happen to use a key like ``metrics`` are untouched).
  */
+/**
+ * OA-35 / FX-025 — exactly one owner per form key.
+ *
+ * Audit §3 FX-025: "Options composer appends shared sections to
+ * original sections; Series repeats advanced metric editor keys,
+ * Style repeats title/density.  Global dedupe is selective.
+ * Establish exactly one control owner per key."
+ *
+ * After every strip + inject + move step has run, walk the final
+ * section list and remove any control row entry whose form key has
+ * already appeared.  First occurrence wins.  Empty rows left
+ * behind by the trim are themselves dropped; sections left without
+ * any rows at all are dropped too.  Idempotent.
+ *
+ * Only `dhis2_fx_*` keys are deduped so plugin-specific non-shared
+ * controls (e.g. the DHIS2 Map plugin's own custom rows that happen
+ * to share a name with another plugin) are untouched.
+ */
+function dedupeSharedKeysAcrossSections(config: any): any {
+  if (!config?.controlPanelSections) return config;
+  const sections = config.controlPanelSections as any[];
+  const nameOf = (entry: unknown): string | undefined => {
+    if (typeof entry === 'string') return entry;
+    if (entry && typeof entry === 'object')
+      return (entry as any).name as string | undefined;
+    return undefined;
+  };
+  const shouldDedupe = (name: string | undefined): boolean =>
+    typeof name === 'string' && name.startsWith('dhis2_fx_');
+
+  const seen = new Set<string>();
+  const newSections = sections
+    .map(section => {
+      if (!section?.controlSetRows) return section;
+      const rows = (section.controlSetRows as unknown[])
+        .map(row => {
+          if (!Array.isArray(row)) return row;
+          return row.filter(entry => {
+            const name = nameOf(entry);
+            if (!shouldDedupe(name)) return true;
+            if (seen.has(name as string)) return false;
+            seen.add(name as string);
+            return true;
+          });
+        })
+        .filter((row: any) => !Array.isArray(row) || row.length > 0);
+      if (!rows.length) return null;
+      return { ...section, controlSetRows: rows };
+    })
+    .filter(Boolean);
+  return { ...config, controlPanelSections: newSections };
+}
+
 function stripPivotAxisControlsFromSections(config: any): any {
   if (!config?.controlPanelSections) return config;
   const sections = config.controlPanelSections as any[];
@@ -561,7 +614,11 @@ export function applyChartEnhancementsGlobally(): void {
     const stackPromoted: any = stripStackControlFromSections(paneled);
     const pivotPromoted: any =
       stripPivotAxisControlsFromSections(stackPromoted);
-    registry.registerValue(key, pivotPromoted as any);
+    // OA-35 / FX-025 — last pass: ensure exactly one owner per
+    // shared key.  Must run AFTER every move/strip/inject step so
+    // the dedup sees the final section list.
+    const deduped2: any = dedupeSharedKeysAcrossSections(pivotPromoted);
+    registry.registerValue(key, deduped2 as any);
   }
 }
 
