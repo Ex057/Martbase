@@ -32,6 +32,7 @@ import {
   readCumulativeValues,
   readDensity,
   readEnhancedOptions,
+  readAllReferenceLines,
   readReferenceLines,
   readRegressionLoessSpan,
   readRegressionPolynomialDegree,
@@ -141,10 +142,51 @@ function applyDataLabels(option: ChartOption, formData: any): void {
   );
 }
 
+// Consumer of `dhis2_fx_reference_lines`, `dhis2_fx_target_line_value`,
+// `dhis2_fx_target_line_label`, `dhis2_fx_base_line_value`,
+// `dhis2_fx_base_line_label` (FX-011 / OA-23).  The merged
+// readAllReferenceLines returns the union of the generic list
+// + target + base entries.  Target / base carry stable sentinel ids
+// so the dedup pass below can strip them cleanly on re-runs.
 function applyReferenceLines(option: ChartOption, formData: any): void {
-  const lines = readReferenceLines(formData);
-  if (!lines.length) return;
+  const lines = readAllReferenceLines(formData);
+  const series = option.series;
+  if (!Array.isArray(series) || !series.length) return;
+
+  // OA-23 / FX-011 — stamp a dedup id onto every markLine data
+  // entry this applier produces.  Before appending, strip any
+  // previously-installed entries that carry the same stamp so a
+  // repeated enhancement pass does NOT accumulate duplicates
+  // (the audit's explicit requirement: "no duplicate append on
+  // repeated enhancement").
+  const MARK_DEDUP = '__dhis2_refline__';
+
+  // Strip prior DHIS2-stamped entries from every series' markLine
+  // data array, regardless of whether the author's chart has one
+  // or multiple series.
+  const stripped = series.map((entry: any) => {
+    if (!entry || typeof entry !== 'object') return entry;
+    const existing = entry.markLine?.data;
+    if (!Array.isArray(existing) || existing.length === 0) return entry;
+    const kept = existing.filter(
+      (item: any) => !(item && typeof item === 'object' && item[MARK_DEDUP]),
+    );
+    if (kept.length === existing.length) return entry;
+    return {
+      ...entry,
+      markLine: { ...(entry.markLine || {}), data: kept },
+    };
+  });
+
+  if (!lines.length) {
+    // All lines removed — keep the strip so previously-installed
+    // markers go away.
+    option.series = stripped;
+    return;
+  }
+
   const markLineData = lines.map(line => ({
+    [MARK_DEDUP]: line.id, // stable stamp for dedup
     name: line.label ?? `ref-${line.value}`,
     yAxis: line.axis === 'y' || !line.axis ? line.value : undefined,
     xAxis: line.axis === 'x' ? line.value : undefined,
@@ -155,11 +197,12 @@ function applyReferenceLines(option: ChartOption, formData: any): void {
     label: line.label ? { show: true, formatter: line.label } : undefined,
   }));
 
-  const series = option.series;
-  if (!Array.isArray(series) || !series.length) return;
-  option.series = series.map((entry: any, index: number) => {
+  // Attach to the first series only; ECharts renders the markLine
+  // once.  FX-015 (OA-27) will split multi-axis attachment per
+  // line; for OA-23 the correctness win is the dedup + the unified
+  // target/base merger.
+  option.series = stripped.map((entry: any, index: number) => {
     if (!entry || typeof entry !== 'object') return entry;
-    // Attach to the first series only; ECharts renders the markLine once.
     if (index !== 0) return entry;
     return {
       ...entry,

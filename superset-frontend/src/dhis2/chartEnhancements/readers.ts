@@ -149,6 +149,70 @@ export function densityFactor(density: Density): number {
   }
 }
 
+/**
+ * OA-23 / FX-011 — single reader that merges the legacy target /
+ * base line form keys into the unified ReferenceLine[] model.  The
+ * audit requires one renderer for all three key families; callers
+ * now consume `readAllReferenceLines` so target_line / base_line
+ * flow through the same markLine pipeline as the generic reference
+ * lines.
+ *
+ * Target lines default to value axis = y (vertical cartesian) with
+ * a dashed style; base lines default to the same axis with a solid
+ * style so they can be visually distinguished.  Authors who want
+ * other styling use the generic `dhis2_fx_reference_lines` list
+ * which already supports full customisation.
+ *
+ * IDs are stable: `__dhis2_target_line__`, `__dhis2_base_line__`,
+ * `__dhis2_refline/<idx>__`.  The applier uses these to dedup
+ * previously-installed markLines on repeated enhancement.
+ */
+export function readAllReferenceLines(formData: FormData): ReferenceLine[] {
+  const generic = readReferenceLines(formData);
+  const f = fd(formData);
+  const out: ReferenceLine[] = [...generic];
+
+  const rawTarget = f[ENHANCED_FORM_KEYS.targetLineValue];
+  const targetValue =
+    rawTarget == null || rawTarget === ''
+      ? Number.NaN
+      : Number(rawTarget);
+  if (Number.isFinite(targetValue)) {
+    const rawLabel = f[ENHANCED_FORM_KEYS.targetLineLabel];
+    out.push({
+      id: '__dhis2_target_line__',
+      value: targetValue,
+      label:
+        typeof rawLabel === 'string' && rawLabel.trim().length > 0
+          ? rawLabel
+          : undefined,
+      style: 'dashed',
+      axis: 'y',
+    } as ReferenceLine);
+  }
+
+  const rawBase = f[ENHANCED_FORM_KEYS.baseLineValue];
+  const baseValue =
+    rawBase == null || rawBase === ''
+      ? Number.NaN
+      : Number(rawBase);
+  if (Number.isFinite(baseValue)) {
+    const rawLabel = f[ENHANCED_FORM_KEYS.baseLineLabel];
+    out.push({
+      id: '__dhis2_base_line__',
+      value: baseValue,
+      label:
+        typeof rawLabel === 'string' && rawLabel.trim().length > 0
+          ? rawLabel
+          : undefined,
+      style: 'solid',
+      axis: 'y',
+    } as ReferenceLine);
+  }
+
+  return out;
+}
+
 export function readReferenceLines(formData: FormData): ReferenceLine[] {
   const raw = fd(formData)[ENHANCED_FORM_KEYS.referenceLines];
   if (!Array.isArray(raw)) return [];
