@@ -51,14 +51,6 @@ const DIRECTION_CHOICES: Array<[string, string]> = [
   ['neutral', t('Neutral')],
 ];
 
-const THRESHOLDS_PLACEHOLDER = JSON.stringify(
-  [
-    { id: 'low', value: 30, color: '#f5c242', label: 'Low' },
-    { id: 'high', value: 80, color: '#e74c3c', label: 'High' },
-  ],
-  null,
-  2,
-);
 
 export function buildThresholdsSection(
   vizType: string,
@@ -120,14 +112,12 @@ export function buildThresholdsSection(
     {
       name: ENHANCED_FORM_KEYS.thresholds,
       config: {
-        type: 'TextAreaControl',
-        label: t('Thresholds (JSON)'),
+        type: 'ThresholdsEditor',
+        label: t('Thresholds'),
         renderTrigger: true,
-        language: 'json',
-        default: '',
-        placeholder: THRESHOLDS_PLACEHOLDER,
+        default: [],
         description: t(
-          'JSON array of thresholds.  Each entry: id (stable), value (number), color (CSS).  Optional: label, operator (">=" default, ">", "="), showLine, lineStyle ("solid" / "dashed" / "dotted").  Sorted ascending by value automatically; duplicate ids are deduped first-wins.',
+          'Click "+ Add threshold" to define a value cutoff.  Each threshold needs a number and a colour; the label is optional.  Thresholds are sorted automatically by value.',
         ),
         visibility: ({ controls }: { controls: any }) =>
           controls?.[ENHANCED_FORM_KEYS.thresholdMode]?.value &&
@@ -140,12 +130,12 @@ export function buildThresholdsSection(
     {
       name: ENHANCED_FORM_KEYS.thresholdFallbackColor,
       config: {
-        type: 'TextControl',
+        type: 'ColorSwatchControl',
         label: t('Below-lowest colour'),
         renderTrigger: true,
         default: '',
         description: t(
-          'Optional CSS colour applied to values below the lowest threshold.  Leave blank to keep the chart\'s default colour.',
+          'Optional colour for values below the lowest threshold.  Leave blank to keep the chart\'s default colour.',
         ),
         visibility: ({ controls }: { controls: any }) =>
           controls?.[ENHANCED_FORM_KEYS.thresholdMode]?.value &&

@@ -117,14 +117,19 @@ describe('buildThresholdsSection (OA-43 UI)', () => {
     }
   });
 
-  test('thresholds editor uses language=json + helpful placeholder', () => {
+  test('thresholds editor uses the row-based ThresholdsEditor control (no JSON)', () => {
     const section = build('echarts_timeseries_bar');
     const thresholds = section.controlSetRows[2][0];
-    expect(thresholds.config.type).toBe('TextAreaControl');
-    expect(thresholds.config.language).toBe('json');
-    expect(thresholds.config.placeholder).toContain('"id"');
-    expect(thresholds.config.placeholder).toContain('"value"');
-    expect(thresholds.config.placeholder).toContain('"color"');
+    expect(thresholds.config.type).toBe('ThresholdsEditor');
+    expect(thresholds.config.default).toEqual([]);
+    expect(thresholds.config.renderTrigger).toBe(true);
+  });
+
+  test('fallback-colour uses the ColorSwatchControl (no CSS typing)', () => {
+    const section = build('echarts_timeseries_bar');
+    const fallback = section.controlSetRows[3][0];
+    expect(fallback.config.type).toBe('ColorSwatchControl');
+    expect(fallback.config.default).toBe('');
   });
 
   test('description for mode mentions the capability-default mode', () => {

@@ -95,6 +95,8 @@ export { default as ChartTitleBlock } from './ChartTitleBlock';
 export { default as ReferenceLinesEditor } from './ReferenceLinesEditor';
 export { default as PerMetricFormatterEditor } from './PerMetricFormatterEditor';
 export { default as PerMetricColorEditor } from './PerMetricColorEditor';
+export { default as ThresholdsEditor } from './ThresholdsEditor';
+export { default as ColorSwatchControl } from './ColorSwatchControl';
 export * from './applyToECharts';
 export * from './derivedSeries';
 export * from './darkPalette';

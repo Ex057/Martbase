@@ -121,6 +121,10 @@ function toCamel(snake: string): string {
 function parseEntry(raw: unknown, fallbackId: string): Threshold | null {
   if (!raw || typeof raw !== 'object') return null;
   const e = raw as Record<string, unknown>;
+  // Reject empty strings and null explicitly — Number('') === 0,
+  // which would otherwise silently fabricate a "threshold at 0" for
+  // any row the author added but hasn't typed a value into yet.
+  if (e.value === '' || e.value === null || e.value === undefined) return null;
   const value = Number(e.value);
   if (!finite(value)) return null;
   const color = e.color;

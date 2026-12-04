@@ -67,6 +67,8 @@ import {
   ReferenceLinesEditor as ReferenceLinesEditorRaw,
   PerMetricFormatterEditor as PerMetricFormatterEditorRaw,
   PerMetricColorEditor as PerMetricColorEditorRaw,
+  ThresholdsEditor as ThresholdsEditorRaw,
+  ColorSwatchControl as ColorSwatchControlRaw,
 } from 'src/dhis2/chartEnhancements';
 
 const extensionsRegistry = getExtensionsRegistry();
@@ -123,6 +125,8 @@ const controlMap = {
   ReferenceLinesEditor: ReferenceLinesEditorRaw,
   PerMetricFormatterEditor: PerMetricFormatterEditorRaw,
   PerMetricColorEditor: PerMetricColorEditorRaw,
+  ThresholdsEditor: ThresholdsEditorRaw,
+  ColorSwatchControl: ColorSwatchControlRaw,
   ...sharedControlComponents,
 };
 export default controlMap;
