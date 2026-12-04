@@ -343,6 +343,154 @@ describe('applyEnhancementsToECharts — regression overlays (OA-03)', () => {
     ).toHaveLength(2);
   });
 
+  test('horizontal orientation with STRING category labels (DHIS2 period) — fit falls back to array index', () => {
+    // Real Superset extractSeries output for a horizontal bar chart
+    // whose yAxis is `category` and the x_axis is a DHIS2 period
+    // column: data tuples look like [value, "202601"] where the
+    // category position is a STRING.  Prior to the index-fallback
+    // fix every point's independent variable was NaN and the fit
+    // silently dropped all points → no overlay.
+    const option = {
+      xAxis: { type: 'value' },
+      yAxis: { type: 'category', data: ['202601', '202602', '202603'] },
+      series: [
+        {
+          id: 'A',
+          name: 'A',
+          type: 'bar',
+          data: [
+            [10, '202601'],
+            [20, '202602'],
+            [30, '202603'],
+          ],
+        },
+      ],
+    };
+    const after = applyEnhancementsToECharts(option, {
+      dhis2_fx_regression_type: 'linear',
+    });
+    const overlay = after.series.find(
+      (s: any) => s.__dhis2DerivedKind === 'regression_linear',
+    );
+    expect(overlay).toBeDefined();
+    // Overlay emits the ORIGINAL category STRINGS so ECharts'
+    // category-axis positioning matches the bar/line source tuples
+    // (which were also keyed by the string values).  Prior to the
+    // string-category fix, every overlay point was NaN and the fit
+    // produced zero points.
+    expect(overlay!.data).toHaveLength(3);
+    expect(overlay!.data).toEqual([
+      [10, '202601'],
+      [20, '202602'],
+      [30, '202603'],
+    ]);
+  });
+
+  test('horizontal orientation with LOG value axis — still detected as horizontal', () => {
+    // applyLogAxis runs BEFORE applyRegressionOverlays in the shared
+    // pipeline (so an author toggling "Log axis" doesn't re-break the
+    // trendline).  The orientation detector must treat 'log' as a
+    // value-axis synonym.
+    const option = {
+      xAxis: { type: 'log' },
+      yAxis: { type: 'category', data: ['J', 'F', 'M'] },
+      series: [
+        {
+          id: 'A',
+          name: 'A',
+          type: 'bar',
+          data: [[100, 'J'], [1000, 'F'], [10000, 'M']],
+        },
+      ],
+    };
+    const after = applyEnhancementsToECharts(option, {
+      dhis2_fx_regression_type: 'linear',
+      dhis2_fx_log_axis: true,
+    });
+    const overlay = after.series.find(
+      (s: any) => s.__dhis2DerivedKind === 'regression_linear',
+    );
+    expect(overlay).toBeDefined();
+    // Preserves original category strings so ECharts matches
+    // positions against yAxis.data entries.
+    expect(overlay!.data).toEqual([
+      expect.arrayContaining([expect.any(Number), 'J']),
+      expect.arrayContaining([expect.any(Number), 'F']),
+      expect.arrayContaining([expect.any(Number), 'M']),
+    ]);
+  });
+
+  test('horizontal orientation with PURELY non-numeric category label — falls back to array index', () => {
+    const option = {
+      xAxis: { type: 'value' },
+      yAxis: { type: 'category', data: ['Jan', 'Feb', 'Mar'] },
+      series: [
+        {
+          id: 'A',
+          name: 'A',
+          type: 'bar',
+          data: [
+            [10, 'Jan'],
+            [20, 'Feb'],
+            [30, 'Mar'],
+          ],
+        },
+      ],
+    };
+    const after = applyEnhancementsToECharts(option, {
+      dhis2_fx_regression_type: 'linear',
+    });
+    const overlay = after.series.find(
+      (s: any) => s.__dhis2DerivedKind === 'regression_linear',
+    );
+    expect(overlay).toBeDefined();
+    // Can't parse "Jan" as a number → falls back to array index
+    // (0, 1, 2) for the fit math and the overlay carries the
+    // ORIGINAL category STRING so ECharts positions them against
+    // the yAxis's `data` entries.
+    expect(overlay!.data).toEqual([
+      [10, 'Jan'],
+      [20, 'Feb'],
+      [30, 'Mar'],
+    ]);
+  });
+
+  test('horizontal orientation with ISO-timestamp string category — Date.parse round-trip', () => {
+    const option = {
+      xAxis: { type: 'value' },
+      yAxis: { type: 'time' },
+      series: [
+        {
+          id: 'A',
+          name: 'A',
+          type: 'bar',
+          data: [
+            [10, '2026-01-01'],
+            [20, '2026-02-01'],
+            [30, '2026-03-01'],
+          ],
+        },
+      ],
+    };
+    const after = applyEnhancementsToECharts(option, {
+      dhis2_fx_regression_type: 'linear',
+    });
+    const overlay = after.series.find(
+      (s: any) => s.__dhis2DerivedKind === 'regression_linear',
+    );
+    expect(overlay).toBeDefined();
+    // Fit runs over parsed ms-timestamps; overlay preserves the
+    // ORIGINAL date-string category so ECharts' time axis can match.
+    expect(overlay!.data).toHaveLength(3);
+    const finitePoints = overlay!.data.filter(
+      (p: any) => p && typeof p[0] === 'number' && Number.isFinite(p[0]),
+    );
+    expect(finitePoints).toHaveLength(3);
+    // Category position carries the original ISO string.
+    expect(overlay!.data[0][1]).toBe('2026-01-01');
+    expect(overlay!.data[2][1]).toBe('2026-03-01');
+  });
+
   test('OA-06 horizontal orientation — swaps pair order on read and emit', () => {
     // Horizontal bar: yAxis category, xAxis value.  Series data
     // tuples are [value, category_index] (per Timeseries plugin).

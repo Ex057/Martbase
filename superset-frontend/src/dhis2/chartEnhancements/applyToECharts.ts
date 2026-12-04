@@ -792,8 +792,13 @@ function applyRegressionOverlays(option: ChartOption, formData: any): void {
   };
   const yType = axisIs(option.yAxis);
   const xType = axisIs(option.xAxis);
+  // 'log' counts as a value-axis indicator: applyLogAxis runs BEFORE
+  // this applier in the shared pipeline and rewrites the value axis
+  // type to 'log', so without this synonym every horizontal chart
+  // with a log x-axis would be misdetected as vertical.
   const isHorizontal =
-    (yType === 'category' || yType === 'time') && xType === 'value';
+    (yType === 'category' || yType === 'time') &&
+    (xType === 'value' || xType === 'log');
 
   const originals = option.series.filter(
     (s: any) =>
@@ -809,8 +814,32 @@ function applyRegressionOverlays(option: ChartOption, formData: any): void {
 
   const overlays: any[] = [];
   for (const series of originals) {
+    // Numeric coordinates used by the fitting math.
     const xs: number[] = [];
     const pairs: { x: number; y: number }[] = [];
+    // Original category values from the source tuples — preserved
+    // verbatim so the overlay emits matching category entries when
+    // the axis is a string category (DHIS2 "202601", "Jan", ISO
+    // dates, etc.).  ECharts' category axis matches by value, so
+    // emitting the parsed numeric form would miss string buckets.
+    const originalCats: any[] = [];
+
+    // Fall back to the array index when the tuple position is a
+    // non-numeric category label.  Superset's extractSeries emits
+    // `[value, periodString]` for horizontal charts with a category
+    // yAxis — without this fallback every datum.x becomes NaN and
+    // the fit silently drops all points.
+    const toNumOrIndex = (v: unknown, idx: number): number => {
+      if (typeof v === 'number' && Number.isFinite(v)) return v;
+      if (typeof v === 'string' && v.length > 0) {
+        const n = Number(v);
+        if (Number.isFinite(n)) return n;
+        const t = Date.parse(v);
+        if (Number.isFinite(t)) return t;
+      }
+      if (v instanceof Date) return v.getTime();
+      return idx;
+    };
     series.data.forEach((datum: any, index: number) => {
       // Accept [a, b], {value: [a, b]}, or scalar.
       // For vertical: a = category (independent), b = value (observed).
@@ -820,15 +849,18 @@ function applyRegressionOverlays(option: ChartOption, formData: any): void {
       // fit's finite-check in linear/polynomial/loess drops NaNs.
       let x: number;
       let y: number;
+      let originalCat: any;
       if (Array.isArray(datum) && datum.length >= 2) {
-        const a = typeof datum[0] === 'number' ? datum[0] : Number.NaN;
-        const b = typeof datum[1] === 'number' ? datum[1] : Number.NaN;
         if (isHorizontal) {
-          x = b;
-          y = a;
+          // horizontal: datum = [value, category]
+          y = typeof datum[0] === 'number' ? datum[0] : Number.NaN;
+          x = toNumOrIndex(datum[1], index);
+          originalCat = datum[1];
         } else {
-          x = a;
-          y = b;
+          // vertical: datum = [category, value]
+          x = toNumOrIndex(datum[0], index);
+          y = typeof datum[1] === 'number' ? datum[1] : Number.NaN;
+          originalCat = datum[0];
         }
       } else if (
         datum &&
@@ -836,14 +868,14 @@ function applyRegressionOverlays(option: ChartOption, formData: any): void {
         Array.isArray((datum as any).value)
       ) {
         const v = (datum as any).value as any[];
-        const a = typeof v[0] === 'number' ? v[0] : Number.NaN;
-        const b = typeof v[1] === 'number' ? v[1] : Number.NaN;
         if (isHorizontal) {
-          x = b;
-          y = a;
+          y = typeof v[0] === 'number' ? v[0] : Number.NaN;
+          x = toNumOrIndex(v[1], index);
+          originalCat = v[1];
         } else {
-          x = a;
-          y = b;
+          x = toNumOrIndex(v[0], index);
+          y = typeof v[1] === 'number' ? v[1] : Number.NaN;
+          originalCat = v[0];
         }
       } else if (typeof datum === 'number') {
         // Scalar data (no explicit coord) — use the array index as
@@ -852,12 +884,15 @@ function applyRegressionOverlays(option: ChartOption, formData: any): void {
         // its own.
         x = index;
         y = datum;
+        originalCat = index;
       } else {
         x = index;
         y = Number.NaN;
+        originalCat = index;
       }
       xs.push(x);
       pairs.push({ x, y });
+      originalCats.push(originalCat);
     });
 
     let fitted: Array<number | null> | null = null;
@@ -874,10 +909,13 @@ function applyRegressionOverlays(option: ChartOption, formData: any): void {
     if (!fitted) continue;
 
     // Output matches the source's tuple order (ECharts interprets
-    // based on axis types): vertical emits [independent, fitted];
-    // horizontal emits [fitted, independent].
-    const fittedPairs: Array<[number, number] | null> = fitted.map((y, i) =>
-      y == null ? null : isHorizontal ? [y, xs[i]] : [xs[i], y],
+    // based on axis types): vertical emits [category, fitted];
+    // horizontal emits [fitted, category].  We preserve the ORIGINAL
+    // category value (string / number / date) so ECharts' category
+    // axis matches positions correctly — using the parsed numeric
+    // form would miss string buckets like "202601" vs 202601.
+    const fittedPairs: Array<[any, any] | null> = fitted.map((y, i) =>
+      y == null ? null : isHorizontal ? [y, originalCats[i]] : [originalCats[i], y],
     );
 
     const originalColor =
@@ -994,8 +1032,12 @@ function applyCumulativeValues(option: ChartOption, formData: any): void {
   };
   const yType = axisIs(option.yAxis);
   const xType = axisIs(option.xAxis);
+  // Mirror the regression applier: 'log' counts as a value-axis
+  // indicator because applyLogAxis rewrites the value-axis type
+  // ahead of this pass.
   const isHorizontal =
-    (yType === 'category' || yType === 'time') && xType === 'value';
+    (yType === 'category' || yType === 'time') &&
+    (xType === 'value' || xType === 'log');
 
   option.series = option.series.map((series: any) => {
     if (!series || typeof series !== 'object') return series;
