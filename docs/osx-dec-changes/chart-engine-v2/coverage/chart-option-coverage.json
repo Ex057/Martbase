@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-04T19:42:18.684Z",
-  "head": "0d07776e50fe800f9bba4752c2d3503db866e116",
+  "generated_at": "2026-12-04T19:52:17.445Z",
+  "head": "d892db370a8d26594bdbb29438f0dd6044cab7c0",
   "tool": "tools/chart-engine-v2/inventory-options.mjs",
   "canonical_key_count": 64,
   "extra_key_count": 10,
-  "scanned_file_count": 3005,
+  "scanned_file_count": 3006,
   "summary": {
     "WIRED": 16,
     "SHARED_APPLY_ONLY": 43,
@@ -2755,7 +2755,7 @@
         "reader": 0,
         "query": 0,
         "transform": 0,
-        "shared_apply": 1,
+        "shared_apply": 2,
         "test": 1,
         "docs": 0,
         "other": 0
@@ -2768,6 +2768,7 @@
         "query": [],
         "transform": [],
         "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/applyThresholds.ts",
           "superset-frontend/src/dhis2/chartEnhancements/thresholds/thresholds.ts"
         ],
         "test": [
@@ -2786,7 +2787,7 @@
         "reader": 0,
         "query": 0,
         "transform": 0,
-        "shared_apply": 1,
+        "shared_apply": 2,
         "test": 0,
         "docs": 0,
         "other": 0
@@ -2799,6 +2800,7 @@
         "query": [],
         "transform": [],
         "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/applyThresholds.ts",
           "superset-frontend/src/dhis2/chartEnhancements/thresholds/thresholds.ts"
         ],
         "test": [],
@@ -2816,7 +2818,7 @@
         "query": 0,
         "transform": 2,
         "shared_apply": 5,
-        "test": 3,
+        "test": 4,
         "docs": 0,
         "other": 6
       },
@@ -2839,6 +2841,7 @@
         ],
         "test": [
           "superset-frontend/src/dhis2/chartEnhancements/thresholds/applyThresholds.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/lifecycle.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/thresholds/resolveCellStyle.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/thresholds/thresholds.test.ts"
         ],
@@ -2862,7 +2865,7 @@
         "reader": 0,
         "query": 0,
         "transform": 0,
-        "shared_apply": 1,
+        "shared_apply": 2,
         "test": 0,
         "docs": 0,
         "other": 0
@@ -2875,6 +2878,7 @@
         "query": [],
         "transform": [],
         "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/applyThresholds.ts",
           "superset-frontend/src/dhis2/chartEnhancements/thresholds/thresholds.ts"
         ],
         "test": [],
@@ -2892,7 +2896,7 @@
         "query": 4,
         "transform": 14,
         "shared_apply": 8,
-        "test": 60,
+        "test": 61,
         "docs": 0,
         "other": 38
       },
@@ -2996,6 +3000,7 @@
           "superset-frontend/src/dhis2/chartEnhancements/skipRounding/applySkipRounding.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/style/applyStyleAndLegend.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/thresholds/applyThresholds.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/lifecycle.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/unknownVizType.test.ts",
           "superset-frontend/src/explore/actions/hydrateExplore.test.ts",
           "superset-frontend/src/explore/components/ExploreChartHeader/ExploreChartHeader.test.tsx",
@@ -4756,6 +4761,13 @@
       "dhis2_fx_outlier_analysis",
       "dhis2_fx_outlier_threshold"
     ],
+    "superset-frontend/src/dhis2/chartEnhancements/thresholds/applyThresholds.ts": [
+      "dhis2_fx_threshold_direction",
+      "dhis2_fx_threshold_fallback_color",
+      "dhis2_fx_threshold_mode",
+      "dhis2_fx_thresholds",
+      "x_axis"
+    ],
     "superset-frontend/src/dhis2/chartEnhancements/thresholds/thresholds.test.ts": [
       "dhis2_fx_threshold_mode",
       "dhis2_fx_thresholds"
@@ -4773,7 +4785,7 @@
       "dhis2_fx_thresholds",
       "x_axis"
     ],
-    "superset-frontend/src/dhis2/chartEnhancements/thresholds/applyThresholds.ts": [
+    "superset-frontend/src/dhis2/chartEnhancements/thresholds/lifecycle.test.ts": [
       "dhis2_fx_thresholds",
       "x_axis"
     ],

@@ -51,6 +51,28 @@ const VISUAL_MAP_SENTINEL = '__dhis2_threshold_visualmap__';
 const DERIVED_KIND = '__dhis2DerivedKind';
 const SLICE_CACHE_FLAG = '__dhis2ThresholdOriginalColor';
 const VISUAL_MAP_CACHE = '__dhis2OriginalVisualMap';
+const GAUGE_AXIS_COLOR_CACHE = '__dhis2OriginalAxisLineColor';
+
+// Form-data keys that count as "threshold-authored" for OA-47's
+// explicit-off cleanup contract.  Snake OR camel presence (even with
+// a falsy value like 'off' or an empty array) means the author has
+// touched the threshold capability and expects lifecycle restore.
+const THRESHOLD_AUTHORED_KEYS: readonly string[] = [
+  'dhis2_fx_threshold_mode',
+  'dhis2FxThresholdMode',
+  'dhis2_fx_thresholds',
+  'dhis2FxThresholds',
+  'dhis2_fx_threshold_direction',
+  'dhis2FxThresholdDirection',
+  'dhis2_fx_threshold_fallback_color',
+  'dhis2FxThresholdFallbackColor',
+];
+
+function thresholdsExplicitlyAuthored(formData: unknown): boolean {
+  if (!formData || typeof formData !== 'object') return false;
+  const fd = formData as Record<string, unknown>;
+  return THRESHOLD_AUTHORED_KEYS.some(key => key in fd);
+}
 
 type ChartOption = Record<string, any>;
 
@@ -170,8 +192,18 @@ function patchGaugeSeries(series: any, spec: ThresholdSpec): any {
     existingAxisLine.lineStyle && typeof existingAxisLine.lineStyle === 'object'
       ? existingAxisLine.lineStyle
       : {};
+  // OA-47 — cache the original axisLine.lineStyle.color ONCE on first
+  // apply so cleanup can restore it when the author removes all
+  // thresholds.  Only cache when the sentinel is not already set
+  // (repeated applies MUST NOT overwrite the authored original with
+  // our own segments array).
+  const cachedOriginal =
+    GAUGE_AXIS_COLOR_CACHE in series
+      ? (series as any)[GAUGE_AXIS_COLOR_CACHE]
+      : existingLineStyle.color;
   return {
     ...series,
+    [GAUGE_AXIS_COLOR_CACHE]: cachedOriginal,
     axisLine: {
       ...existingAxisLine,
       lineStyle: {
@@ -461,6 +493,103 @@ function patchMapVisualMap(option: ChartOption, spec: ThresholdSpec): void {
 }
 
 // --------------------------------------------------------------------
+// OA-47 — cleanup pass.
+//
+// Fires when the author has EXPLICITLY authored the threshold
+// capability (keys present in form_data) but the effective spec is
+// empty / mode=off.  Restores every previously-installed threshold
+// artefact:
+//   - Strip markLines with __dhis2_threshold__ sentinel.
+//   - Restore gauge axisLine.lineStyle.color from cache.
+//   - Restore pie/funnel slice colours from __dhis2ThresholdOriginalColor
+//     cache (includes a special case for scalar-normalized entries).
+//   - Restore option.visualMap from __dhis2OriginalVisualMap cache.
+//   - Clear __dhis2ThresholdApplied sentinel.
+//
+// Cartesian point-coloring data is NOT restored (we never cached
+// the raw per-datum tuple — the itemStyle rides with the data entry).
+// This follows the OA-39 pattern: when raw-data mutation is the
+// point of the applier, dashboard reload re-fetches the raw data
+// and a fresh enhancement pass rebuilds the visual without colours.
+// --------------------------------------------------------------------
+
+function stripThresholdFromSeries(series: any): any {
+  if (!series || typeof series !== 'object') return series;
+  let next = series;
+  // Strip threshold-stamped markLine entries.
+  if (next.markLine && Array.isArray(next.markLine.data)) {
+    const kept = stripThresholdMarkLineEntries(next.markLine.data);
+    if (kept.length !== next.markLine.data.length) {
+      next = {
+        ...next,
+        markLine: { ...next.markLine, data: kept },
+      };
+    }
+  }
+  // Gauge: restore axisLine.lineStyle.color from cache.
+  if (next.type === 'gauge' && GAUGE_AXIS_COLOR_CACHE in next) {
+    const original = next[GAUGE_AXIS_COLOR_CACHE];
+    const nextAxisLine = { ...(next.axisLine || {}) };
+    nextAxisLine.lineStyle = {
+      ...(nextAxisLine.lineStyle || {}),
+      color: original,
+    };
+    next = { ...next, axisLine: nextAxisLine };
+    delete next[GAUGE_AXIS_COLOR_CACHE];
+  }
+  // Pie / funnel: restore per-slice itemStyle.color from cache.
+  if (
+    (next.type === 'pie' || next.type === 'funnel') &&
+    Array.isArray(next.data)
+  ) {
+    const restored = next.data.map((entry: any) => {
+      if (!entry || typeof entry !== 'object' || !(SLICE_CACHE_FLAG in entry)) {
+        return entry;
+      }
+      const original = entry[SLICE_CACHE_FLAG];
+      const copy = { ...entry };
+      delete copy[SLICE_CACHE_FLAG];
+      if (original === undefined) {
+        if (copy.itemStyle) {
+          const { color: _dropped, ...rest } = copy.itemStyle;
+          copy.itemStyle = Object.keys(rest).length ? rest : undefined;
+          if (!copy.itemStyle) delete copy.itemStyle;
+        }
+      } else {
+        copy.itemStyle = { ...(copy.itemStyle || {}), color: original };
+      }
+      return copy;
+    });
+    next = { ...next, data: restored };
+  }
+  // Clear the applied marker.
+  if (MARKER_FLAG in next) {
+    const { [MARKER_FLAG]: _m, ...rest } = next;
+    next = rest;
+  }
+  return next;
+}
+
+function cleanupThresholdsOnECharts(option: ChartOption): void {
+  if (!option || typeof option !== 'object') return;
+  if (Array.isArray(option.series)) {
+    option.series = option.series.map(stripThresholdFromSeries);
+  }
+  // Restore original visualMap if we cached one.
+  if (VISUAL_MAP_CACHE in option) {
+    option.visualMap = option[VISUAL_MAP_CACHE];
+    delete option[VISUAL_MAP_CACHE];
+  } else if (
+    option.visualMap &&
+    typeof option.visualMap === 'object' &&
+    (option.visualMap as any)[VISUAL_MAP_SENTINEL]
+  ) {
+    // We installed one with no prior visualMap — drop it entirely.
+    delete option.visualMap;
+  }
+}
+
+// --------------------------------------------------------------------
 // Top-level applier.
 // --------------------------------------------------------------------
 
@@ -470,7 +599,17 @@ export function applyThresholdsToECharts(
 ): void {
   if (!option || typeof option !== 'object') return;
   const spec = readThresholdSpec(formData);
-  if (spec.mode === 'off' || !spec.thresholds.length) return;
+  const effectivelyOff = spec.mode === 'off' || !spec.thresholds.length;
+  if (effectivelyOff) {
+    // OA-47 — remove-all → baseline.  Cleanup only when the author
+    // has explicitly authored the threshold capability (keys present
+    // in form_data).  An UNSET state stays a no-op so plugins that
+    // produce their own axisLine colour / visualMap are not clobbered.
+    if (thresholdsExplicitlyAuthored(formData)) {
+      cleanupThresholdsOnECharts(option);
+    }
+    return;
+  }
   if (!Array.isArray(option.series)) return;
 
   const horizontal = isHorizontalCartesian(option);
