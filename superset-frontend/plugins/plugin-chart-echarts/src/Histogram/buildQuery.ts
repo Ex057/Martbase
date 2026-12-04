@@ -31,7 +31,8 @@ export default function buildQuery(formData: HistogramFormData) {
   // outgoing query carries concrete codes; the stored chart keeps the
   // tokens and follows the calendar across runs.
   // eslint-disable-next-line @typescript-eslint/no-require-imports, global-require
-  formData = require('src/dhis2/chartCapability').expandRelativePeriodsInAdhocFilters(formData);
+  formData = require("src/dhis2/chartCapability").expandRelativePeriodsInAdhocFilters(formData);
+  formData = require("src/dhis2/chartCapability").applyPanelAndSeriesToGroupby(formData);
   const { column, groupby = [] } = formData;
   return buildQueryContext(formData, baseQueryObject => {
     const existingFilters = Array.isArray(baseQueryObject.filters)

@@ -30,4 +30,5 @@ export * from './telemetry';
 export * from './useRoleAwareSwitch';
 export * from './activeMetric';
 export * from './selectedVariables';
+export * from './panelAndSeriesShaping';
 export * from './controlPanelExtensions';

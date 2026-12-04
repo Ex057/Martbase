@@ -104,7 +104,10 @@ import SmallMultiplesChartPlugin from '../SmallMultiples';
 import StockStatusChartPlugin from '../StockStatus';
 import AgeSexPyramidChartPlugin from '../AgeSexPyramid';
 import ViolinDistributionChartPlugin from '../ViolinDistribution';
-import { applyChartEnhancementsGlobally } from 'src/dhis2/chartEnhancements';
+import {
+  applyChartEnhancementsGlobally,
+  applyPanelFacetsGlobally,
+} from 'src/dhis2/chartEnhancements';
 
 export default class MainPreset extends Preset {
   constructor() {
@@ -244,6 +247,10 @@ export default class MainPreset extends Preset {
     // chart's control panel. The enhancer is idempotent so subsequent
     // calls (hot reload, test setup) stay safe.
     applyChartEnhancementsGlobally();
+    // Wrap cartesian chart components with the Panel / small-multiples
+    // facet renderer (Phase 2 Fix #5 PR C). Pass-through when no
+    // dhis2_panel_dimension is set — safe to apply globally.
+    applyPanelFacetsGlobally();
     return this;
   }
 }

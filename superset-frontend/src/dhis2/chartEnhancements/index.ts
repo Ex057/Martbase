@@ -15,6 +15,8 @@ export * from './controls';
 export * from './readers';
 export * from './withEnhancedControls';
 export * from './applyGlobally';
+export * from './applyPanelFacetsGlobally';
+export * from './withPanelFacets';
 export { default as ChartExportMenu } from './ChartExportMenu';
 export { default as ChartTitleBlock } from './ChartTitleBlock';
 export { default as ReferenceLinesEditor } from './ReferenceLinesEditor';
