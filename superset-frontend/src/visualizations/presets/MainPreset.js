@@ -107,6 +107,7 @@ import ViolinDistributionChartPlugin from '../ViolinDistribution';
 import {
   applyChartEnhancementsGlobally,
   applyPanelFacetsGlobally,
+  applyFacetedTransformPropsGlobally,
 } from 'src/dhis2/chartEnhancements';
 
 export default class MainPreset extends Preset {
@@ -247,9 +248,10 @@ export default class MainPreset extends Preset {
     // chart's control panel. The enhancer is idempotent so subsequent
     // calls (hot reload, test setup) stay safe.
     applyChartEnhancementsGlobally();
-    // Wrap cartesian chart components with the Panel / small-multiples
-    // facet renderer (Phase 2 Fix #5 PR C). Pass-through when no
-    // dhis2_panel_dimension is set — safe to apply globally.
+    // Small-multiples facet renderer. The two calls MUST run in
+    // this order: transformProps first (produces the composed
+    // __dhis2_facets prop bag), then component (consumes it).
+    applyFacetedTransformPropsGlobally();
     applyPanelFacetsGlobally();
     return this;
   }
