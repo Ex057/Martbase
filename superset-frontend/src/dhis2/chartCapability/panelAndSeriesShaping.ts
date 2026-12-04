@@ -35,6 +35,7 @@
 import {
   SERIES_DIM_AUTO,
   SERIES_DIM_METRIC_NAMES,
+  SERIES_DIM_NO_SPLIT,
   SERIES_DIMENSION_KEY,
 } from './selectedVariables';
 
@@ -65,6 +66,7 @@ function normaliseRoleValue(value: unknown): string | null {
   if (typeof value !== 'string' || !value.length) return null;
   if (value === SERIES_DIM_AUTO) return null;
   if (value === SERIES_DIM_METRIC_NAMES) return null;
+  if (value === SERIES_DIM_NO_SPLIT) return null;
   if (value === PANEL_DIM_NONE) return null;
   return value;
 }
