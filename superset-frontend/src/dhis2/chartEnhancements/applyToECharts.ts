@@ -29,6 +29,7 @@
 import {
   densityFactor,
   readChartTitle,
+  readCumulativeValues,
   readDensity,
   readEnhancedOptions,
   readReferenceLines,
@@ -629,6 +630,94 @@ function applyRegressionOverlays(option: ChartOption, formData: any): void {
 }
 
 /**
+ * OA-07 / FX-002 — consumer of `dhis2_fx_cumulative_values`.
+ * Running totals are a shape-stage transform: for each eligible
+ * bar/line series, replace its data in place with running sums
+ * (per series, per panel; preserves nulls as gaps).
+ *
+ * Collisions prevented:
+ *   - Series marked `__dhis2DerivedKind` (trend overlays from
+ *     OA-03..OA-06, future derived series) are skipped.
+ *   - Forecast bands (`__yhat*`) are skipped — accumulating a
+ *     confidence band would produce nonsense.
+ *   - When the native post-processing already produces a cumulative
+ *     sum (`rolling_type === 'cumsum'`), this applier short-circuits
+ *     to avoid double-counting.
+ *   - Idempotent — each series is tagged with
+ *     `__dhis2CumulativeApplied` after rewriting so a repeated
+ *     enhancement pass doesn't accumulate again.
+ */
+function applyCumulativeValues(option: ChartOption, formData: any): void {
+  if (!readCumulativeValues(formData)) return;
+  if (!Array.isArray(option.series) || option.series.length === 0) return;
+
+  // Collision guard: native rolling 'cumsum' already produces the
+  // cumulative shape at query-post-processing time.  Honor that and
+  // let the server-side result stand.
+  const fd = formData && typeof formData === 'object' ? formData : {};
+  const rollingType =
+    (fd as any).rolling_type ?? (fd as any).rollingType;
+  if (typeof rollingType === 'string' && rollingType.toLowerCase() === 'cumsum') {
+    return;
+  }
+
+  const axisIs = (axis: any): string | undefined => {
+    const first = Array.isArray(axis) ? axis[0] : axis;
+    return typeof first?.type === 'string' ? first.type : undefined;
+  };
+  const yType = axisIs(option.yAxis);
+  const xType = axisIs(option.xAxis);
+  const isHorizontal =
+    (yType === 'category' || yType === 'time') && xType === 'value';
+
+  option.series = option.series.map((series: any) => {
+    if (!series || typeof series !== 'object') return series;
+    if (series.type !== 'bar' && series.type !== 'line') return series;
+    if (series.__dhis2DerivedKind) return series;
+    if (series.__dhis2CumulativeApplied) return series; // idempotent
+    if (typeof series.name === 'string' && /__yhat(_upper|_lower)?$/.test(series.name)) {
+      return series;
+    }
+    if (!Array.isArray(series.data)) return series;
+
+    let acc = 0;
+    const next = series.data.map((datum: any) => {
+      // Identify observed value by data shape + orientation.
+      if (Array.isArray(datum) && datum.length >= 2) {
+        const obsIdx = isHorizontal ? 0 : 1;
+        const obs = datum[obsIdx];
+        if (typeof obs !== 'number' || !Number.isFinite(obs)) return datum;
+        acc += obs;
+        const out = datum.slice();
+        out[obsIdx] = acc;
+        return out;
+      }
+      if (
+        datum &&
+        typeof datum === 'object' &&
+        Array.isArray((datum as any).value)
+      ) {
+        const v = (datum as any).value as any[];
+        const obsIdx = isHorizontal ? 0 : 1;
+        const obs = v[obsIdx];
+        if (typeof obs !== 'number' || !Number.isFinite(obs)) return datum;
+        acc += obs;
+        const out = v.slice();
+        out[obsIdx] = acc;
+        return { ...datum, value: out };
+      }
+      if (typeof datum === 'number' && Number.isFinite(datum)) {
+        acc += datum;
+        return acc;
+      }
+      return datum;
+    });
+
+    return { ...series, data: next, __dhis2CumulativeApplied: true };
+  });
+}
+
+/**
  * Apply every shared enhancement to an ECharts option object. Returns a
  * new object; the input is not mutated.
  */
@@ -648,6 +737,9 @@ export function applyEnhancementsToECharts(
   applyNestedSeriesGrouping(next, formData);
   ensureAxisAndLegendLabels(next, formData);
   applyDarkMode(next, theme);
+  // Cumulative BEFORE regression so the trend fits run against the
+  // running totals the author actually sees on the chart.
+  applyCumulativeValues(next, formData);
   // Regression overlays AFTER label defaulting so the fitted series
   // don't inherit value labels on every point.
   applyRegressionOverlays(next, formData);

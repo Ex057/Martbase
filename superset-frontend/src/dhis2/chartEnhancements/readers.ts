@@ -270,3 +270,17 @@ export function readRegressionLoessSpan(formData: FormData): number {
   if (raw < 0.1 || raw > 1.0) return 0.5;
   return raw;
 }
+
+/**
+ * OA-07 / FX-002 — resolve `dhis2_fx_cumulative_values` to a boolean.
+ * Running totals are a shape-stage transform: each eligible numeric
+ * series' data is rewritten in-place to its running sum.  Default
+ * false; any truthy value except explicit `false` / `'false'` /
+ * `0` turns it on.
+ */
+export function readCumulativeValues(formData: FormData): boolean {
+  const f = fd(formData);
+  const raw = f[ENHANCED_FORM_KEYS.cumulativeValues];
+  if (raw === false || raw === 'false' || raw === 0 || raw == null) return false;
+  return Boolean(raw);
+}

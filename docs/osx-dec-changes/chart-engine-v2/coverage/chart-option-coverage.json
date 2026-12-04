@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-04T10:04:37.618Z",
-  "head": "c9ccd29cf13fd0309c576df99a69f404fe1f31c6",
+  "generated_at": "2026-12-04T10:10:26.574Z",
+  "head": "8519676c76255b84575e149a7642a09b88cfa462",
   "tool": "tools/chart-engine-v2/inventory-options.mjs",
   "canonical_key_count": 60,
   "extra_key_count": 10,
-  "scanned_file_count": 2945,
+  "scanned_file_count": 2946,
   "summary": {
     "WIRED": 15,
-    "SHARED_APPLY_ONLY": 5,
+    "SHARED_APPLY_ONLY": 6,
     "READER_ONLY": 6,
-    "DECLARED_NO_CONSUMER": 42,
+    "DECLARED_NO_CONSUMER": 41,
     "UNDECLARED": 2,
     "ORPHAN": 0
   },
@@ -64,9 +64,9 @@
     },
     {
       "key": "dhis2_fx_cumulative_values",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "declaration_count": 2,
-      "reader_count": 0
+      "reader_count": 1
     },
     {
       "key": "dhis2_fx_regression_type",
@@ -1038,34 +1038,6 @@
     "dhis2_fx_cumulative_values": {
       "camel": "cumulativeValues",
       "snake": "dhis2_fx_cumulative_values",
-      "status": "DECLARED_NO_CONSUMER",
-      "counts": {
-        "declaration": 2,
-        "reader": 0,
-        "query": 0,
-        "transform": 0,
-        "shared_apply": 0,
-        "test": 0,
-        "docs": 0,
-        "other": 0
-      },
-      "files": {
-        "declaration": [
-          "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts",
-          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
-        ],
-        "reader": [],
-        "query": [],
-        "transform": [],
-        "shared_apply": [],
-        "test": [],
-        "docs": [],
-        "other": []
-      }
-    },
-    "dhis2_fx_regression_type": {
-      "camel": "regressionType",
-      "snake": "dhis2_fx_regression_type",
       "status": "SHARED_APPLY_ONLY",
       "counts": {
         "declaration": 2,
@@ -1091,7 +1063,42 @@
           "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts"
         ],
         "test": [
-          "superset-frontend/src/dhis2/chartEnhancements/regression/applyToECharts.trend.test.ts"
+          "superset-frontend/src/dhis2/chartEnhancements/regression/cumulative.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_regression_type": {
+      "camel": "regressionType",
+      "snake": "dhis2_fx_regression_type",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 2,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/regression/applyToECharts.trend.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/regression/cumulative.test.ts"
         ],
         "docs": [],
         "other": []
@@ -2469,7 +2476,7 @@
         "query": 4,
         "transform": 14,
         "shared_apply": 2,
-        "test": 36,
+        "test": 37,
         "docs": 0,
         "other": 38
       },
@@ -2544,6 +2551,7 @@
           "superset-frontend/src/dhis2/chartCapability/resolveChartLayout.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/regression/applyToECharts.trend.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/regression/cumulative.test.ts",
           "superset-frontend/src/explore/actions/hydrateExplore.test.ts",
           "superset-frontend/src/explore/components/ExploreChartHeader/ExploreChartHeader.test.tsx",
           "superset-frontend/src/explore/components/ExploreChartPanel/ExploreChartPanel.test.jsx",
@@ -2984,6 +2992,7 @@
       "dhis2_fx_chart_title",
       "dhis2_fx_chart_title_align",
       "dhis2_fx_chart_title_color",
+      "dhis2_fx_cumulative_values",
       "dhis2_fx_data_labels",
       "dhis2_fx_density",
       "dhis2_fx_enabled_exports",
@@ -3437,6 +3446,7 @@
       "dhis2_fx_per_series_type"
     ],
     "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts": [
+      "dhis2_fx_cumulative_values",
       "dhis2_fx_data_labels",
       "dhis2_fx_font_size",
       "dhis2_fx_force_axis_legend",
@@ -3555,6 +3565,11 @@
       "dhis2_fx_series_limit",
       "groupbyColumns",
       "groupbyRows"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/regression/cumulative.test.ts": [
+      "dhis2_fx_cumulative_values",
+      "dhis2_fx_regression_type",
+      "x_axis"
     ],
     "superset-frontend/src/dhis2/chartEnhancements/regression/applyToECharts.trend.test.ts": [
       "dhis2_fx_regression_loess_span",
