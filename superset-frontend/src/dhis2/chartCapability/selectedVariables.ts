@@ -46,38 +46,51 @@ export const VARIABLE_AXIS_AUTO_TRIGGER_KEY =
 export const SERIES_DIMENSION_KEY = 'dhis2_series_dimension';
 export const SERIES_DIM_AUTO = '__auto__';
 export const SERIES_DIM_METRIC_NAMES = '__metric_names__';
+/**
+ * Sentinel for "never fire the variable-axis reshape".  Used by
+ * the legacy-tri-state → series_dim migration (hydrateExplore) to
+ * mirror saved ``dhis2_use_variable_axis='off'`` into the Series
+ * / Legend dropdown so the UI reflects the actual render.  Authors
+ * can also pick it explicitly when they want to force
+ * "metrics stay as series regardless of auto-trigger".
+ */
+export const SERIES_DIM_NO_SPLIT = '__no_split__';
 
 type QueryRow = Record<string, unknown>;
 
 export function usesVariableAxis(formData: unknown): boolean {
   if (!formData || typeof formData !== 'object') return false;
   const fd = formData as Record<string, unknown>;
-  // Series role dropdown (Phase 2 Fix #5 PR B) wins over the
-  // older tri-state when the author set it explicitly. "Metric
-  // names" is the Excel-style rename of tri-state=on; any specific
-  // column pick is an explicit statement that THIS dim is the
-  // series split, so variable-axis mode must stay off.
+
+  // Series / Legend dropdown precedence:
+  //
+  //   '__metric_names__'      → always fire (Excel rename of On)
+  //   <a specific column>     → never fire; that column is the
+  //                              series split
+  //   '__auto__' or absent    → fall through to the tri-state /
+  //                              auto heuristic below.
+  //
+  // Reason __auto__ falls through rather than overriding: Superset
+  // fills control defaults into form_data on every explore load,
+  // so a saved chart that never carried dhis2_series_dimension
+  // still arrives with ``__auto__``.  If __auto__ silently killed
+  // the legacy tri-state fallback, charts saved with tri-state=on
+  // would stop rendering in variable-axis mode even though their
+  // on-disk payload didn't change — a silent regression.  Instead,
+  // __auto__ preserves the exact pre-PR semantics (tri-state wins
+  // if set, otherwise 2+ metrics && no x_axis heuristic).  Authors
+  // who want to escape variable-axis mode pick "Metric names" or
+  // a specific column explicitly.
   const seriesDim = fd[SERIES_DIMENSION_KEY];
   if (typeof seriesDim === 'string' && seriesDim.length > 0) {
     if (seriesDim === SERIES_DIM_METRIC_NAMES) return true;
+    if (seriesDim === SERIES_DIM_NO_SPLIT) return false;
     if (seriesDim !== SERIES_DIM_AUTO) return false;
   }
+
   const flag = fd[USE_VARIABLE_AXIS_KEY];
-  // Tri-state: 'off' / false → never; 'on' / true → always; 'auto' /
-  // undefined → auto-trigger ONLY when multiple metrics are selected
-  // AND the user hasn't already chosen an x-axis. Picking an x_axis
-  // is an explicit statement that "this dimension drives the
-  // horizontal axis"; firing the bridge in that case would hijack
-  // the user's choice and start showing their x-axis column as a
-  // series instead (bug reported: period appearing as a series when
-  // period was set as x_axis).
   if (flag === 'off' || flag === false) return false;
   if (flag === 'on' || flag === true) return true;
-  // Tri-state is "auto" (or unset).  Fix #7 — the Auto-trigger
-  // checkbox lets an author opt out of the 2+ metrics heuristic
-  // explicitly.  Only honour an explicit `false`; the default
-  // (undefined / true) preserves historical behaviour so saved
-  // charts without the key still auto-trigger.
   if (fd[VARIABLE_AXIS_AUTO_TRIGGER_KEY] === false) return false;
   const xAxisSet = (() => {
     const x = fd.x_axis;

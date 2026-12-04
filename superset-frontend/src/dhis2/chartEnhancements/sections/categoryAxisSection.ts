@@ -11,31 +11,20 @@
  */
 
 /**
- * Phase 2 Fix #1 & Fix #5 PR A — "Category Axis" section.
+ * "Category Axis" section — role-assignment picker on the Data tab.
  *
- * Plugins that use the shared ``x_axis`` control historically placed
- * it inside their Query section, mixing an explicit field→role
- * assignment (which column drives the category axis) with the
- * metric / filter picker. Excel-style authoring keeps those
- * separate: metrics + dimensions on the Data tab, role assignment
- * in its own block.
+ * Owns the two "in-chart" role assignments that always operate on
+ * ONE chart:
  *
- * Fix #1 moved ``x_axis`` out of Query and into this section as
- * "Category Axis".
+ *   - ``x_axis``                    → Category Axis (the X ticks)
+ *   - ``dhis2_series_dimension``    → Series / Legend (the series split)
  *
- * Fix #5 PR A adds two role-assignment dropdowns next to it:
+ * The Panel / Small Multiples control moved into its own section
+ * (``buildSmallMultiplesSection``) because semantically it produces
+ * N charts rather than one — mixing it in here confused authors.
  *
- *   - ``dhis2_series_dimension``  → which field splits series /
- *                                     drives the legend.
- *   - ``dhis2_panel_dimension``   → which field, if any, splits
- *                                     the chart into facets
- *                                     (small multiples).
- *
- * This PR is UI-only: picks are persisted but do NOT yet drive the
- * downstream reshape. PR B wires the Series pick through
- * ``preprocessForVariableAxis`` and PR C adds the small-multiples
- * facet renderer. Keeping the three PRs sequential bounds review
- * surface and lets us roll each layer back independently.
+ * Series / Legend sentinel values are documented in the
+ * Category_Series_Panel_Semantics.md design doc.
  */
 
 import { t } from '@superset-ui/core';
@@ -50,8 +39,12 @@ export const PANEL_DIMENSION_FORM_KEY = 'dhis2_panel_dimension';
 
 /** Sentinel value — fall back to the plugin's existing series logic. */
 export const SERIES_DIM_AUTO = '__auto__';
-/** Sentinel value — use metric names as the series axis (tri-state on). */
+/** Sentinel value — use metric names as the category axis. Overrides
+ *  the Category Axis column pick when set. */
 export const SERIES_DIM_METRIC_NAMES = '__metric_names__';
+/** Sentinel value — force non-variable-axis render; equivalent to the
+ *  old tri-state 'off'. Mirrored by the hydrateExplore migration. */
+export const SERIES_DIM_NO_SPLIT = '__no_split__';
 /** Sentinel value — no panel split; render one chart. */
 export const PANEL_DIM_NONE = '__none__';
 
@@ -73,11 +66,12 @@ function columnLabel(entry: unknown): string | null {
 }
 
 /**
- * Dimensions available for Series / Panel assignment. Draws from
- * the dimensions the author already picked in ``groupby`` plus
- * the field currently assigned to ``x_axis``. Excludes the column
- * already assigned to the *other* role so Category / Series / Panel
- * always carry three distinct choices.
+ * Dimensions available for Series assignment.  Draws from the
+ * dimensions the author already picked in ``groupby`` / ``columns``,
+ * excluding whichever column is already assigned to the Category
+ * Axis (x_axis) and the Panel role.  That way the three role
+ * dropdowns never offer the same column to be picked for two
+ * roles at once.
  */
 function listAvailableDimensions(
   formData: any,
@@ -91,32 +85,56 @@ function listAvailableDimensions(
   };
   for (const entry of formData?.groupby ?? []) push(entry);
   for (const entry of formData?.columns ?? []) push(entry);
-  push(formData?.x_axis);
   return [...names].map(n => [n, n] as [string, string]);
+}
+
+// --- Memoisation helper for mapStateToProps ---
+// Keeps the ``choices`` array reference stable across renders when
+// nothing relevant changed, silencing the "Cannot update a component
+// while rendering a different component" rc-select warning.
+const choiceMemo = new Map<string, [string, string][]>();
+
+function memoisedChoices(
+  prefix: string,
+  key: string,
+  build: () => [string, string][],
+): [string, string][] {
+  const fullKey = `${prefix}::${key}`;
+  const cached = choiceMemo.get(fullKey);
+  if (cached) return cached;
+  const next = build();
+  if (choiceMemo.size > 128) {
+    const firstKey = choiceMemo.keys().next().value as string | undefined;
+    if (firstKey) choiceMemo.delete(firstKey);
+  }
+  choiceMemo.set(fullKey, next);
+  return next;
+}
+
+function formDataFingerprint(formData: any): string {
+  const nameOf = (entry: unknown) => columnLabel(entry) ?? '';
+  const g = (formData?.groupby ?? []).map(nameOf).join('|');
+  const c = (formData?.columns ?? []).map(nameOf).join('|');
+  const x = nameOf(formData?.x_axis);
+  return `${g}>${c}>${x}`;
 }
 
 export function buildCategoryAxisSection(): any {
   return {
     label: t('Category Axis'),
-    // Pin to the Data tab — field→role assignment is a data-
-    // selection decision. ControlPanelsContainer would otherwise
-    // route this to Customize because the control is dnd-based.
     tabOverride: 'data',
     expanded: true,
     description: t(
-      'Pick which column drives each chart role: the category axis (X), the series / legend split, and optional small-multiples panels.',
+      'Assign fields to the two in-chart roles. Small-multiples (one chart per value) lives in its own section below.',
     ),
     controlSetRows: [
       [
         {
           name: 'x_axis',
-          // Override the shared control's label only. Validators,
-          // options list, dnd behaviour all come from the registered
-          // sharedControls.x_axis (dndXAxisControl).
           override: {
             label: t('Category Axis'),
             description: t(
-              'The column whose values become the chart\'s category axis. In a time-series bar chart this is usually the period dimension.',
+              'The column whose values become the chart\'s X-axis ticks. Overridden when Series / Legend = "Metrics as category axis" below.',
             ),
           },
         },
@@ -126,59 +144,40 @@ export function buildCategoryAxisSection(): any {
           name: SERIES_DIMENSION_FORM_KEY,
           config: {
             type: 'SelectControl',
-            label: t('Series / Legend'),
+            label: t('Break down by'),
             description: t(
-              'What drives the series split and the legend. "Auto" keeps each plugin\'s existing behaviour; "Metric names" turns selected metrics into legend entries (identical to Data Variables = On); picking a dimension groups rows by that field.',
+              'How the data is broken into series. "Auto" lets the plugin decide (usually: metrics as series, or metric-names if 2+ metrics & no Category Axis). "Metrics as category axis" puts metric names on X and overrides the Category Axis above. "No split" keeps each metric as its own series regardless of count. Picking a column groups rows by that column at query time and shows it in the legend.',
             ),
             renderTrigger: true,
             clearable: false,
             default: SERIES_DIM_AUTO,
             mapStateToProps: (state: any) => {
-              const panel =
-                state?.form_data?.[PANEL_DIMENSION_FORM_KEY] ?? PANEL_DIM_NONE;
-              const dimChoices = listAvailableDimensions(
-                state?.form_data ?? {},
-                panel && panel !== PANEL_DIM_NONE ? [panel] : [],
-              );
+              const fd = state?.form_data ?? {};
+              const panel = fd[PANEL_DIMENSION_FORM_KEY] ?? PANEL_DIM_NONE;
+              const catAxis = columnLabel(fd.x_axis);
+              const key = `${formDataFingerprint(fd)}|panel=${panel}`;
               return {
-                choices: [
-                  [SERIES_DIM_AUTO, t('Auto (follow plugin default)')],
-                  [
-                    SERIES_DIM_METRIC_NAMES,
-                    t('Metric names (same as Data Variables: On)'),
-                  ],
-                  ...dimChoices,
-                ],
-              };
-            },
-          },
-        },
-        {
-          name: PANEL_DIMENSION_FORM_KEY,
-          config: {
-            type: 'SelectControl',
-            label: t('Panel / Small Multiples'),
-            description: t(
-              'Split the chart into one facet per value of this dimension. "None" renders a single chart. (Facet rendering ships in a follow-up PR; the pick is persisted now so authors can set it up ahead of time.)',
-            ),
-            renderTrigger: true,
-            clearable: false,
-            default: PANEL_DIM_NONE,
-            mapStateToProps: (state: any) => {
-              const series =
-                state?.form_data?.[SERIES_DIMENSION_FORM_KEY] ??
-                SERIES_DIM_AUTO;
-              const skip =
-                series &&
-                series !== SERIES_DIM_AUTO &&
-                series !== SERIES_DIM_METRIC_NAMES
-                  ? [series]
-                  : [];
-              return {
-                choices: [
-                  [PANEL_DIM_NONE, t('None (single chart)')],
-                  ...listAvailableDimensions(state?.form_data ?? {}, skip),
-                ],
+                choices: memoisedChoices('series', key, () => {
+                  const exclude = [
+                    catAxis,
+                    panel && panel !== PANEL_DIM_NONE ? panel : null,
+                  ].filter((n): n is string => !!n);
+                  const dimChoices = listAvailableDimensions(fd, exclude);
+                  return [
+                    [SERIES_DIM_AUTO, t('Auto (plugin decides)')] as [string, string],
+                    [
+                      SERIES_DIM_METRIC_NAMES,
+                      t('Metrics as category axis (overrides Category Axis above)'),
+                    ] as [string, string],
+                    [
+                      SERIES_DIM_NO_SPLIT,
+                      t('Each metric as its own series (no split)'),
+                    ] as [string, string],
+                    ...dimChoices.map(
+                      ([v, l]) => [v, t('Split by %s', l)] as [string, string],
+                    ),
+                  ];
+                }),
               };
             },
           },
@@ -189,4 +188,65 @@ export function buildCategoryAxisSection(): any {
   };
 }
 
+const SMALL_MULTIPLES_SECTION_MARKER = '__dhis2_small_multiples_section__';
+
+/**
+ * "Small Multiples" section — isolated from Category Axis because
+ * semantically it produces N charts (one per facet value) rather
+ * than modifying a single chart.  Pinned to the Data tab,
+ * collapsed by default since most charts don't facet.
+ */
+export function buildSmallMultiplesSection(): any {
+  return {
+    label: t('Small Multiples'),
+    tabOverride: 'data',
+    expanded: false,
+    description: t(
+      'Split the chart into one facet per value of a dimension (aka trellis / small multiples). Leave as "None" for a single chart.',
+    ),
+    controlSetRows: [
+      [
+        {
+          name: PANEL_DIMENSION_FORM_KEY,
+          config: {
+            type: 'SelectControl',
+            label: t('Facet by'),
+            description: t(
+              'Column whose unique values each render a separate chart. Best on long-format chart families (pie, funnel, treemap, non-x_axis bar). Cartesian plugins with Category Axis set receive pre-pivoted rows; the facet renderer passes through on those and a follow-up PR will decode compound columns.',
+            ),
+            renderTrigger: true,
+            clearable: false,
+            default: PANEL_DIM_NONE,
+            mapStateToProps: (state: any) => {
+              const fd = state?.form_data ?? {};
+              const series = fd[SERIES_DIMENSION_FORM_KEY] ?? SERIES_DIM_AUTO;
+              const catAxis = columnLabel(fd.x_axis);
+              const seriesCol =
+                typeof series === 'string' &&
+                series &&
+                series !== SERIES_DIM_AUTO &&
+                series !== SERIES_DIM_METRIC_NAMES &&
+                series !== SERIES_DIM_NO_SPLIT
+                  ? series
+                  : null;
+              const exclude = [catAxis, seriesCol].filter(
+                (n): n is string => !!n,
+              );
+              const key = `${formDataFingerprint(fd)}|series=${series}`;
+              return {
+                choices: memoisedChoices('panel', key, () => [
+                  [PANEL_DIM_NONE, t('None (single chart)')] as [string, string],
+                  ...listAvailableDimensions(fd, exclude),
+                ]),
+              };
+            },
+          },
+        },
+      ],
+    ],
+    [SMALL_MULTIPLES_SECTION_MARKER]: true,
+  };
+}
+
 export const CATEGORY_AXIS_SECTION_MARKER_KEY = CATEGORY_AXIS_SECTION_MARKER;
+export const SMALL_MULTIPLES_SECTION_MARKER_KEY = SMALL_MULTIPLES_SECTION_MARKER;

@@ -28,7 +28,9 @@ import { withEnhancedControls } from './withEnhancedControls';
 import { getOptionsByType } from './optionsComposer';
 import {
   buildCategoryAxisSection,
+  buildSmallMultiplesSection,
   CATEGORY_AXIS_SECTION_MARKER_KEY,
+  SMALL_MULTIPLES_SECTION_MARKER_KEY,
 } from './sections/categoryAxisSection';
 import {
   PIVOT_AXIS_FORM_KEYS,
@@ -203,10 +205,73 @@ function moveXAxisToCategoryAxis(config: any): any {
     })
     .filter(Boolean);
 
+  // Only prepend the Category Axis section here.  Small Multiples
+  // has its own viz-type-based gate (see injectSmallMultiplesIfEligible)
+  // because facet rendering is only relevant to a subset of chart
+  // families — appearing on Big Number / Gauge / Summary / etc.
+  // would offer an option that does nothing.
   return {
     ...config,
     controlPanelSections: [buildCategoryAxisSection(), ...strippedSections],
   };
+}
+
+/**
+ * Inject the shared Small Multiples section ONLY on chart families
+ * where the facet renderer can actually do something useful.  The
+ * eligibility list mirrors ``PANEL_FACETS_ELIGIBLE_VIZ_TYPES`` from
+ * applyPanelFacetsGlobally so the UI option and the render are
+ * co-gated — showing the dropdown only when the facet HOC can
+ * process its value.
+ *
+ * Non-cartesian / single-value families (Big Number, Gauge, Bullet,
+ * Summary, Marquee, maps, …) stay unchanged — the section isn't
+ * rendered at all for them.  Idempotent via the section marker.
+ */
+const SMALL_MULTIPLES_ELIGIBLE_VIZ_TYPES: ReadonlySet<string> = new Set([
+  // Cartesian + distribution
+  'echarts_timeseries',
+  'echarts_timeseries_bar',
+  'echarts_timeseries_line',
+  'echarts_timeseries_smooth',
+  'echarts_timeseries_step',
+  'echarts_timeseries_scatter',
+  'echarts_area',
+  'mixed_timeseries',
+  'waterfall',
+  'heatmap_v2',
+  'histogram_v2',
+  'box_plot',
+  // Composition / hierarchy
+  'pie',
+  'funnel',
+  'treemap_v2',
+  'sunburst_v2',
+]);
+
+function injectSmallMultiplesIfEligible(vizType: string, config: any): any {
+  if (!SMALL_MULTIPLES_ELIGIBLE_VIZ_TYPES.has(vizType)) return config;
+  if (!config?.controlPanelSections) return config;
+  const sections = config.controlPanelSections as any[];
+  if (
+    sections.some(
+      s => s && (s as any)[SMALL_MULTIPLES_SECTION_MARKER_KEY] === true,
+    )
+  ) {
+    return config;
+  }
+  // Prefer sitting just after the Category Axis section when present,
+  // otherwise append.  Keeps the field→role controls visually grouped.
+  const catAxisIdx = sections.findIndex(
+    s => s && (s as any)[CATEGORY_AXIS_SECTION_MARKER_KEY] === true,
+  );
+  const next = [...sections];
+  if (catAxisIdx >= 0) {
+    next.splice(catAxisIdx + 1, 0, buildSmallMultiplesSection());
+  } else {
+    next.push(buildSmallMultiplesSection());
+  }
+  return { ...config, controlPanelSections: next };
 }
 
 /**
@@ -328,7 +393,8 @@ export function applyChartEnhancementsGlobally(): void {
     const deduped: any = stripAdhocFiltersFromSections(composed);
     const trimmed: any = dropRemovedSections(deduped);
     const categorised: any = moveXAxisToCategoryAxis(trimmed);
-    const stackPromoted: any = stripStackControlFromSections(categorised);
+    const paneled: any = injectSmallMultiplesIfEligible(key, categorised);
+    const stackPromoted: any = stripStackControlFromSections(paneled);
     const pivotPromoted: any =
       stripPivotAxisControlsFromSections(stackPromoted);
     registry.registerValue(key, pivotPromoted as any);

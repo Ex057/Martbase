@@ -51,7 +51,6 @@ export default function buildQuery(formData: QueryFormData) {
   // directly into Dimensions. No implicit mutation. dhis2RegionSeriesGroupby
   // reference kept so legacy imports still compile.
   void dhis2RegionSeriesGroupby;
-  const groupby = formData.groupby;
   // Promote metric aggregates from NONE → the column's DHIS2 natural
   // aggregation (dhis2_default_agg) so Superset emits sum()/avg()/etc.
   // instead of any(). User-chosen aggregates are left untouched.
@@ -70,6 +69,15 @@ export default function buildQuery(formData: QueryFormData) {
       normalizeFormDataMetricAggregates({ ...formData }),
     ),
   );
+  // Capture ``groupby`` from the EFFECTIVE formData, not the raw
+  // input, so downstream ``columns`` + ``series_columns`` reflect
+  // the stripped / prepended value applyPanelAndSeriesToGroupby
+  // produced.  Without this capture the pivotOperator's columns
+  // argument references the raw groupby (which may still contain
+  // the Category Axis column) and pandas raises "Referenced
+  // columns not available in DataFrame" when the SELECT only
+  // yielded the stripped version.
+  const groupby = effectiveFormData.groupby;
   return buildQueryContext(effectiveFormData, baseQueryObject => {
     /* the `pivotOperatorInRuntime` determines how to pivot the dataframe returned from the raw query.
        1. If it's a time compared query, there will return a pivoted dataframe that append time compared metrics. for instance:

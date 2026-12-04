@@ -392,11 +392,17 @@ describe('chartCapability — Selected variables bridge', () => {
   });
 
   it('usesVariableAxis: Series dim = "__auto__" falls through to tri-state', () => {
+    // Superset fills control defaults into form_data, so every
+    // saved chart arrives with ``__auto__`` — treating __auto__
+    // as "override tri-state" would silently regress saved
+    // tri-state=on charts.  Instead __auto__ falls through to
+    // the legacy heuristic so saved charts render identically.
     expect(
       usesVariableAxis({
         dhis2_series_dimension: '__auto__',
-        dhis2_use_variable_axis: true,
-        metrics: [{ label: 'a' }],
+        dhis2_use_variable_axis: 'on',
+        x_axis: 'period',
+        metrics: [{ label: 'a' }, { label: 'b' }],
       }),
     ).toBe(true);
     expect(
@@ -405,6 +411,28 @@ describe('chartCapability — Selected variables bridge', () => {
         metrics: [{ label: 'a' }, { label: 'b' }],
       }),
     ).toBe(true);
+  });
+
+  it('usesVariableAxis: Series dim = "__no_split__" forces off', () => {
+    // The __no_split__ sentinel is the modern equivalent of the
+    // tri-state 'off' value.  hydrateExplore mirrors saved
+    // tri-state='off' into this value so the Series/Legend UI
+    // shows "No split (metrics stay as series)" and the chart
+    // never fires variable-axis mode — regardless of metric count
+    // or x_axis state.
+    expect(
+      usesVariableAxis({
+        dhis2_series_dimension: '__no_split__',
+        metrics: [{ label: 'a' }, { label: 'b' }],
+      }),
+    ).toBe(false);
+    expect(
+      usesVariableAxis({
+        dhis2_series_dimension: '__no_split__',
+        dhis2_use_variable_axis: 'on',
+        metrics: [{ label: 'a' }, { label: 'b' }],
+      }),
+    ).toBe(false);
   });
 });
 
@@ -425,31 +453,71 @@ describe('chartCapability — applyPanelAndSeriesToGroupby', () => {
     expect(applyPanelAndSeriesToGroupby(fd)).toBe(fd);
   });
 
-  it('prepends picked Series and Panel to groupby', () => {
+  it('explicit Break down by column drops other Dimensions', () => {
+    // Break down by = <column> is the sole series authority:
+    // Dimensions picks are discarded (they'd silently multiply
+    // series via compound columns, which is what was breaking
+    // the "always have category + series" guarantee).
     const out = applyPanelAndSeriesToGroupby({
       groupby: ['region'],
       dhis2_series_dimension: 'district',
       dhis2_panel_dimension: 'period',
     });
-    expect(out.groupby).toEqual(['period', 'district', 'region']);
+    expect(out.groupby).toEqual(['period', 'district']);
   });
 
-  it('skips duplicates', () => {
+  it('Auto preserves Dimensions and only adds Panel', () => {
+    // Auto has no opinion on series — keep whatever Dimensions
+    // the author picked (legacy behaviour).  Panel gets prepended
+    // if set so the facet column is in the backend SELECT.
     const out = applyPanelAndSeriesToGroupby({
       groupby: ['region', 'period'],
-      dhis2_series_dimension: 'region',
-      dhis2_panel_dimension: 'period',
+      dhis2_series_dimension: '__auto__',
+      dhis2_panel_dimension: 'district',
     });
-    // Both picks already in groupby — no change.
-    expect(out.groupby).toEqual(['region', 'period']);
+    expect(out.groupby).toEqual(['district', 'region', 'period']);
   });
 
-  it('ignores __metric_names__ (variable-axis mode owns that)', () => {
-    const fd = {
+  it('__metric_names__ keeps only the Panel pick', () => {
+    // Variable-axis mode consumes metric labels as the series;
+    // extra Dimensions would silently multiply the series, so
+    // strip them down to just the facet column if any.
+    const out = applyPanelAndSeriesToGroupby({
       groupby: ['region'],
       dhis2_series_dimension: '__metric_names__',
-    };
-    expect(applyPanelAndSeriesToGroupby(fd)).toBe(fd);
+      dhis2_panel_dimension: 'period',
+    });
+    expect(out.groupby).toEqual(['period']);
+  });
+
+  it('__no_split__ keeps only the Panel pick', () => {
+    // "Each metric as its own series (no split)" — strip
+    // Dimensions so the chart renders exactly N metric series,
+    // no compound sub-series.
+    const out = applyPanelAndSeriesToGroupby({
+      groupby: ['region', 'district'],
+      dhis2_series_dimension: '__no_split__',
+      dhis2_panel_dimension: 'period',
+    });
+    expect(out.groupby).toEqual(['period']);
+    // Without Panel, no_split leaves groupby empty.
+    const out2 = applyPanelAndSeriesToGroupby({
+      groupby: ['region'],
+      dhis2_series_dimension: '__no_split__',
+    });
+    expect(out2.groupby).toEqual([]);
+  });
+
+  it('strips the Category Axis column from groupby in all paths', () => {
+    // Slice 165 regression: period was in both x_axis and
+    // groupby, producing "Referenced columns not available in
+    // DataFrame" at pivot time.
+    const out = applyPanelAndSeriesToGroupby({
+      x_axis: 'period',
+      groupby: ['region', 'period'],
+      dhis2_series_dimension: '__auto__',
+    });
+    expect(out.groupby).toEqual(['region']);
   });
 
   it('partitionDataByPanel groups by column and preserves order', () => {

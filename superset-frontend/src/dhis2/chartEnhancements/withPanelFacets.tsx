@@ -11,41 +11,42 @@
  */
 
 /**
- * Phase 2 Fix #5 PR C — small-multiples facet renderer.
+ * Small-multiples facet renderer — chart-component layer.
  *
- * When the author sets a ``dhis2_panel_dimension`` via the
- * Category Axis → Panel / Small Multiples dropdown (PR A), this
- * HOC intercepts the chart's render step, partitions the queried
- * rows by the picked column, and mounts one copy of the underlying
- * plugin chart per distinct value in a responsive CSS grid.
+ * Works in tandem with ``applyFacetedTransformPropsGlobally``
+ * which wraps each eligible plugin's ``transformProps`` and
+ * returns a composed result shape:
  *
- * Deliberately plugin-agnostic: it operates on the generic
- * ``queriesData[0].data`` shape, so any plugin that feeds row
- * objects into its transformProps can be faceted without plugin-
- * specific knowledge. Plugins that already received a pre-pivoted
- * / aggregated payload (BigNumber variants, Gauge, Maps) are
- * skipped by ``applyPanelFacetsGlobally``.
+ *   { __dhis2_facets: [...per-facet transformed props],
+ *     __dhis2_facet_labels: [...labels],
+ *     __dhis2_facet_panel_col: 'region',
+ *     width, height }
  *
- * When no Panel dim is set the wrapper is a pass-through, so the
- * baseline render path is unaffected for every existing chart.
+ * This HOC checks for the ``__dhis2_facets`` prop.  If present,
+ * it renders one InnerChart per facet inside a responsive CSS
+ * grid, each with its OWN pre-transformed props.  The inner
+ * plugin doesn't know it's being faceted — it just renders
+ * normally with the per-facet data it received.
+ *
+ * Without the marker, pass through to the normal render.  That
+ * keeps the HOC safe to install globally: plugins that aren't
+ * eligible for faceting (or chart states where Panel is unset)
+ * render exactly as before.
  */
 
-import React, { ComponentType, useMemo } from 'react';
+import React, { ComponentType } from 'react';
 import {
-  partitionDataByPanel,
-  pickedPanelDimension,
-} from 'src/dhis2/chartCapability/panelAndSeriesShaping';
+  FACETS_PROP_KEY,
+  FACET_LABELS_PROP_KEY,
+  FACET_PANEL_COL_PROP_KEY,
+} from './applyFacetedTransformProps';
 
 type ChartLikeProps = {
-  formData?: any;
-  queriesData?: any[];
   width?: number;
   height?: number;
   [key: string]: any;
 };
 
-/** Grid configuration — mirrors a typical small-multiples layout. */
-const DEFAULT_COLUMNS = 3;
 const FACET_LABEL_HEIGHT = 24;
 const FACET_GUTTER = 12;
 
@@ -56,48 +57,26 @@ function columnsForFacetCount(count: number): number {
   if (count <= 6) return 3;
   if (count <= 9) return 3;
   if (count <= 12) return 4;
-  return DEFAULT_COLUMNS;
+  return 3;
 }
 
-/**
- * Wrap any plugin's chart React component with a Panel-aware
- * facet renderer. When ``dhis2_panel_dimension`` is set and the
- * column exists in the query result, render one copy of the wrapped
- * component per distinct value; otherwise pass through untouched.
- */
 export function withPanelFacets(
   Chart: ComponentType<any>,
 ): ComponentType<any> {
   const FacetedChart: React.FC<ChartLikeProps> = props => {
     const InnerChart = Chart as any;
-    const panelCol = useMemo(
-      () => pickedPanelDimension(props.formData),
-      [props.formData],
-    );
-    const rows: any[] = useMemo(() => {
-      const data = props.queriesData?.[0]?.data;
-      return Array.isArray(data) ? (data as any[]) : [];
-    }, [props.queriesData]);
+    const facets = (props as any)[FACETS_PROP_KEY];
+    const labels: string[] = (props as any)[FACET_LABELS_PROP_KEY] ?? [];
+    const panelCol: string | undefined = (props as any)[FACET_PANEL_COL_PROP_KEY];
 
-    // Pass-through when Panel is unset, no rows, or the column
-    // isn't present (the user asked for a facet column the backend
-    // didn't return — show the base chart rather than silently
-    // rendering an empty grid).
-    const hasColumn =
-      !!panelCol && rows.length > 0 && panelCol in (rows[0] ?? {});
-    if (!panelCol || !hasColumn) {
+    if (!Array.isArray(facets) || facets.length < 2) {
       return <InnerChart {...props} />;
     }
 
-    const groups = partitionDataByPanel(rows, panelCol);
-    if (groups.length <= 1) {
-      return <InnerChart {...props} />;
-    }
-
-    const cols = columnsForFacetCount(groups.length);
     const totalWidth = props.width ?? 0;
     const totalHeight = props.height ?? 0;
-    const rowsOfFacets = Math.ceil(groups.length / cols);
+    const cols = columnsForFacetCount(facets.length);
+    const rowsOfFacets = Math.ceil(facets.length / cols);
     const facetWidth = Math.max(
       120,
       Math.floor((totalWidth - FACET_GUTTER * (cols - 1)) / cols),
@@ -123,21 +102,12 @@ export function withPanelFacets(
           boxSizing: 'border-box',
         }}
       >
-        {groups.map(({ facet, rows: facetRows }) => {
-          const original = props.queriesData?.[0] ?? {};
-          const facetQueriesData = [
-            {
-              ...original,
-              data: facetRows,
-              rowcount: facetRows.length,
-            },
-            ...(props.queriesData?.slice(1) ?? []),
-          ];
-          // Build a stable key so React doesn't tear down the chart
-          // when sibling facets re-sort; prefer the facet value.
+        {facets.map((facetProps: any, i: number) => {
+          const label = labels[i] ?? '';
+          const key = `${panelCol ?? 'facet'}:${label || i}`;
           return (
             <div
-              key={`${panelCol}:${facet}`}
+              key={key}
               style={{
                 display: 'flex',
                 flexDirection: 'column',
@@ -155,16 +125,15 @@ export function withPanelFacets(
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                 }}
-                title={`${panelCol}: ${facet || '—'}`}
+                title={`${panelCol ?? ''}: ${label || '—'}`}
               >
-                {facet || '—'}
+                {label || '—'}
               </div>
               <div style={{ flex: 1, minHeight: 0, minWidth: 0 }}>
                 <InnerChart
-                  {...props}
+                  {...facetProps}
                   width={facetWidth}
                   height={facetHeight}
-                  queriesData={facetQueriesData}
                 />
               </div>
             </div>

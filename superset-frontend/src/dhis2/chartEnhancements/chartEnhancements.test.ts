@@ -247,9 +247,21 @@ describe('chartEnhancements — applyEnhancementsToECharts', () => {
   });
 
   it('is an identity when no enhancement keys are present', () => {
+    // ensureAxisAndLegendLabels now enforces series.label.show: true
+    // by default (opt-out via dhis2_fx_force_axis_legend: false) so
+    // authors always see what each bar represents even when the
+    // x-axis is sparse.  Non-label properties on the option are
+    // untouched when no other enhancement keys are present.
     const out = applyEnhancementsToECharts(baseOption, {});
     expect(out.title).toEqual({});
     expect(out.yAxis.type).toBe('value');
+    expect(out.series[0].label).toEqual({ show: true, position: 'top' });
+  });
+
+  it('opt-out via dhis2_fx_force_axis_legend: false preserves pristine series', () => {
+    const out = applyEnhancementsToECharts(baseOption, {
+      dhis2_fx_force_axis_legend: false,
+    });
     expect(out.series[0].label).toEqual({});
   });
 

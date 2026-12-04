@@ -35,6 +35,7 @@
 import {
   SERIES_DIM_AUTO,
   SERIES_DIM_METRIC_NAMES,
+  SERIES_DIM_NO_SPLIT,
   SERIES_DIMENSION_KEY,
 } from './selectedVariables';
 
@@ -65,54 +66,135 @@ function normaliseRoleValue(value: unknown): string | null {
   if (typeof value !== 'string' || !value.length) return null;
   if (value === SERIES_DIM_AUTO) return null;
   if (value === SERIES_DIM_METRIC_NAMES) return null;
+  if (value === SERIES_DIM_NO_SPLIT) return null;
   if (value === PANEL_DIM_NONE) return null;
   return value;
 }
 
 /**
- * Patch ``groupby`` so it carries whichever columns the author
- * picked for the Series and Panel roles.  Returns a fresh object;
- * the original is never mutated.
+ * Patch ``groupby`` so the backend query matches the author's
+ * explicit role assignments.  Returns a fresh object; the original
+ * is never mutated.
  *
- * Why prepend rather than append: the plugin's own ``groupby``
- * stays intact as the tail, so a chart previously grouped by
- * region keeps its region split. The new picks are added at the
- * head because the Panel column is semantically the "outer"
- * split and the Series column sits between Panel and the native
- * groupby tail.
+ * Break down by is the SOLE authority on what splits series at
+ * query time.  The Dimensions picker is reduced to "columns
+ * available to be assigned to a role" — it no longer implicitly
+ * creates series.  This guarantees the author always sees the
+ * render they expect: Category Axis on X, exactly one break-down
+ * per role, no silent sub-series multiplication.
+ *
+ * Mapping from Break down by → effective groupby:
+ *
+ *   value                       effective groupby
+ *   ─────────────────────────   ────────────────────────────────
+ *   '__no_split__'              [panelCol] if set, else []
+ *   '__metric_names__'          [panelCol] if set, else []
+ *                               (variable-axis reshape consumes
+ *                                the metric labels; panel still
+ *                                splits the chart into facets)
+ *   '__auto__'                  [panelCol, seriesCol...origGroupby]
+ *                               — legacy behaviour, preserves the
+ *                               author's Dimensions picks because
+ *                               Auto has no opinion
+ *   <column>                    [panelCol, <column>]
+ *                               — only the explicit break-down
+ *                               and the facet; drop the rest
+ *
+ * The Category Axis column is always stripped — it's already in
+ * the SELECT + GROUP BY via x_axis, having it in groupby too
+ * produces compound column names like ``metric, <x_val>,
+ * <dim_val>`` that pandas pivot can't resolve.
  */
 export function applyPanelAndSeriesToGroupby<T extends FormDataLike>(
   formData: T,
 ): T {
-  const seriesCol = normaliseRoleValue(formData[SERIES_DIMENSION_KEY]);
+  const seriesRaw = formData[SERIES_DIMENSION_KEY];
   const panelCol = normaliseRoleValue(formData[PANEL_DIMENSION_KEY]);
-  if (!seriesCol && !panelCol) return formData;
-  const groupby = Array.isArray(formData.groupby)
-    ? [...(formData.groupby as unknown[])]
+  const xAxisName = columnName(formData.x_axis);
+
+  const originalGroupby = Array.isArray(formData.groupby)
+    ? (formData.groupby as unknown[])
     : [];
-  const existing = new Set(
-    groupby.map(entry => columnName(entry)).filter((n): n is string => !!n),
-  );
-  const prepend: string[] = [];
-  if (panelCol && !existing.has(panelCol)) {
-    prepend.push(panelCol);
-    existing.add(panelCol);
+
+  // Strip the Category Axis column from any copy of groupby we
+  // build below.  See the long comment on the function JSDoc.
+  const withoutXAxis = xAxisName
+    ? originalGroupby.filter(entry => columnName(entry) !== xAxisName)
+    : originalGroupby;
+
+  // Classify the Break down by value.
+  const seriesIsSentinel =
+    typeof seriesRaw === 'string' &&
+    (seriesRaw === SERIES_DIM_AUTO ||
+      seriesRaw === SERIES_DIM_METRIC_NAMES ||
+      seriesRaw === SERIES_DIM_NO_SPLIT);
+  const seriesColumn =
+    typeof seriesRaw === 'string' && !seriesIsSentinel && seriesRaw.length > 0
+      ? seriesRaw
+      : null;
+
+  let nextGroupby: unknown[];
+
+  if (seriesRaw === SERIES_DIM_NO_SPLIT || seriesRaw === SERIES_DIM_METRIC_NAMES) {
+    // Explicit "no series multiplication from Dimensions".
+    // Keep only the Panel pick so small-multiples still work.
+    nextGroupby = panelCol && panelCol !== xAxisName ? [panelCol] : [];
+  } else if (seriesColumn) {
+    // Explicit column pick: that column IS the series.  Panel sits
+    // outside (facet layer); drop other Dimensions so the chart
+    // doesn't multiply series silently.
+    const parts: string[] = [];
+    if (panelCol && panelCol !== xAxisName && panelCol !== seriesColumn) {
+      parts.push(panelCol);
+    }
+    if (seriesColumn !== xAxisName) {
+      parts.push(seriesColumn);
+    }
+    nextGroupby = parts;
+  } else {
+    // Auto (default): preserve the author's Dimensions picks
+    // AND prepend the Panel pick (needed for facet row to
+    // include that column in the SELECT).
+    const groupby = [...withoutXAxis];
+    const existing = new Set(
+      groupby.map(entry => columnName(entry)).filter((n): n is string => !!n),
+    );
+    const prepend: string[] = [];
+    if (panelCol && !existing.has(panelCol) && panelCol !== xAxisName) {
+      prepend.push(panelCol);
+    }
+    nextGroupby = [...prepend, ...groupby];
   }
-  if (seriesCol && !existing.has(seriesCol)) {
-    prepend.push(seriesCol);
-    existing.add(seriesCol);
-  }
-  if (!prepend.length) return formData;
-  return { ...formData, groupby: [...prepend, ...groupby] } as T;
+
+  // Skip the shallow-clone when nothing effectively changed.
+  const sameLength = nextGroupby.length === originalGroupby.length;
+  const sameContent =
+    sameLength &&
+    nextGroupby.every(
+      (entry, idx) => columnName(entry) === columnName(originalGroupby[idx]),
+    );
+  if (sameContent) return formData;
+  return { ...formData, groupby: nextGroupby } as T;
 }
 
 /**
  * Column name the author picked for the Panel / small-multiples
  * role, or null for None / unset.
+ *
+ * Reads both snake_case and camelCase keys because Superset
+ * camelCases form_data at the chart component boundary — the
+ * same ``dhis2_panel_dimension`` arrives as ``dhis2PanelDimension``
+ * inside the plugin's React component.  Pre-chart callers
+ * (buildQuery, hydrateExplore) see snake_case; render-time
+ * callers (withPanelFacets HOC) see camelCase.  Checking both
+ * lets the helper be used everywhere.
  */
 export function pickedPanelDimension(formData: unknown): string | null {
   if (!formData || typeof formData !== 'object') return null;
-  return normaliseRoleValue((formData as FormDataLike)[PANEL_DIMENSION_KEY]);
+  const fd = formData as FormDataLike;
+  const value =
+    fd[PANEL_DIMENSION_KEY] ?? fd.dhis2PanelDimension;
+  return normaliseRoleValue(value);
 }
 
 /**
