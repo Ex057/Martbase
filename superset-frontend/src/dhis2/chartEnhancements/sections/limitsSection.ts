@@ -31,7 +31,10 @@ export function buildLimitsSection(
           type: 'TextControl',
           isInt: true,
           label: t('Top N rows'),
-          renderTrigger: true,
+          // OA-13 / FX-028 — query-affecting: OA-10 wires this into
+          // buildQuery's row_limit.  Changing the cap must re-run
+          // the query, so renderTrigger MUST be false.
+          renderTrigger: false,
           default: null,
           description: t('Keep only the top N rows after sorting.'),
         },
@@ -43,7 +46,13 @@ export function buildLimitsSection(
         config: {
           type: 'TextAreaControl',
           label: t('Measure criteria (JSON)'),
-          renderTrigger: true,
+          // OA-13 / FX-028 — query-affecting: HAVING-style predicates
+          // against the aggregated measure.  Changing the criteria
+          // changes which rows the backend emits, so renderTrigger
+          // MUST be false.  Server-side wiring is deferred to a
+          // later OA milestone; the render-time trigger is still
+          // correct today so the UI doesn't send stale results.
+          renderTrigger: false,
           default: '[]',
           description: t(
             'Array of { metricKey, op: "gt"|"lt"|"eq"|"ne"|"gte"|"lte", value }.',
