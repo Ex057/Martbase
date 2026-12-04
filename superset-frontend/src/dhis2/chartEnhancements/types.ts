@@ -83,6 +83,11 @@ export type EnhancedOptions = {
    * for other algorithms.
    */
   regressionPolynomialDegree?: number;
+  /**
+   * OA-05 — LOESS span (fraction of input used in each local fit).
+   * Range `[0.1, 1.0]`, default 0.5.  Ignored for other algorithms.
+   */
+  regressionLoessSpan?: number;
 };
 
 /**
@@ -111,6 +116,7 @@ export const ENHANCED_FORM_KEYS = {
   cumulativeValues: 'dhis2_fx_cumulative_values',
   regressionType: 'dhis2_fx_regression_type',
   regressionPolynomialDegree: 'dhis2_fx_regression_polynomial_degree',
+  regressionLoessSpan: 'dhis2_fx_regression_loess_span',
   aggregationType: 'dhis2_fx_aggregation_type',
   hideEmptyRows: 'dhis2_fx_hide_empty_rows',
   hideEmptyColumns: 'dhis2_fx_hide_empty_columns',

@@ -173,10 +173,31 @@ export function buildDataSection(
             [null, t('None')],
             ['linear', t('Linear')],
             ['polynomial', t('Polynomial')],
-            // LOESS (OA-05) is reserved in the schema but hidden from
-            // the picker until that algorithm actually fits — the
-            // audit §5 requires we not expose a selectable no-op.
+            ['loess', t('LOESS')],
           ],
+        },
+      },
+    ]);
+    rows.push([
+      {
+        name: ENHANCED_FORM_KEYS.regressionLoessSpan,
+        config: {
+          type: 'SelectControl',
+          label: t('LOESS span'),
+          renderTrigger: true,
+          clearable: false,
+          default: 0.5,
+          choices: [
+            [0.25, t('Narrow (0.25)')],
+            [0.5, t('Default (0.50)')],
+            [0.75, t('Wide (0.75)')],
+            [1.0, t('All points (1.00)')],
+          ],
+          description: t(
+            'Only applied when Trend line is LOESS. Larger span = smoother curve; smaller span = follows local variation.',
+          ),
+          visibility: ({ controls }: { controls: any }) =>
+            controls?.[ENHANCED_FORM_KEYS.regressionType]?.value === 'loess',
         },
       },
     ]);

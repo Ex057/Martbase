@@ -280,16 +280,80 @@ describe('applyEnhancementsToECharts — regression overlays (OA-03)', () => {
     ).toHaveLength(2);
   });
 
-  test('loess is reserved but currently skips fitting (schema only)', () => {
-    // OA-05 will implement LOESS; for now authored form_data
-    // round-trips without silently fitting a linear/polynomial line.
-    const loess = applyEnhancementsToECharts(s01Option(), {
+  test('OA-05 loess — smooths each eligible series, default span 0.5', () => {
+    const option = applyEnhancementsToECharts(s01Option(), {
       dhis2_fx_regression_type: 'loess',
     });
-    expect(loess.series).toHaveLength(2);
+    const overlays = option.series.filter(
+      (s: any) => s.__dhis2DerivedKind === 'regression_loess',
+    );
+    expect(overlays).toHaveLength(2);
+    for (const overlay of overlays) {
+      expect(overlay.id).toMatch(/^__dhis2_trend__\/.+\/loess-0\.50$/);
+      expect(overlay.name).toMatch(/— LOESS \(0\.50\) trend$/);
+      expect(overlay.type).toBe('line');
+      expect(overlay.smooth).toBe(true);
+      expect(overlay.lineStyle.type).toBe('dashed');
+      expect(overlay.data).toHaveLength(6);
+      // Every fitted point is finite (interior tricube weights are
+      // always > 0 for the S01 fixture's monotone data).
+      for (const [, y] of overlay.data) expect(Number.isFinite(y)).toBe(true);
+    }
+  });
+
+  test('OA-05 loess — span override 0.75 reflected in id and name', () => {
+    const option = applyEnhancementsToECharts(s01Option(), {
+      dhis2_fx_regression_type: 'loess',
+      dhis2_fx_regression_loess_span: 0.75,
+    });
+    const overlay = option.series.find(
+      (s: any) => s.__dhis2DerivedKind === 'regression_loess',
+    )!;
+    expect(overlay.id).toBe('__dhis2_trend__/A/loess-0.75');
+    expect(overlay.name).toBe('A — LOESS (0.75) trend');
+  });
+
+  test('OA-05 loess — invalid span falls back to 0.5', () => {
+    const option = applyEnhancementsToECharts(s01Option(), {
+      dhis2_fx_regression_type: 'loess',
+      dhis2_fx_regression_loess_span: 2.0,
+    });
+    const overlay = option.series.find(
+      (s: any) => s.__dhis2DerivedKind === 'regression_loess',
+    )!;
+    expect(overlay.id).toBe('__dhis2_trend__/A/loess-0.50');
+  });
+
+  test('OA-05 switching linear → loess replaces overlay in place', () => {
+    const lin = applyEnhancementsToECharts(s01Option(), {
+      dhis2_fx_regression_type: 'linear',
+    });
+    const switched = applyEnhancementsToECharts(lin, {
+      dhis2_fx_regression_type: 'loess',
+    });
     expect(
-      loess.series.some((s: any) => s.__dhis2DerivedKind),
+      switched.series.some(
+        (s: any) => s.__dhis2DerivedKind === 'regression_linear',
+      ),
     ).toBe(false);
+    expect(
+      switched.series.filter(
+        (s: any) => s.__dhis2DerivedKind === 'regression_loess',
+      ),
+    ).toHaveLength(2);
+  });
+
+  test('OA-05 loess — too few points → no overlay added', () => {
+    const sparse = {
+      series: [
+        { id: 'A', name: 'A', type: 'bar', data: [[0, 10], [1, 20]] },
+      ],
+    };
+    const after = applyEnhancementsToECharts(sparse, {
+      dhis2_fx_regression_type: 'loess',
+    });
+    expect(after.series).toHaveLength(1);
+    expect(after.series[0].__dhis2DerivedKind).toBeUndefined();
   });
 
   test('scalar data (number-only) uses the index as x — slope computed correctly', () => {

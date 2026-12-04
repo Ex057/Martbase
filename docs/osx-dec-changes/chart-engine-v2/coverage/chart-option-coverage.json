@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-04T09:42:37.692Z",
-  "head": "32994b211db9f77407d845536aceaea7b95aa333",
+  "generated_at": "2026-12-04T09:47:27.640Z",
+  "head": "8f9b2f7cefb749d0a2c4dba30191e89d26edac02",
   "tool": "tools/chart-engine-v2/inventory-options.mjs",
-  "canonical_key_count": 59,
+  "canonical_key_count": 60,
   "extra_key_count": 10,
-  "scanned_file_count": 2943,
+  "scanned_file_count": 2945,
   "summary": {
     "WIRED": 15,
-    "SHARED_APPLY_ONLY": 4,
+    "SHARED_APPLY_ONLY": 5,
     "READER_ONLY": 6,
     "DECLARED_NO_CONSUMER": 42,
     "UNDECLARED": 2,
@@ -76,6 +76,12 @@
     },
     {
       "key": "dhis2_fx_regression_polynomial_degree",
+      "status": "SHARED_APPLY_ONLY",
+      "declaration_count": 2,
+      "reader_count": 1
+    },
+    {
+      "key": "dhis2_fx_regression_loess_span",
       "status": "SHARED_APPLY_ONLY",
       "declaration_count": 2,
       "reader_count": 1
@@ -1094,6 +1100,40 @@
     "dhis2_fx_regression_polynomial_degree": {
       "camel": "regressionPolynomialDegree",
       "snake": "dhis2_fx_regression_polynomial_degree",
+      "status": "SHARED_APPLY_ONLY",
+      "counts": {
+        "declaration": 2,
+        "reader": 1,
+        "query": 0,
+        "transform": 0,
+        "shared_apply": 1,
+        "test": 1,
+        "docs": 0,
+        "other": 0
+      },
+      "files": {
+        "declaration": [
+          "superset-frontend/src/dhis2/chartEnhancements/sections/dataSection.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/types.ts"
+        ],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
+        "query": [],
+        "transform": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts"
+        ],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/regression/applyToECharts.trend.test.ts"
+        ],
+        "docs": [],
+        "other": []
+      }
+    },
+    "dhis2_fx_regression_loess_span": {
+      "camel": "regressionLoessSpan",
+      "snake": "dhis2_fx_regression_loess_span",
       "status": "SHARED_APPLY_ONLY",
       "counts": {
         "declaration": 2,
@@ -2953,6 +2993,7 @@
       "dhis2_fx_per_metric_colors",
       "dhis2_fx_per_metric_formatters",
       "dhis2_fx_reference_lines",
+      "dhis2_fx_regression_loess_span",
       "dhis2_fx_regression_polynomial_degree",
       "dhis2_fx_regression_type",
       "dhis2_fx_responsive_legend",
@@ -3020,6 +3061,7 @@
       "dhis2_fx_range_axis_title",
       "dhis2_fx_range_axis_title_mode",
       "dhis2_fx_reference_lines",
+      "dhis2_fx_regression_loess_span",
       "dhis2_fx_regression_polynomial_degree",
       "dhis2_fx_regression_type",
       "dhis2_fx_responsive_legend",
@@ -3400,6 +3442,7 @@
       "dhis2_fx_force_axis_legend",
       "dhis2_fx_log_axis",
       "dhis2_fx_nest_compound_series",
+      "dhis2_fx_regression_loess_span",
       "dhis2_fx_regression_polynomial_degree",
       "dhis2_fx_regression_type",
       "dhis2_fx_responsive_legend",
@@ -3480,6 +3523,7 @@
       "dhis2_fx_cumulative_values",
       "dhis2_fx_hide_empty_columns",
       "dhis2_fx_hide_empty_rows",
+      "dhis2_fx_regression_loess_span",
       "dhis2_fx_regression_polynomial_degree",
       "dhis2_fx_regression_type",
       "dhis2_fx_show_column_subtotals",
@@ -3513,6 +3557,7 @@
       "groupbyRows"
     ],
     "superset-frontend/src/dhis2/chartEnhancements/regression/applyToECharts.trend.test.ts": [
+      "dhis2_fx_regression_loess_span",
       "dhis2_fx_regression_polynomial_degree",
       "dhis2_fx_regression_type",
       "x_axis"

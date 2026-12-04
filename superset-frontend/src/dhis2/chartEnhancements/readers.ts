@@ -257,3 +257,16 @@ export function readRegressionPolynomialDegree(formData: FormData): number {
   if (raw < 2 || raw > MAX_POLYNOMIAL_DEGREE) return 2;
   return raw;
 }
+
+/**
+ * OA-05 — resolve `dhis2_fx_regression_loess_span` to a finite number
+ * in `[0.1, 1.0]`.  Defaults to 0.5; out-of-range / non-finite values
+ * collapse to the default.
+ */
+export function readRegressionLoessSpan(formData: FormData): number {
+  const f = fd(formData);
+  const raw = f[ENHANCED_FORM_KEYS.regressionLoessSpan];
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) return 0.5;
+  if (raw < 0.1 || raw > 1.0) return 0.5;
+  return raw;
+}
