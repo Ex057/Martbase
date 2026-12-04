@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-04T11:39:43.619Z",
-  "head": "13e7cc53bf594ffb66da2efdcba698e9e16f3a01",
+  "generated_at": "2026-12-04T12:04:04.080Z",
+  "head": "30e80d03f50d0afe53217c465497e44231da69f6",
   "tool": "tools/chart-engine-v2/inventory-options.mjs",
   "canonical_key_count": 60,
   "extra_key_count": 10,
-  "scanned_file_count": 2959,
+  "scanned_file_count": 2966,
   "summary": {
     "WIRED": 15,
-    "SHARED_APPLY_ONLY": 10,
+    "SHARED_APPLY_ONLY": 12,
     "READER_ONLY": 5,
-    "DECLARED_NO_CONSUMER": 38,
+    "DECLARED_NO_CONSUMER": 36,
     "UNDECLARED": 2,
     "ORPHAN": 0
   },
@@ -304,15 +304,15 @@
     },
     {
       "key": "dhis2_fx_outlier_analysis",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "declaration_count": 2,
-      "reader_count": 0
+      "reader_count": 1
     },
     {
       "key": "dhis2_fx_outlier_threshold",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "declaration_count": 2,
-      "reader_count": 0
+      "reader_count": 1
     },
     {
       "key": "dhis2_series_dimension",
@@ -1027,7 +1027,7 @@
         "query": 1,
         "transform": 0,
         "shared_apply": 2,
-        "test": 3,
+        "test": 4,
         "docs": 0,
         "other": 3
       },
@@ -1051,7 +1051,8 @@
         "test": [
           "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts",
-          "superset-frontend/src/dhis2/chartEnhancements/limits/applySeriesLimitAndSort.test.ts"
+          "superset-frontend/src/dhis2/chartEnhancements/limits/applySeriesLimitAndSort.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/renderTrigger.test.ts"
         ],
         "docs": [],
         "other": [
@@ -1071,7 +1072,7 @@
         "query": 0,
         "transform": 0,
         "shared_apply": 1,
-        "test": 2,
+        "test": 3,
         "docs": 0,
         "other": 0
       },
@@ -1090,7 +1091,8 @@
         ],
         "test": [
           "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
-          "superset-frontend/src/dhis2/chartEnhancements/regression/cumulative.test.ts"
+          "superset-frontend/src/dhis2/chartEnhancements/regression/cumulative.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/renderTrigger.test.ts"
         ],
         "docs": [],
         "other": []
@@ -1106,7 +1108,7 @@
         "query": 0,
         "transform": 0,
         "shared_apply": 1,
-        "test": 4,
+        "test": 6,
         "docs": 0,
         "other": 0
       },
@@ -1125,9 +1127,11 @@
         ],
         "test": [
           "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/derivedSeries.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/limits/applySeriesLimitAndSort.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/regression/applyToECharts.trend.test.ts",
-          "superset-frontend/src/dhis2/chartEnhancements/regression/cumulative.test.ts"
+          "superset-frontend/src/dhis2/chartEnhancements/regression/cumulative.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/renderTrigger.test.ts"
         ],
         "docs": [],
         "other": []
@@ -1213,7 +1217,7 @@
         "query": 0,
         "transform": 0,
         "shared_apply": 2,
-        "test": 3,
+        "test": 4,
         "docs": 0,
         "other": 2
       },
@@ -1234,7 +1238,8 @@
         "test": [
           "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/aggregation/applyAggregationOverride.test.ts",
-          "superset-frontend/src/dhis2/chartEnhancements/aggregation/applyAggregationOverrideGlobally.test.ts"
+          "superset-frontend/src/dhis2/chartEnhancements/aggregation/applyAggregationOverrideGlobally.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/renderTrigger.test.ts"
         ],
         "docs": [],
         "other": [
@@ -1425,7 +1430,7 @@
         "query": 0,
         "transform": 0,
         "shared_apply": 1,
-        "test": 2,
+        "test": 3,
         "docs": 0,
         "other": 1
       },
@@ -1444,7 +1449,8 @@
         ],
         "test": [
           "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
-          "superset-frontend/src/dhis2/chartEnhancements/completion/applyCompletedOnly.test.ts"
+          "superset-frontend/src/dhis2/chartEnhancements/completion/applyCompletedOnly.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/renderTrigger.test.ts"
         ],
         "docs": [],
         "other": [
@@ -2414,7 +2420,7 @@
         "query": 0,
         "transform": 0,
         "shared_apply": 0,
-        "test": 0,
+        "test": 1,
         "docs": 0,
         "other": 0
       },
@@ -2427,7 +2433,9 @@
         "query": [],
         "transform": [],
         "shared_apply": [],
-        "test": [],
+        "test": [
+          "superset-frontend/src/dhis2/chartEnhancements/renderTrigger.test.ts"
+        ],
         "docs": [],
         "other": []
       }
@@ -2442,7 +2450,7 @@
         "query": 0,
         "transform": 0,
         "shared_apply": 1,
-        "test": 2,
+        "test": 3,
         "docs": 0,
         "other": 1
       },
@@ -2461,7 +2469,8 @@
         ],
         "test": [
           "superset-frontend/src/dhis2/chartCapability/camelKeySurvival.test.ts",
-          "superset-frontend/src/dhis2/chartEnhancements/limits/applyTopLimit.test.ts"
+          "superset-frontend/src/dhis2/chartEnhancements/limits/applyTopLimit.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/renderTrigger.test.ts"
         ],
         "docs": [],
         "other": [
@@ -2472,13 +2481,13 @@
     "dhis2_fx_outlier_analysis": {
       "camel": "outlierAnalysis",
       "snake": "dhis2_fx_outlier_analysis",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "counts": {
         "declaration": 2,
-        "reader": 0,
+        "reader": 1,
         "query": 0,
         "transform": 0,
-        "shared_apply": 0,
+        "shared_apply": 1,
         "test": 0,
         "docs": 0,
         "other": 0
@@ -2488,10 +2497,14 @@
           "superset-frontend/src/dhis2/chartEnhancements/sections/outliersSection.ts",
           "superset-frontend/src/dhis2/chartEnhancements/types.ts"
         ],
-        "reader": [],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
         "query": [],
         "transform": [],
-        "shared_apply": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/outliers/applyOutlierMarkers.ts"
+        ],
         "test": [],
         "docs": [],
         "other": []
@@ -2500,13 +2513,13 @@
     "dhis2_fx_outlier_threshold": {
       "camel": "outlierThreshold",
       "snake": "dhis2_fx_outlier_threshold",
-      "status": "DECLARED_NO_CONSUMER",
+      "status": "SHARED_APPLY_ONLY",
       "counts": {
         "declaration": 2,
-        "reader": 0,
+        "reader": 1,
         "query": 0,
         "transform": 0,
-        "shared_apply": 0,
+        "shared_apply": 1,
         "test": 0,
         "docs": 0,
         "other": 0
@@ -2516,10 +2529,14 @@
           "superset-frontend/src/dhis2/chartEnhancements/sections/outliersSection.ts",
           "superset-frontend/src/dhis2/chartEnhancements/types.ts"
         ],
-        "reader": [],
+        "reader": [
+          "superset-frontend/src/dhis2/chartEnhancements/readers.ts"
+        ],
         "query": [],
         "transform": [],
-        "shared_apply": [],
+        "shared_apply": [
+          "superset-frontend/src/dhis2/chartEnhancements/outliers/applyOutlierMarkers.ts"
+        ],
         "test": [],
         "docs": [],
         "other": []
@@ -2534,8 +2551,8 @@
         "reader": 0,
         "query": 4,
         "transform": 14,
-        "shared_apply": 3,
-        "test": 39,
+        "shared_apply": 4,
+        "test": 42,
         "docs": 0,
         "other": 38
       },
@@ -2585,7 +2602,8 @@
         "shared_apply": [
           "superset-frontend/src/dhis2/chartEnhancements/applyGlobally.ts",
           "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts",
-          "superset-frontend/src/dhis2/chartEnhancements/limits/applySeriesLimitAndSort.ts"
+          "superset-frontend/src/dhis2/chartEnhancements/limits/applySeriesLimitAndSort.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/outliers/applyOutlierMarkers.ts"
         ],
         "test": [
           "superset-frontend/plugins/plugin-chart-cartodiagram/test/plugin/transformProps.test.ts",
@@ -2611,9 +2629,12 @@
           "superset-frontend/src/dhis2/chartCapability/resolveChartLayout.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/applyGlobally.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/chartEnhancements.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/derivedSeries.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/limits/applySeriesLimitAndSort.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/regression/applyToECharts.trend.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/regression/cumulative.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/renderTrigger.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/unknownVizType.test.ts",
           "superset-frontend/src/explore/actions/hydrateExplore.test.ts",
           "superset-frontend/src/explore/components/ExploreChartHeader/ExploreChartHeader.test.tsx",
           "superset-frontend/src/explore/components/ExploreChartPanel/ExploreChartPanel.test.jsx",
@@ -3091,6 +3112,8 @@
       "dhis2_fx_enabled_interactions",
       "dhis2_fx_log_axis",
       "dhis2_fx_null_display",
+      "dhis2_fx_outlier_analysis",
+      "dhis2_fx_outlier_threshold",
       "dhis2_fx_per_metric_colors",
       "dhis2_fx_per_metric_formatters",
       "dhis2_fx_reference_lines",
@@ -3662,6 +3685,16 @@
       "dhis2_fx_font_size",
       "dhis2_fx_series_limit"
     ],
+    "superset-frontend/src/dhis2/chartEnhancements/renderTrigger.test.ts": [
+      "dhis2_fx_aggregation_type",
+      "dhis2_fx_completed_only",
+      "dhis2_fx_cumulative_values",
+      "dhis2_fx_measure_criteria",
+      "dhis2_fx_regression_type",
+      "dhis2_fx_series_limit",
+      "dhis2_fx_top_limit",
+      "x_axis"
+    ],
     "superset-frontend/src/dhis2/chartEnhancements/sections/limitsSection.ts": [
       "dhis2_fx_measure_criteria",
       "dhis2_fx_series_limit",
@@ -3674,6 +3707,10 @@
     ],
     "superset-frontend/src/dhis2/chartEnhancements/regression/cumulative.test.ts": [
       "dhis2_fx_cumulative_values",
+      "dhis2_fx_regression_type",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/derivedSeries.test.ts": [
       "dhis2_fx_regression_type",
       "x_axis"
     ],
@@ -4138,6 +4175,11 @@
     "superset-frontend/src/dhis2/chartEnhancements/limits/applyTopLimit.ts": [
       "dhis2_fx_top_limit"
     ],
+    "superset-frontend/src/dhis2/chartEnhancements/outliers/applyOutlierMarkers.ts": [
+      "dhis2_fx_outlier_analysis",
+      "dhis2_fx_outlier_threshold",
+      "x_axis"
+    ],
     "superset-frontend/src/dhis2/chartEnhancements/sections/outliersSection.ts": [
       "dhis2_fx_outlier_analysis",
       "dhis2_fx_outlier_threshold"
@@ -4212,6 +4254,9 @@
       "dhis2_category_mode",
       "dhis2_panel_dimension",
       "dhis2_series_dimension",
+      "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/unknownVizType.test.ts": [
       "x_axis"
     ],
     "superset-frontend/src/explore/actions/hydrateExplore.test.ts": [

@@ -50,6 +50,7 @@ import {
   isDerivedSeries,
   renameCollidingDerivedSeries,
 } from './derivedSeries';
+import { applyOutlierMarkers } from './outliers/applyOutlierMarkers';
 
 type ChartOption = Record<string, any>;
 type ThemeLike = { colors?: Record<string, any> } | undefined;
@@ -753,6 +754,10 @@ export function applyEnhancementsToECharts(
     seriesLimit: readSeriesLimit(formData),
     sortDirection: readSortDirection(formData),
   });
+  // OA-17 / FX-036 — attach outlier markPoints per the author's
+  // selected algorithm BEFORE the collision guard so markpoints
+  // ride along with their parent series through the rename.
+  applyOutlierMarkers(next, formData);
   // OA-15 / FX-034 — final presentation-stage guard: when multiple
   // derivers produce series with the same display name (e.g. a
   // regression overlay AND a rolling mean on the same original),

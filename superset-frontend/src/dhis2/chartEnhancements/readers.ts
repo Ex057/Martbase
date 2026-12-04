@@ -396,6 +396,41 @@ export function readSortDirection(
 }
 
 /**
+ * OA-17 / FX-036 — resolve `dhis2_fx_outlier_analysis` to a
+ * canonical algorithm string.  Unknown values fail CLOSED (→ 'none')
+ * so stale saved form_data never silently activates the wrong
+ * detector.
+ */
+export function readOutlierAlgorithm(
+  formData: FormData,
+): 'none' | 'iqr' | 'zscore' | 'mad' {
+  const f = fd(formData);
+  const raw = f[ENHANCED_FORM_KEYS.outlierAnalysis];
+  if (raw === 'iqr' || raw === 'zscore' || raw === 'mad' || raw === 'none') {
+    return raw;
+  }
+  return 'none';
+}
+
+/**
+ * OA-17 / FX-036 — resolve `dhis2_fx_outlier_threshold` to a finite
+ * positive number.  Pass `undefined` so the detectors use their
+ * algorithm-specific default (IQR=1.5, Z-score=3, MAD=3.5).  Audit
+ * §3 FX-036 explicitly warned against the universal 1.5 default
+ * that made sense only for IQR.
+ */
+export function readOutlierThreshold(
+  formData: FormData,
+): number | undefined {
+  const f = fd(formData);
+  const raw = f[ENHANCED_FORM_KEYS.outlierThreshold];
+  if (typeof raw !== 'number' || !Number.isFinite(raw) || raw <= 0) {
+    return undefined;
+  }
+  return raw;
+}
+
+/**
  * OA-09 / FX-004 — resolve `dhis2_fx_completed_only` to a boolean.
  * Only truthy values that are not the explicit "off" sentinels
  * (`false`, `'false'`, `0`, `null`, `undefined`) count as enabled.

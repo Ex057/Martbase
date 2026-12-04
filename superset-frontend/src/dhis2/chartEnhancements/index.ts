@@ -29,6 +29,14 @@ export {
 } from './completion/applyCompletedOnly';
 export { applySeriesLimitAndSort } from './limits/applySeriesLimitAndSort';
 export { applyTopLimitGlobally } from './limits/applyTopLimit';
+export {
+  ALGORITHM_DEFAULT_THRESHOLD,
+  detectOutliers,
+  detectOutliersIQR,
+  detectOutliersZScore,
+  detectOutliersMAD,
+} from './outliers/detect';
+export { applyOutlierMarkers } from './outliers/applyOutlierMarkers';
 export * from './withPanelFacets';
 export { default as ChartExportMenu } from './ChartExportMenu';
 export { default as ChartTitleBlock } from './ChartTitleBlock';
