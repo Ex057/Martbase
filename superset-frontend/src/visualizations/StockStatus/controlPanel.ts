@@ -160,19 +160,9 @@ const config: ControlPanelConfig = {
               renderTrigger: true,
             },
           },
-          {
-            name: 'density_tier',
-            config: {
-              type: 'SelectControl',
-              label: t('Density'),
-              default: 'compact',
-              choices: [
-                ['compact', t('Compact')],
-                ['standard', t('Standard')],
-              ],
-              renderTrigger: true,
-            },
-          },
+          // density_tier row removed in Phase 3 Fix #6 fold —
+          // shared Style's Display density owns it via
+          // dhis2_fx_density + normalizeDensityTier.
         ],
         [
           {

@@ -237,64 +237,19 @@ const config: ControlPanelConfig = {
             },
           },
         ],
-        [
-          {
-            name: 'density_tier',
-            config: {
-              type: 'SelectControl',
-              label: t('Density Tier'),
-              default: 'standard',
-              choices: [
-                ['compact', t('Compact')],
-                ['standard', t('Standard')],
-                ['presentation', t('Presentation')],
-              ],
-              renderTrigger: true,
-            },
-          },
-          // null_value_text row removed in Phase 3 Fix #6 fold —
-          // shared Style's "Null value display" (freeform) owns it
-          // now via dhis2_fx_null_display + resolveNullDisplayText.
-        ],
+        // density_tier row removed in Phase 3 Fix #6 fold —
+        // shared Style's Display density owns it now via
+        // dhis2_fx_density + normalizeDensityTier.  Saved charts
+        // keep their visual density via the fallback to the
+        // legacy ``density_tier`` key.
       ],
     },
-    {
-      label: t('Typography'),
-      tabOverride: 'customize',
-      expanded: false,
-      controlSetRows: [
-        [
-          {
-            name: 'label_font_size',
-            config: {
-              type: 'SliderControl',
-              label: t('Label Font Size'),
-              default: 12,
-              min: 9,
-              max: 18,
-              step: 1,
-              renderTrigger: true,
-            },
-          },
-          {
-            name: 'value_font_size',
-            config: {
-              type: 'SliderControl',
-              label: t('Value Font Size'),
-              default: 18,
-              min: 12,
-              max: 36,
-              step: 1,
-              renderTrigger: true,
-            },
-          },
-        ],
-      ],
-    },
-    // Formatting section removed in Phase 3 Fix #6 — the shared
-    // Style section now owns the value_format row for every plugin.
-    // CohortCascade keeps writing into the same ``value_format``
-    // form key, so saved charts render identically.
+    // Typography section removed in Phase 3 Fix #6 fold.  Label &
+    // Value font sizes collapsed to the shared Style "Font size"
+    // row (dhis2_fx_font_size) with a 1.5× visual-hierarchy ratio
+    // between label and value preserved in transformProps.
+    // Formatting section also removed earlier — shared Style owns
+    // the value_format row across every plugin.
   ],
   formDataOverrides: formData => ({
     ...formData,
