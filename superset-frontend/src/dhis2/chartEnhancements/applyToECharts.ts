@@ -46,6 +46,10 @@ import {
   evalPolynomialAtXs,
   fitPolynomialOverXY,
 } from './regression/polynomial';
+import {
+  isDerivedSeries,
+  renameCollidingDerivedSeries,
+} from './derivedSeries';
 
 type ChartOption = Record<string, any>;
 type ThemeLike = { colors?: Record<string, any> } | undefined;
@@ -474,13 +478,10 @@ function applyRegressionOverlays(option: ChartOption, formData: any): void {
       typeof s === 'object' &&
       (s.type === 'bar' || s.type === 'line') &&
       Array.isArray(s.data) &&
-      !s.__dhis2DerivedKind &&
-      // FX-034 / OA-15 collision prevention — never fit a trend
-      // over a Prophet forecast or the confidence bands.  Timeseries
-      // marks these with name suffixes '__yhat', '__yhat_upper',
-      // '__yhat_lower' (see plugin-chart-echarts/src/types.ts
-      // ForecastSeriesEnum).
-      !(typeof s.name === 'string' && /__yhat(_upper|_lower)?$/.test(s.name)),
+      // OA-15 / FX-034 — single source of truth for "is this a
+      // derived series?".  Covers __dhis2DerivedKind markers AND
+      // Prophet's name-based `__yhat*` convention.
+      !isDerivedSeries(s),
   );
 
   const overlays: any[] = [];
@@ -676,11 +677,10 @@ function applyCumulativeValues(option: ChartOption, formData: any): void {
   option.series = option.series.map((series: any) => {
     if (!series || typeof series !== 'object') return series;
     if (series.type !== 'bar' && series.type !== 'line') return series;
-    if (series.__dhis2DerivedKind) return series;
     if (series.__dhis2CumulativeApplied) return series; // idempotent
-    if (typeof series.name === 'string' && /__yhat(_upper|_lower)?$/.test(series.name)) {
-      return series;
-    }
+    // OA-15 / FX-034 — skip any derived series: trend overlays,
+    // Prophet bands, rolling windows, contribution, etc.
+    if (isDerivedSeries(series)) return series;
     if (!Array.isArray(series.data)) return series;
 
     let acc = 0;
@@ -753,5 +753,12 @@ export function applyEnhancementsToECharts(
     seriesLimit: readSeriesLimit(formData),
     sortDirection: readSortDirection(formData),
   });
+  // OA-15 / FX-034 — final presentation-stage guard: when multiple
+  // derivers produce series with the same display name (e.g. a
+  // regression overlay AND a rolling mean on the same original),
+  // disambiguate the LEGEND entries by suffixing each derived
+  // series with its kind-specific label.  Original series keep
+  // the author's authoritative label.
+  renameCollidingDerivedSeries(next);
   return next;
 }

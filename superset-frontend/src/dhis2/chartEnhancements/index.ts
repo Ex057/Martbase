@@ -36,6 +36,7 @@ export { default as ReferenceLinesEditor } from './ReferenceLinesEditor';
 export { default as PerMetricFormatterEditor } from './PerMetricFormatterEditor';
 export { default as PerMetricColorEditor } from './PerMetricColorEditor';
 export * from './applyToECharts';
+export * from './derivedSeries';
 export * from './darkPalette';
 export * from './optionsComposer';
 export * from './vocabulary';

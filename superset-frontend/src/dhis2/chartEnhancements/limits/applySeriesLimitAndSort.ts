@@ -41,18 +41,22 @@
  * a function of the series totals).
  */
 
+import { kindOfSeries } from '../derivedSeries';
+
 type Row = Record<string, unknown>;
 
-const isDerived = (s: any): boolean =>
-  !!(s && typeof s === 'object' && s.__dhis2DerivedKind);
+/** OA-15 / FX-034 — any derived series (trend overlay, Prophet band,
+ *  rolling, contribution, etc.) sits out of the ranking input. */
+const isDerived = (s: any): boolean => kindOfSeries(s) !== null;
 
-const isForecast = (s: any): boolean =>
-  !!(
-    s &&
-    typeof s === 'object' &&
-    typeof s.name === 'string' &&
-    /__yhat(_upper|_lower)?$/.test(s.name)
+const isForecast = (s: any): boolean => {
+  const kind = kindOfSeries(s);
+  return (
+    kind === 'forecast_prophet' ||
+    kind === 'forecast_prophet_upper' ||
+    kind === 'forecast_prophet_lower'
   );
+};
 
 /**
  * Sum the finite observations in a single series' data array.
@@ -161,6 +165,15 @@ export function applySeriesLimitAndSort(
   );
   const keptSidecars = sidecars.filter(({ series }) => {
     if (!series || typeof series !== 'object') return true;
+    // Branch by kind: forecast bands match their base series by
+    // name-strip; overlays (regression_*) match by their id prefix
+    // or "name — kind" pattern.  Both paths MUST stay distinct —
+    // routing an overlay through the forecast base-strip would
+    // match the wrong original.
+    if (isForecast(series) && typeof series.name === 'string') {
+      const base = series.name.replace(/__yhat(_upper|_lower)?$/, '');
+      return keptNames.has(base);
+    }
     if (isDerived(series)) {
       const parent =
         typeof series.id === 'string'
@@ -174,10 +187,6 @@ export function applySeriesLimitAndSort(
         }
       }
       return false;
-    }
-    if (isForecast(series) && typeof series.name === 'string') {
-      const base = series.name.replace(/__yhat(_upper|_lower)?$/, '');
-      return keptNames.has(base);
     }
     return true;
   });
