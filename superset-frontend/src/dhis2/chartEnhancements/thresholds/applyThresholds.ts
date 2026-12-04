@@ -96,7 +96,15 @@ function isHorizontalCartesian(option: ChartOption): boolean {
   };
   const yType = axisType(option.yAxis);
   const xType = axisType(option.xAxis);
-  return (yType === 'category' || yType === 'time') && xType === 'value';
+  // 'log' counts as a value-axis indicator: applyLogAxis runs BEFORE
+  // this applier in the shared pipeline and rewrites the value axis
+  // type to 'log'.  Without this synonym every horizontal chart with
+  // Log axis enabled is misdetected as vertical, and threshold
+  // markLines land on the wrong axis (matching the regression fix).
+  return (
+    (yType === 'category' || yType === 'time') &&
+    (xType === 'value' || xType === 'log')
+  );
 }
 
 function stripThresholdMarkLineEntries(existing: unknown): any[] {

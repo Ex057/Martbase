@@ -373,6 +373,21 @@ describe('applyThresholdsToECharts — cartesian (OA-45)', () => {
     }
   });
 
+  test('horizontal bar with LOG xAxis still routes markLines to xAxis (applyLogAxis runs first)', () => {
+    const opt = {
+      xAxis: { type: 'log' },
+      yAxis: { type: 'category', data: ['a', 'b', 'c'] },
+      series: [{ id: 's', type: 'bar', data: [[20, 'a'], [50, 'b'], [90, 'c']] }],
+    };
+    applyThresholdsToECharts(opt, CART_FD_BANDS);
+    const data = opt.series[0].markLine.data;
+    expect(data).toHaveLength(3);
+    for (const entry of data) {
+      expect(entry.xAxis).toBeDefined();
+      expect(entry.yAxis).toBeUndefined();
+    }
+  });
+
   test('horizontal bar bands → markLines on xAxis', () => {
     const opt = horizontalBar();
     applyThresholdsToECharts(opt, CART_FD_BANDS);
