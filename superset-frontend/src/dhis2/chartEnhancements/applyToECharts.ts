@@ -490,6 +490,52 @@ function applyNestedSeriesGrouping(
     prefixCounts.size >= 2;
   if (!groupingWorth) return;
 
+  // OA-30 / FX-018 — dedup exact-duplicate compound series
+  // (same prefix AND same dim).  The audit requires "unique series
+  // IDs" and "export rows match legend"; exact dups would produce
+  // identical rows + ambiguous legend toggles.  First occurrence
+  // wins; a console.info diagnostic surfaces each drop so authors
+  // can investigate a dataset producing duplicates.
+  const seenCompoundKey = new Set<string>();
+  const duplicateDiagnostics: Array<{ key: string; name: string }> = [];
+  const dedupedSeries: any[] = [];
+  const dedupedParsed: typeof parsed = [];
+  series.forEach((s, i) => {
+    const p = parsed[i];
+    if (!p) {
+      dedupedSeries.push(s);
+      dedupedParsed.push(p);
+      return;
+    }
+    const key = `${p.prefix}|${p.dim}`;
+    if (seenCompoundKey.has(key)) {
+      duplicateDiagnostics.push({
+        key,
+        name: typeof s?.name === 'string' ? s.name : '',
+      });
+      return;
+    }
+    seenCompoundKey.add(key);
+    dedupedSeries.push(s);
+    dedupedParsed.push(p);
+  });
+  if (duplicateDiagnostics.length) {
+    // eslint-disable-next-line no-console
+    console.info(
+      '[dhis2_fx_nest_compound_series] dropped duplicate compound ' +
+        'series — first occurrence wins:',
+      duplicateDiagnostics,
+    );
+  }
+  // Swap the dedup lists in for the remainder of the applier.  The
+  // original `series` and `parsed` arrays are not mutated.
+  (series as any).length = 0;
+  for (const s of dedupedSeries) (series as any).push(s);
+  for (let i = 0; i < dedupedParsed.length; i += 1) {
+    (parsed as any)[i] = dedupedParsed[i];
+  }
+  (parsed as any).length = dedupedParsed.length;
+
   // Assign one colour per prefix from the palette already supplied
   // by the plugin / theme.  Falling back to a small default family
   // keeps saved charts readable even when no color is provided.
@@ -515,14 +561,25 @@ function applyNestedSeriesGrouping(
 
   // Rewrite series.  Keep the original compound name under
   // __dhis2DimLabel so the tooltip formatter can surface it later.
+  // OA-30 / FX-018 — stamp a stable id per (prefix, dim) so
+  // legend toggles target the right series even though names
+  // collide across dims.  The stamp reuses the author's id when
+  // present so saved-chart form_data IDs round-trip; otherwise a
+  // deterministic synthetic id is produced from the compound key.
   option.series = series.map((s, i) => {
     const p = parsed[i];
     if (!p) return s;
     const colour = prefixColor.get(p.prefix);
+    const authoredId =
+      typeof s?.id === 'string' && s.id.length > 0 ? s.id : undefined;
+    const stableId =
+      authoredId ?? `__dhis2_compound__/${p.prefix}/${p.dim}`;
     return {
       ...s,
+      id: stableId,
       name: p.prefix,
       __dhis2DimLabel: p.dim,
+      __dhis2CompoundKey: `${p.prefix}|${p.dim}`,
       itemStyle: { ...(s.itemStyle || {}), color: colour },
       lineStyle: { ...(s.lineStyle || {}), color: colour },
     };
