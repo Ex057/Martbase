@@ -33,6 +33,7 @@ import {
   readDensity,
   readEnhancedOptions,
   readAllReferenceLines,
+  readDataLabels,
   readReferenceLines,
   readRegressionLoessSpan,
   readRegressionPolynomialDegree,
@@ -185,22 +186,35 @@ function applyLogAxis(option: ChartOption, formData: any): void {
   }
 }
 
+// OA-25 / FX-013 — tri-state data labels.  Distinguishes
+// AUTHOR-UNSET from AUTHOR-EXPLICIT-OFF so the subsequent
+// `ensureAxisAndLegendLabels` pass cannot re-enable labels a
+// reader deliberately turned off.  Writes an
+// `option.__dhis2DataLabelsForced` sentinel that ensure... checks
+// and skips its label-forcing block when set.
+const DATA_LABELS_FORCED_MARKER = '__dhis2DataLabelsForced';
+
 function applyDataLabels(option: ChartOption, formData: any): void {
-  const opts = readEnhancedOptions(formData);
-  if (!opts.dataLabels || opts.dataLabels === 'none') return;
+  const mode = readDataLabels(formData);
+  if (mode === 'unset') return; // let plugin / defaulting win
   const series = option.series;
   if (!Array.isArray(series)) return;
-  const label =
-    opts.dataLabels === 'percentages'
-      ? { show: true, formatter: '{d}%' }
-      : opts.dataLabels === 'both'
-        ? { show: true, formatter: '{c} ({d}%)' }
-        : { show: true };
+
+  const labelPatch =
+    mode === 'off'
+      ? { show: false }
+      : mode === 'percent'
+        ? { show: true, formatter: '{d}%' }
+        : mode === 'both'
+          ? { show: true, formatter: '{c} ({d}%)' }
+          : { show: true };
+
   option.series = series.map((entry: any) =>
     entry && typeof entry === 'object'
-      ? { ...entry, label: { ...(entry.label || {}), ...label } }
+      ? { ...entry, label: { ...(entry.label || {}), ...labelPatch } }
       : entry,
   );
+  (option as any)[DATA_LABELS_FORCED_MARKER] = mode;
 }
 
 // Consumer of `dhis2_fx_reference_lines`, `dhis2_fx_target_line_value`,
@@ -505,6 +519,11 @@ function ensureAxisAndLegendLabels(
     option.legend = showList as any;
   }
 
+  // OA-25 / FX-013 — if applyDataLabels already decided the label
+  // state (any tri-state value including 'off'), stay out of its
+  // way.  The marker is written once per enhancement pass by the
+  // tri-state applier.
+  if ((option as any)[DATA_LABELS_FORCED_MARKER]) return;
   // Series-level labels (value above each bar).  When the x-axis is
   // sparse or hidden (narrow facets, one-period data) the value
   // labels are often the only way an author can read what each bar

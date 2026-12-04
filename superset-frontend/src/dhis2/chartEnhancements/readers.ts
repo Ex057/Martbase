@@ -525,6 +525,37 @@ function parseJsonArray(raw: unknown): unknown[] {
 }
 
 /**
+ * OA-25 / FX-013 — resolve `dhis2_fx_data_labels` to a canonical
+ * tri-state (really a five-state).  Distinguishes AUTHOR-UNSET
+ * from AUTHOR-EXPLICIT-OFF so later defaulting cannot re-enable
+ * labels a reader deliberately turned off.
+ *
+ *   'unset'   — key absent; applier is a no-op (plugin / default
+ *               behaviour wins)
+ *   'off'     — author explicitly disabled labels
+ *   'value'   — show numeric value
+ *   'percent' — show percentage of total
+ *   'both'    — value + percent
+ *
+ * Legacy saved charts carry either 'none' | 'values' | 'percentages'
+ * | 'both'; those are mapped to the canonical set.  Unknown strings
+ * collapse to 'unset' so stale form_data never silently activates
+ * a surprising mode.
+ */
+export type DataLabelsMode = 'unset' | 'off' | 'value' | 'percent' | 'both';
+
+export function readDataLabels(formData: FormData): DataLabelsMode {
+  const f = fd(formData);
+  const raw = f[ENHANCED_FORM_KEYS.dataLabels];
+  if (raw == null || raw === '') return 'unset';
+  if (raw === 'none' || raw === 'off') return 'off';
+  if (raw === 'value' || raw === 'values') return 'value';
+  if (raw === 'percent' || raw === 'percentages') return 'percent';
+  if (raw === 'both') return 'both';
+  return 'unset';
+}
+
+/**
  * OA-21 / FX-009 — resolve the range-axis + domain-axis range
  * overrides.  Each field is OPTIONAL — the applier treats
  * `undefined` as "use the native authored value, if any".  `null`
