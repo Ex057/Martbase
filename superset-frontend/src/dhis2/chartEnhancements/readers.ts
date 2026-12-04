@@ -235,6 +235,8 @@ export function readReferenceLines(formData: FormData): ReferenceLine[] {
             ? e.style
             : 'dashed',
         axis: e.axis === 'x' ? 'x' : 'y',
+        // OA-27 / FX-015 — accept the authored axisIndex; default 0.
+        axisIndex: e.axisIndex === 1 ? 1 : 0,
       } as ReferenceLine;
     })
     .filter((entry): entry is ReferenceLine => entry !== null);

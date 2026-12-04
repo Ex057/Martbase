@@ -32,6 +32,13 @@ export type ReferenceLine = {
   colour?: string;
   style?: 'solid' | 'dashed' | 'dotted';
   axis?: 'x' | 'y';
+  /**
+   * OA-27 / FX-015 — which VALUE-axis the line belongs to for
+   * dual-axis cartesian charts.  0 = primary (left in vertical,
+   * bottom in horizontal), 1 = secondary.  Defaults to 0 for
+   * backward compatibility with saved charts that never set it.
+   */
+  axisIndex?: 0 | 1;
 };
 
 export type PerMetricFormatter = {

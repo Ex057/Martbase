@@ -251,9 +251,9 @@ function applyDataLabels(option: ChartOption, formData: any): void {
 
 // Consumer of `dhis2_fx_reference_lines`, `dhis2_fx_target_line_value`,
 // `dhis2_fx_target_line_label`, `dhis2_fx_base_line_value`,
-// `dhis2_fx_base_line_label` (FX-011 / OA-23).  The merged
-// readAllReferenceLines returns the union of the generic list
-// + target + base entries.  Target / base carry stable sentinel ids
+// `dhis2_fx_base_line_label` (FX-011 / OA-23 / OA-27).  The merged
+// readAllReferenceLines returns the union of the generic list +
+// target + base entries.  Target / base carry stable sentinel ids
 // so the dedup pass below can strip them cleanly on re-runs.
 function applyReferenceLines(option: ChartOption, formData: any): void {
   const lines = readAllReferenceLines(formData);
@@ -292,31 +292,75 @@ function applyReferenceLines(option: ChartOption, formData: any): void {
     return;
   }
 
-  const markLineData = lines.map(line => ({
-    [MARK_DEDUP]: line.id, // stable stamp for dedup
-    name: line.label ?? `ref-${line.value}`,
-    yAxis: line.axis === 'y' || !line.axis ? line.value : undefined,
-    xAxis: line.axis === 'x' ? line.value : undefined,
-    lineStyle: {
-      color: line.colour,
-      type: line.style ?? 'dashed',
-    },
-    label: line.label ? { show: true, formatter: line.label } : undefined,
-  }));
+  // OA-27 / FX-015 — route each line to the first series whose
+  // value-axis index matches the line's axisIndex.  Orientation-
+  // aware: horizontal uses `xAxisIndex`; vertical uses `yAxisIndex`.
+  // Falls back to series[0] when no matching series exists (e.g.
+  // single-axis chart or author misconfigured).  The lineByIndex
+  // map groups lines by their target axis so each series only
+  // receives the lines that belong to its axis.
+  const axisTypeOf = (axis: any): string | undefined => {
+    const first = Array.isArray(axis) ? axis[0] : axis;
+    return typeof first?.type === 'string' ? first.type : undefined;
+  };
+  const horizontal =
+    (axisTypeOf(option.yAxis) === 'category' ||
+      axisTypeOf(option.yAxis) === 'time') &&
+    axisTypeOf(option.xAxis) === 'value';
+  const indexKey = horizontal ? 'xAxisIndex' : 'yAxisIndex';
 
-  // Attach to the first series only; ECharts renders the markLine
-  // once.  FX-015 (OA-27) will split multi-axis attachment per
-  // line; for OA-23 the correctness win is the dedup + the unified
-  // target/base merger.
+  // Bucket lines by axis index.
+  const linesByAxis = new Map<number, typeof lines>();
+  for (const line of lines) {
+    const idx = line.axisIndex ?? 0;
+    const bucket = linesByAxis.get(idx) ?? [];
+    bucket.push(line);
+    linesByAxis.set(idx, bucket);
+  }
+
+  // For each axis bucket, find the first series on that axis OR
+  // fall back to series[0].  Record the data per-series so we
+  // append in one pass.
+  const linesPerSeriesIndex = new Map<number, typeof lines>();
+  for (const [axisIdx, bucketLines] of linesByAxis) {
+    let target = -1;
+    for (let i = 0; i < stripped.length; i += 1) {
+      const s = stripped[i];
+      if (!s || typeof s !== 'object') continue;
+      const seriesAxis = (s as any)[indexKey] ?? 0;
+      if (seriesAxis === axisIdx) {
+        target = i;
+        break;
+      }
+    }
+    if (target < 0) target = 0; // fallback
+    const existing = linesPerSeriesIndex.get(target) ?? [];
+    linesPerSeriesIndex.set(target, [...existing, ...bucketLines]);
+  }
+
+  const makeMarkData = (lineList: typeof lines) =>
+    lineList.map(line => ({
+      [MARK_DEDUP]: line.id,
+      name: line.label ?? `ref-${line.value}`,
+      yAxis: line.axis === 'y' || !line.axis ? line.value : undefined,
+      xAxis: line.axis === 'x' ? line.value : undefined,
+      lineStyle: {
+        color: line.colour,
+        type: line.style ?? 'dashed',
+      },
+      label: line.label ? { show: true, formatter: line.label } : undefined,
+    }));
+
   option.series = stripped.map((entry: any, index: number) => {
     if (!entry || typeof entry !== 'object') return entry;
-    if (index !== 0) return entry;
+    const bucket = linesPerSeriesIndex.get(index);
+    if (!bucket || bucket.length === 0) return entry;
     return {
       ...entry,
       markLine: {
         ...(entry.markLine || {}),
         symbol: 'none',
-        data: [...(entry.markLine?.data || []), ...markLineData],
+        data: [...(entry.markLine?.data || []), ...makeMarkData(bucket)],
       },
     };
   });
