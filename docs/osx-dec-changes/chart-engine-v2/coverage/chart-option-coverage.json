@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-04T19:37:13.758Z",
-  "head": "08f1bc2e2b0b9a4b052c92d53c471c70e3575b47",
+  "generated_at": "2026-12-04T19:42:18.684Z",
+  "head": "0d07776e50fe800f9bba4752c2d3503db866e116",
   "tool": "tools/chart-engine-v2/inventory-options.mjs",
   "canonical_key_count": 64,
   "extra_key_count": 10,
-  "scanned_file_count": 3003,
+  "scanned_file_count": 3005,
   "summary": {
     "WIRED": 16,
     "SHARED_APPLY_ONLY": 43,
@@ -2815,8 +2815,8 @@
         "reader": 0,
         "query": 0,
         "transform": 2,
-        "shared_apply": 4,
-        "test": 2,
+        "shared_apply": 5,
+        "test": 3,
         "docs": 0,
         "other": 6
       },
@@ -2834,10 +2834,12 @@
           "superset-frontend/src/dhis2/chartEnhancements/applyToECharts.ts",
           "superset-frontend/src/dhis2/chartEnhancements/index.ts",
           "superset-frontend/src/dhis2/chartEnhancements/thresholds/applyThresholds.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/resolveCellStyle.ts",
           "superset-frontend/src/dhis2/chartEnhancements/thresholds/thresholds.ts"
         ],
         "test": [
           "superset-frontend/src/dhis2/chartEnhancements/thresholds/applyThresholds.test.ts",
+          "superset-frontend/src/dhis2/chartEnhancements/thresholds/resolveCellStyle.test.ts",
           "superset-frontend/src/dhis2/chartEnhancements/thresholds/thresholds.test.ts"
         ],
         "docs": [],
@@ -4774,6 +4776,12 @@
     "superset-frontend/src/dhis2/chartEnhancements/thresholds/applyThresholds.ts": [
       "dhis2_fx_thresholds",
       "x_axis"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/thresholds/resolveCellStyle.test.ts": [
+      "dhis2_fx_thresholds"
+    ],
+    "superset-frontend/src/dhis2/chartEnhancements/thresholds/resolveCellStyle.ts": [
+      "dhis2_fx_thresholds"
     ],
     "superset-frontend/src/explore/components/controls/ColorBreakpointsControl/colorBreakpointUtils.ts": [
       "dhis2_fx_thresholds"

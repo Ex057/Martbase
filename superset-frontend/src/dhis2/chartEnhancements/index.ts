@@ -73,6 +73,12 @@ export {
   resolveBigNumberColor,
 } from './thresholds/applyThresholds';
 export {
+  buildCellStyle,
+  buildCellStyleFromFormData,
+  resolveCellBackgroundColor,
+  resolveCellBackgroundColorFromSpec,
+} from './thresholds/resolveCellStyle';
+export {
   formatFullPrecision,
   pickValueFormatter,
 } from './skipRounding/formatPrecision';
