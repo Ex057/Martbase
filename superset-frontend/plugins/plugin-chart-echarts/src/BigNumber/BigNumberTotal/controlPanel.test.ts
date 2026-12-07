@@ -22,23 +22,18 @@ import controlPanel from './controlPanel';
 
 const { __mockShiftMetric } = ChartControls as any;
 
-jest.mock('@superset-ui/core', () => ({
-  GenericDataType: { Numeric: 'numeric' },
-  SMART_DATE_ID: 'SMART_DATE_ID',
-  t: (str: string) => str,
-}));
-
+// Only override the getStandardizedControls helper so we can assert
+// it was called with the shifted metric; everything else uses the
+// real @superset-ui/core and @superset-ui/chart-controls modules so
+// the controlPanel's deep import chain resolves normally.
 jest.mock('@superset-ui/chart-controls', () => {
-  // Define the mock function inside the factory
+  const actual = jest.requireActual('@superset-ui/chart-controls');
   const mockShiftMetric = jest.fn(() => 'shiftedMetric');
   return {
-    ControlPanelConfig: {},
-    D3_FORMAT_DOCS: 'Format docs',
-    D3_TIME_FORMAT_OPTIONS: [['', 'default']],
+    ...actual,
     getStandardizedControls: () => ({
       shiftMetric: mockShiftMetric,
     }),
-    // Optional export to let tests access the mock
     __mockShiftMetric: mockShiftMetric,
   };
 });
@@ -48,30 +43,36 @@ describe('BigNumber Total Control Panel Config', () => {
     expect(controlPanel).toHaveProperty('controlPanelSections');
     const sections = controlPanel.controlPanelSections;
     expect(Array.isArray(sections)).toBe(true);
-    expect(sections.length).toBe(2);
+    // Resolve sections by label rather than positional index — the
+    // panel composition evolves (chartTitleSection, Appearance, DHIS2
+    // filters) and positional assertions regress on every edit.
+    const bySectionLabel = (label: string) =>
+      sections.find((s: any) => s && s.label === label);
+    const querySection = bySectionLabel('Query');
+    expect(querySection).toBeDefined();
+    expect(Array.isArray(querySection!.controlSetRows)).toBe(true);
+    expect(querySection!.controlSetRows[0]).toEqual(['metric']);
+    expect(querySection!.controlSetRows[1]).toEqual(['adhoc_filters']);
 
-    // First section should have label 'Query' and contain rows with metric and adhoc_filters
-    expect(sections[0]!.label).toBe('Query');
-    expect(Array.isArray(sections[0]!.controlSetRows)).toBe(true);
-    expect(sections[0]!.controlSetRows[0]).toEqual(['metric']);
-    expect(sections[0]!.controlSetRows[1]).toEqual(['adhoc_filters']);
-
-    // Second section should contain a control named subtitle
-    const secondSectionRow = sections[1]!.controlSetRows[1];
-    expect(secondSectionRow[0]).toHaveProperty('name', 'subtitle');
-
-    // Second section should include controls for time_format and conditional_formatting
-    const thirdSection = sections[1]!.controlSetRows;
-    // Check time_format control exists in one of the rows
-    const timeFormatRow = thirdSection.find(row =>
-      row.some((control: any) => control.name === 'time_format'),
+    const chartOptions = bySectionLabel('Chart Options');
+    expect(chartOptions).toBeDefined();
+    const rows = chartOptions!.controlSetRows;
+    // subtitle control is present somewhere in Chart Options.
+    const subtitleRow = rows.find((row: any[]) =>
+      row.some((control: any) => control?.name === 'subtitle'),
     );
-    expect(timeFormatRow).toBeTruthy();
-    // Check conditional_formatting control exists in one of the rows
-    const conditionalFormattingRow = thirdSection.find(row =>
-      row.some((control: any) => control.name === 'conditional_formatting'),
-    );
-    expect(conditionalFormattingRow).toBeTruthy();
+    expect(subtitleRow).toBeTruthy();
+    // time_format + conditional_formatting controls exist.
+    expect(
+      rows.find((row: any[]) =>
+        row.some((control: any) => control?.name === 'time_format'),
+      ),
+    ).toBeTruthy();
+    expect(
+      rows.find((row: any[]) =>
+        row.some((control: any) => control?.name === 'conditional_formatting'),
+      ),
+    ).toBeTruthy();
   });
 
   it('should have y_axis_format override with correct label', () => {

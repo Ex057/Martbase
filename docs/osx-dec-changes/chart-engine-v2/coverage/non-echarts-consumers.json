@@ -1,0 +1,264 @@
+{
+  "generated_at": "2026-12-04T11:45:12.805Z",
+  "head": "13e7cc53bf594ffb66da2efdcba698e9e16f3a01",
+  "source_inventory": "coverage/chart-option-coverage.json",
+  "tool": "tools/chart-engine-v2/non-echarts-consumers.mjs",
+  "family_count": 19,
+  "with_consumer_count": 17,
+  "zero_consumer_count": 2,
+  "canonical_baseline": [
+    "dhis2_fx_chart_title"
+  ],
+  "families": [
+    {
+      "family": "AgeSexPyramid",
+      "transformProps": "superset-frontend/src/visualizations/AgeSexPyramid/transformProps.ts",
+      "plugin": "src/visualizations",
+      "reads": [
+        "dhis2_fx_chart_title",
+        "dhis2_fx_font_size"
+      ],
+      "read_count": 2,
+      "missing_canonical": []
+    },
+    {
+      "family": "CohortCascade",
+      "transformProps": "superset-frontend/src/visualizations/CohortCascade/transformProps.ts",
+      "plugin": "src/visualizations",
+      "reads": [
+        "dhis2_fx_chart_title",
+        "dhis2_fx_density",
+        "dhis2_fx_font_size",
+        "dhis2_fx_null_display"
+      ],
+      "read_count": 4,
+      "missing_canonical": []
+    },
+    {
+      "family": "ComparisonKPI",
+      "transformProps": "superset-frontend/src/visualizations/ComparisonKPI/transformProps.ts",
+      "plugin": "src/visualizations",
+      "reads": [
+        "dhis2_fx_chart_title"
+      ],
+      "read_count": 1,
+      "missing_canonical": []
+    },
+    {
+      "family": "ControlChart",
+      "transformProps": "superset-frontend/src/visualizations/ControlChart/transformProps.ts",
+      "plugin": "src/visualizations",
+      "reads": [
+        "dhis2_fx_font_size"
+      ],
+      "read_count": 1,
+      "missing_canonical": [
+        "dhis2_fx_chart_title"
+      ]
+    },
+    {
+      "family": "DHIS2Charts",
+      "transformProps": "superset-frontend/src/visualizations/DHIS2Charts/transformProps.ts",
+      "plugin": "src/visualizations",
+      "reads": [],
+      "read_count": 0,
+      "missing_canonical": [
+        "dhis2_fx_chart_title"
+      ]
+    },
+    {
+      "family": "DHIS2Map",
+      "transformProps": "superset-frontend/src/visualizations/DHIS2Map/transformProps.ts",
+      "plugin": "src/visualizations",
+      "reads": [
+        "dhis2_fx_chart_subtitle",
+        "dhis2_fx_chart_title",
+        "dhis2_fx_chart_title_align",
+        "dhis2_fx_chart_title_color",
+        "dhis2_fx_legend_set"
+      ],
+      "read_count": 5,
+      "missing_canonical": []
+    },
+    {
+      "family": "Marquee",
+      "transformProps": "superset-frontend/src/visualizations/Marquee/transformProps.ts",
+      "plugin": "src/visualizations",
+      "reads": [
+        "dhis2_fx_chart_title"
+      ],
+      "read_count": 1,
+      "missing_canonical": []
+    },
+    {
+      "family": "plugin",
+      "transformProps": "superset-frontend/plugins/plugin-chart-pivot-table/src/plugin/transformProps.ts",
+      "plugin": "plugin-chart-pivot-table",
+      "reads": [
+        "dhis2_fx_chart_title"
+      ],
+      "read_count": 1,
+      "missing_canonical": []
+    },
+    {
+      "family": "plugin",
+      "transformProps": "superset-frontend/plugins/plugin-chart-word-cloud/src/plugin/transformProps.ts",
+      "plugin": "plugin-chart-word-cloud",
+      "reads": [
+        "dhis2_fx_font_size"
+      ],
+      "read_count": 1,
+      "missing_canonical": [
+        "dhis2_fx_chart_title"
+      ]
+    },
+    {
+      "family": "plugin",
+      "transformProps": "superset-frontend/plugins/plugin-chart-handlebars/src/plugin/transformProps.ts",
+      "plugin": "plugin-chart-handlebars",
+      "reads": [],
+      "read_count": 0,
+      "missing_canonical": [
+        "dhis2_fx_chart_title"
+      ]
+    },
+    {
+      "family": "RankedVariance",
+      "transformProps": "superset-frontend/src/visualizations/RankedVariance/transformProps.ts",
+      "plugin": "src/visualizations",
+      "reads": [
+        "dhis2_fx_font_size"
+      ],
+      "read_count": 1,
+      "missing_canonical": [
+        "dhis2_fx_chart_title"
+      ]
+    },
+    {
+      "family": "Slideshow",
+      "transformProps": "superset-frontend/src/visualizations/Slideshow/transformProps.ts",
+      "plugin": "src/visualizations",
+      "reads": [
+        "dhis2_fx_chart_title"
+      ],
+      "read_count": 1,
+      "missing_canonical": []
+    },
+    {
+      "family": "SmallMultiples",
+      "transformProps": "superset-frontend/src/visualizations/SmallMultiples/transformProps.ts",
+      "plugin": "src/visualizations",
+      "reads": [
+        "dhis2_fx_chart_title"
+      ],
+      "read_count": 1,
+      "missing_canonical": []
+    },
+    {
+      "family": "StockStatus",
+      "transformProps": "superset-frontend/src/visualizations/StockStatus/transformProps.ts",
+      "plugin": "src/visualizations",
+      "reads": [
+        "dhis2_fx_chart_title",
+        "dhis2_fx_density",
+        "dhis2_fx_null_display"
+      ],
+      "read_count": 3,
+      "missing_canonical": []
+    },
+    {
+      "family": "Summary",
+      "transformProps": "superset-frontend/src/visualizations/Summary/transformProps.ts",
+      "plugin": "src/visualizations",
+      "reads": [
+        "dhis2_fx_chart_title",
+        "dhis2_fx_density"
+      ],
+      "read_count": 2,
+      "missing_canonical": []
+    },
+    {
+      "family": "TimeTable/config/transformProps",
+      "transformProps": "superset-frontend/src/visualizations/TimeTable/config/transformProps/transformProps.ts",
+      "plugin": "src/visualizations",
+      "reads": [
+        "dhis2_fx_chart_title"
+      ],
+      "read_count": 1,
+      "missing_canonical": []
+    },
+    {
+      "family": "transformProps.ts",
+      "transformProps": "superset-frontend/plugins/plugin-chart-table/src/transformProps.ts",
+      "plugin": "plugin-chart-table",
+      "reads": [
+        "dhis2_fx_chart_subtitle",
+        "dhis2_fx_chart_title",
+        "dhis2_fx_chart_title_align"
+      ],
+      "read_count": 3,
+      "missing_canonical": []
+    },
+    {
+      "family": "UGMaps",
+      "transformProps": "superset-frontend/src/visualizations/UGMaps/transformProps.ts",
+      "plugin": "src/visualizations",
+      "reads": [
+        "dhis2_fx_chart_subtitle",
+        "dhis2_fx_chart_title",
+        "dhis2_fx_chart_title_align",
+        "dhis2_fx_legend_set"
+      ],
+      "read_count": 4,
+      "missing_canonical": []
+    },
+    {
+      "family": "ViolinDistribution",
+      "transformProps": "superset-frontend/src/visualizations/ViolinDistribution/transformProps.ts",
+      "plugin": "src/visualizations",
+      "reads": [
+        "dhis2_fx_chart_title",
+        "dhis2_fx_density"
+      ],
+      "read_count": 2,
+      "missing_canonical": []
+    }
+  ],
+  "diagnostics": [
+    {
+      "family": "ControlChart",
+      "reason": "missing_canonical_key",
+      "key": "dhis2_fx_chart_title"
+    },
+    {
+      "family": "DHIS2Charts",
+      "reason": "no_dhis2_fx_consumer",
+      "transformProps": "superset-frontend/src/visualizations/DHIS2Charts/transformProps.ts"
+    },
+    {
+      "family": "DHIS2Charts",
+      "reason": "missing_canonical_key",
+      "key": "dhis2_fx_chart_title"
+    },
+    {
+      "family": "plugin",
+      "reason": "missing_canonical_key",
+      "key": "dhis2_fx_chart_title"
+    },
+    {
+      "family": "plugin",
+      "reason": "no_dhis2_fx_consumer",
+      "transformProps": "superset-frontend/plugins/plugin-chart-handlebars/src/plugin/transformProps.ts"
+    },
+    {
+      "family": "plugin",
+      "reason": "missing_canonical_key",
+      "key": "dhis2_fx_chart_title"
+    },
+    {
+      "family": "RankedVariance",
+      "reason": "missing_canonical_key",
+      "key": "dhis2_fx_chart_title"
+    }
+  ]
+}

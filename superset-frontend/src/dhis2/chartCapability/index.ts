@@ -13,6 +13,7 @@
 export * from './types';
 export * from './registry';
 export * from './flagsByVizType';
+export * from './capabilities';
 export * from './normalizeMetricAggregate';
 export * from './expandRelativePeriods';
 export * from './layout';
@@ -31,4 +32,5 @@ export * from './useRoleAwareSwitch';
 export * from './activeMetric';
 export * from './selectedVariables';
 export * from './panelAndSeriesShaping';
+export * from './resolveChartLayout';
 export * from './controlPanelExtensions';

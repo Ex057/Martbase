@@ -31,6 +31,10 @@ import {
 } from '@superset-ui/core';
 import { GenericDataType } from '@apache-superset/core/api/core';
 import { ColorFormatters, getColorFormatters } from '@superset-ui/chart-controls';
+import {
+  readThresholdSpec,
+  resolveCellBackgroundColorFromSpec,
+} from 'src/dhis2/chartEnhancements';
 import { matchesBreakpoint } from 'src/explore/components/controls/ColorBreakpointsControl/colorBreakpointUtils';
 import { resolveChartTitle } from 'src/utils/chartAutoSubtitle';
 import { DateFormatter } from '../types';
@@ -258,10 +262,29 @@ export default function transformProps(
   // Merge: custom formatters take priority; conditional formatting fills the rest.
   // When an explicit colorMode is set, suppress conditional formatting so only
   // the selected mode applies. For legacy / default mode, both coexist.
-  const metricColorFormatters: ColorFormatters =
+  const baseMetricColorFormatters: ColorFormatters =
     colorMode === 'breakpoints' || colorMode === 'metric'
       ? customColorFormatters
       : [...customColorFormatters, ...conditionalColorFormatters];
+
+  // OA-46 wire-up — DHIS2 threshold cell background.  One formatter
+  // per metric label that resolves via the authored ThresholdSpec.
+  // Prepended so it runs before native formatters; react-pivottable
+  // applies the first truthy colour, so DHIS2 wins when authored.
+  const thresholdSpec = readThresholdSpec(rawFormData || formData);
+  const thresholdFormatters: ColorFormatters =
+    thresholdSpec.mode === 'off'
+      ? []
+      : metricLabels.map(label => ({
+          column: label,
+          getColorFromValue: (value: number | string) =>
+            resolveCellBackgroundColorFromSpec(thresholdSpec, value),
+        }));
+
+  const metricColorFormatters: ColorFormatters = [
+    ...thresholdFormatters,
+    ...baseMetricColorFormatters,
+  ];
 
   const resolvedTitle = resolveChartTitle(rawFormData || formData);
   const chartTitle: PivotChartTitle | undefined =

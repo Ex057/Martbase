@@ -1,0 +1,152 @@
+{
+  "baseline": "1962d14b55abbaf1e22ad369b5436d83d3479d21",
+  "status": "REFERENCE_ONLY_REFRESH_WP00",
+  "note": "No implementation or test execution asserted; discover actual HEAD and individual controls.",
+  "reference_option_groups": [
+    {
+      "name": "Data selection",
+      "requirements": [
+        "Multiple measures/dims, metadata, reorder, aliases, search, accessible selectors",
+        "No field loss after change/switch/save; unique IDs"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "name": "Aggregation",
+      "requirements": [
+        "Per-measure default/override, weighted and nonadditive rollup",
+        "Compare source oracle, no SUM of rates"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "name": "Filters",
+      "requirements": [
+        "Single control owner, cascading dimension values, AND/OR, relative periods, null handling",
+        "Dashboard and Explore return same filtered grain"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "name": "Layout",
+      "requirements": [
+        "Drag/drop, role validation, swap, facets, independent axes",
+        "Same data yields expected categories/series; no invented period"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "name": "Sorting/limits",
+      "requirements": [
+        "Manual, natural period, value rank, top N, Other, tie policy",
+        "Deterministic order and disclosed truncation"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "name": "Calculations",
+      "requirements": [
+        "Percent, cumulative, moving average, difference, regression, forecast",
+        "Defined stage, partition, denominator and applicability"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "name": "Axes",
+      "requirements": [
+        "Scale, min/max, ticks, titles, format, rotation, grid, independent axes",
+        "Style changes actual intended axis, no invalid log"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "name": "Series",
+      "requirements": [
+        "Mark, axis assignment, line width, dash, marker, stack, opacity, visibility",
+        "Stable identity across labels/order/dashboard"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "name": "Labels",
+      "requirements": [
+        "Values, percentages, name, position, collision/overflow, format",
+        "Correct mark-specific percentage; Off actually hides"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "name": "Legends",
+      "requirements": [
+        "Placement, scroll, order, selection, title, palette and legend sets",
+        "Stable colours, classification boundaries, accessible contrasts"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "name": "Tooltips",
+      "requirements": [
+        "Field selection, order, units, formatting, missing states",
+        "Same data lineage and units as mark; escape untrusted text"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "name": "Titles/frame",
+      "requirements": [
+        "Title, subtitle, alignment, spacing, background, border, responsive density",
+        "No duplicate dashboard titles, clipping or overlap"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "name": "Reference/annotations",
+      "requirements": [
+        "Target, baseline, bands, event annotations",
+        "Bound to correct axis/facet; comparison data not mixed"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "name": "Interactions",
+      "requirements": [
+        "Cross-filter, zoom, drill, selections, hover, keyboard, reset",
+        "Original IDs, permissions, no state leakage"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "name": "Export",
+      "requirements": [
+        "CSV/JSON data and PNG/SVG where renderer supports; metadata/truncation",
+        "Export values match rendered result, protect sensitive data"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "name": "Persistence",
+      "requirements": [
+        "Save/edit/reload/duplicate/chart switch/dashboard export/import",
+        "Spec round trip, old chart compatibility, layout preservation"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "name": "Performance",
+      "requirements": [
+        "Limits, cache, cancellation, stale-response rejection",
+        "Measured p95 targets, memory budget, high-cardinality disclosure"
+      ],
+      "status": "NOT_STARTED"
+    },
+    {
+      "name": "Accessibility",
+      "requirements": [
+        "Contrast, keyboard, screen-reader summary, reduced motion, noncolour cues",
+        "Automated and manual checks; table alternative"
+      ],
+      "status": "NOT_STARTED"
+    }
+  ],
+  "discovered_controls": []
+}

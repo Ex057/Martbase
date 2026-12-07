@@ -46,8 +46,13 @@ jest.mock('@superset-ui/chart-controls', () => {
   };
 });
 
-describe('mixed timeseries buildQuery DHIS2 region series', () => {
-  it('groups both queries by the selected region level', () => {
+describe('mixed timeseries buildQuery — legacy dhis2_region_series is retired', () => {
+  // Commit 16eb7dca64 retired dhis2_region_series shims across
+  // Timeseries + MixedTimeseries because they hardcoded region /
+  // period filters on saved-chart payloads.  Users now filter via
+  // adhoc_filters and group via Dimensions.  Assert that both
+  // queries in the mixed pair ignore the legacy payload.
+  it('ignores legacy dhis2_region_series payload on both queries', () => {
     const result = buildQuery({
       x_axis: 'period',
       groupby: [],
@@ -65,20 +70,9 @@ describe('mixed timeseries buildQuery DHIS2 region series', () => {
 
     expect(result.queries).toHaveLength(2);
     result.queries.forEach(query => {
-      expect(query.columns).toEqual(['period', 'district']);
-      expect(query.series_columns).toEqual(['district']);
-      expect(query.filters).toEqual([
-        {
-          col: 'district',
-          op: 'IN',
-          val: ['Koinadugu', 'Kono'],
-        },
-        {
-          col: 'period',
-          op: 'NOT IN',
-          val: ['2025', '2026'],
-        },
-      ]);
+      expect(query.columns).toEqual(['period']);
+      expect(query.series_columns).toEqual([]);
+      expect(query.filters).toEqual([]);
     });
   });
 });

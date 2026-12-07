@@ -32,6 +32,7 @@ import Echart from '../components/Echart';
 import { BigNumberVizProps } from './types';
 import { EventHandlers } from '../types';
 import { ChartTitleBlock, chartTitleHeight } from 'src/components/ChartTitleBlock';
+import { resolveBigNumberColor } from 'src/dhis2/chartEnhancements';
 
 const defaultNumberFormatter = getNumberFormatter();
 
@@ -212,7 +213,7 @@ function BigNumberVis({
   };
 
   const renderHeader = (maxHeight: number) => {
-    const { bigNumber, width, colorThresholdFormatters, onContextMenu } = props;
+    const { bigNumber, width, colorThresholdFormatters, onContextMenu, formData } = props;
     // @ts-ignore
     const text = bigNumber === null ? t('No data') : headerFormatter(bigNumber);
 
@@ -220,9 +221,17 @@ function BigNumberVis({
       Array.isArray(colorThresholdFormatters) &&
       colorThresholdFormatters.length > 0;
 
+    // OA-44 wire-up — DHIS2 threshold capability takes precedence
+    // over the legacy `color_thresholds` formatter when authored, so
+    // the new ThresholdSpec drives KPI point-coloring without the
+    // author having to also populate the legacy control.
+    const dhis2ThresholdColor = resolveBigNumberColor(formData, bigNumber);
+
     let numberColor;
     if (valueColor) {
       numberColor = cssRgba(valueColor);
+    } else if (dhis2ThresholdColor) {
+      numberColor = dhis2ThresholdColor;
     } else if (hasThresholdColorFormatter) {
       colorThresholdFormatters!.forEach(formatter => {
         const formatterResult = bigNumber

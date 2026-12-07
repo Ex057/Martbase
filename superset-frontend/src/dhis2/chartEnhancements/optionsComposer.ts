@@ -39,6 +39,7 @@ import { buildStyleSection } from './sections/styleSection';
 import { buildLimitsSection } from './sections/limitsSection';
 import { buildOutliersSection } from './sections/outliersSection';
 import { buildPivotAxisSection } from './sections/pivotAxisSection';
+import { buildThresholdsSection } from './sections/thresholdsSection';
 import { getVocabulary } from './vocabulary';
 
 const COMPOSED_MARKER = '__dhis2_composed__';
@@ -81,6 +82,7 @@ export function getOptionsByType(
   const limits = buildLimitsSection(flags, vocab);
   const outliers = buildOutliersSection(flags, vocab);
   const pivotAxis = buildPivotAxisSection(flags);
+  const thresholds = buildThresholdsSection(vizType, flags, vocab);
 
   for (const s of [
     pivotAxis,
@@ -91,6 +93,7 @@ export function getOptionsByType(
     style,
     limits,
     outliers,
+    thresholds,
   ]) {
     if (s) composed.push({ ...s, [COMPOSED_MARKER]: true });
   }

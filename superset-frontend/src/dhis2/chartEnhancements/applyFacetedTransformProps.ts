@@ -66,6 +66,9 @@ const FACETED_TRANSFORMPROPS_ELIGIBLE_VIZ_TYPES: ReadonlySet<string> = new Set([
   'funnel',
   'treemap_v2',
   'sunburst_v2',
+  // CE-008 §10 — radar is row-partitionable: one radar per facet
+  // value keeps the angular axes consistent across small-multiples.
+  'echarts_radar',
 ]);
 
 export const FACETS_PROP_KEY = '__dhis2_facets';

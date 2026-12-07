@@ -20,6 +20,7 @@ import type { QueryFormData, QueryFormMetric } from '@superset-ui/core';
 import {
   isDimensionOption as sharedIsDimensionOption,
   columnMetadata as sharedColumnMetadata,
+  resolveChartLayout,
 } from 'src/dhis2/chartCapability';
 
 export type ChartKind = 'bar' | 'pie';
@@ -59,7 +60,11 @@ export function getMetrics(formData: QueryFormData): QueryFormMetric[] {
 }
 
 export function barLayout(formData: QueryFormData): BarLayout {
-  const selectedVariables = formData.dhis2_category_mode !== 'dimension';
+  // CE-004/CE-007 §6 — route the category decision through the
+  // canonical resolver so authoring UI and this plugin can never
+  // disagree about whether the metric list owns the category axis.
+  const layout = resolveChartLayout(formData);
+  const selectedVariables = layout.category.source !== 'dimension';
   const category = selectedVariables
     ? []
     : dimensions(formData.dhis2_categories);
@@ -97,6 +102,12 @@ export function componentSignature(metrics: QueryFormMetric[]): string {
 }
 
 export function pieLayout(formData: QueryFormData): PieLayout {
+  // Pie uses its own slice_mode form key, with a composition
+  // heuristic that differs from the canonical auto-promotion:
+  // composition requires NO disaggregation column (groupby empty)
+  // AND 2+ metrics, whereas the generic resolver auto-promotes
+  // to metric_names regardless of x_axis.  Keep the pie-local
+  // heuristic; slice_mode is not part of category_mode.
   const mode = formData.dhis2_slice_mode ?? 'auto';
   const selected = dimensions(formData.groupby);
   const panel = dimensions(formData.dhis2_panels);

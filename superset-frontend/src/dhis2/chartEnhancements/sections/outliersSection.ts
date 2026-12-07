@@ -50,8 +50,16 @@ export function buildOutliersSection(
           isFloat: true,
           label: t('Outlier threshold'),
           renderTrigger: true,
-          default: 1.5,
-          description: t('IQR multiplier / z-score cutoff.'),
+          // OA-17 / FX-036 — leave blank to pick up the ALGORITHM-
+          // SPECIFIC default (IQR=1.5, Z-score=3, MAD=3.5).  The
+          // audit §3 FX-036 explicitly warned against the universal
+          // 1.5 default.  Authors who want to override still can;
+          // they just no longer land on a value that only makes
+          // sense for IQR.
+          default: null,
+          description: t(
+            'IQR multiplier / z-score cutoff.  Leave blank to use the algorithm default (IQR 1.5, Z-score 3, MAD 3.5).',
+          ),
         },
       },
     ],

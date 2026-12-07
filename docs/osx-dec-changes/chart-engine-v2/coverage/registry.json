@@ -1,0 +1,591 @@
+{
+  "baseline": "1962d14b55abbaf1e22ad369b5436d83d3479d21",
+  "status": "REFERENCE_ONLY_REFRESH_WP00",
+  "note": "No implementation or test execution asserted; discover actual HEAD and individual controls.",
+  "charts": [
+    {
+      "legacy_key": "echarts_timeseries_bar",
+      "family_id": "bar",
+      "display_name": "Bar & Column",
+      "variant": "standard",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "echarts_timeseries_line",
+      "family_id": "line",
+      "display_name": "Line",
+      "variant": "straight",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "echarts_timeseries_smooth",
+      "family_id": "line",
+      "display_name": "Line",
+      "variant": "smooth",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "echarts_timeseries_step",
+      "family_id": "line",
+      "display_name": "Line",
+      "variant": "step",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "echarts_area",
+      "family_id": "area",
+      "display_name": "Area",
+      "variant": "standard / stacked / percent",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "echarts_timeseries",
+      "family_id": "combination",
+      "display_name": "Combination Chart",
+      "variant": "generic",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "mixed_timeseries",
+      "family_id": "combination",
+      "display_name": "Combination Chart",
+      "variant": "mixed / dual axis",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "echarts_timeseries_scatter",
+      "family_id": "scatter",
+      "display_name": "Scatter & Bubble",
+      "variant": "scatter",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "bubble_v2",
+      "family_id": "scatter",
+      "display_name": "Scatter & Bubble",
+      "variant": "bubble",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "bubble",
+      "family_id": "scatter",
+      "display_name": "Scatter & Bubble",
+      "variant": "bubble",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "waterfall",
+      "family_id": "waterfall",
+      "display_name": "Waterfall",
+      "variant": "waterfall",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "heatmap_v2",
+      "family_id": "heatmap",
+      "display_name": "Heatmap",
+      "variant": "matrix",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "cal_heatmap",
+      "family_id": "heatmap",
+      "display_name": "Heatmap",
+      "variant": "calendar",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "histogram_v2",
+      "family_id": "histogram",
+      "display_name": "Histogram",
+      "variant": "histogram",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "box_plot",
+      "family_id": "box",
+      "display_name": "Box Plot",
+      "variant": "box / whisker",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "violin_distribution",
+      "family_id": "violin",
+      "display_name": "Violin Plot",
+      "variant": "violin",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "para",
+      "family_id": "parallel",
+      "display_name": "Parallel Coordinates",
+      "variant": "parallel",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "radar",
+      "family_id": "radar",
+      "display_name": "Radar",
+      "variant": "radar",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "paired_ttest",
+      "family_id": "statistical_test",
+      "display_name": "Statistical Test",
+      "variant": "paired t-test",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "control_chart",
+      "family_id": "control",
+      "display_name": "Control Chart",
+      "variant": "control chart",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "pie",
+      "family_id": "pie",
+      "display_name": "Pie & Polar",
+      "variant": "pie / donut",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "rose",
+      "family_id": "pie",
+      "display_name": "Pie & Polar",
+      "variant": "rose / radial area",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "funnel",
+      "family_id": "funnel",
+      "display_name": "Funnel",
+      "variant": "funnel",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "treemap_v2",
+      "family_id": "hierarchy",
+      "display_name": "Hierarchy Chart",
+      "variant": "treemap",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "sunburst_v2",
+      "family_id": "hierarchy",
+      "display_name": "Hierarchy Chart",
+      "variant": "sunburst",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "partition",
+      "family_id": "hierarchy",
+      "display_name": "Hierarchy Chart",
+      "variant": "partition",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "tree_chart",
+      "family_id": "hierarchy",
+      "display_name": "Hierarchy Chart",
+      "variant": "tree",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "sankey_v2",
+      "family_id": "flow",
+      "display_name": "Flow Diagram",
+      "variant": "sankey",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "chord",
+      "family_id": "flow",
+      "display_name": "Flow Diagram",
+      "variant": "chord",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "graph_chart",
+      "family_id": "network",
+      "display_name": "Network Graph",
+      "variant": "graph",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "word_cloud",
+      "family_id": "word_cloud",
+      "display_name": "Word Cloud",
+      "variant": "word cloud",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "cohort_cascade",
+      "family_id": "cohort",
+      "display_name": "Cohort Cascade",
+      "variant": "cohort cascade",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "table",
+      "family_id": "table",
+      "display_name": "Table",
+      "variant": "standard",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "ag-grid-table",
+      "family_id": "table",
+      "display_name": "Table",
+      "variant": "advanced grid",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "time_table",
+      "family_id": "table",
+      "display_name": "Table",
+      "variant": "time-oriented",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "pivot_table_v2",
+      "family_id": "pivot",
+      "display_name": "Pivot Table",
+      "variant": "cross-tab",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "time_pivot",
+      "family_id": "pivot",
+      "display_name": "Pivot Table",
+      "variant": "period pivot",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "handlebars",
+      "family_id": "template",
+      "display_name": "Custom Template",
+      "variant": "Handlebars",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "big_number_total",
+      "family_id": "kpi",
+      "display_name": "KPI",
+      "variant": "single value",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "big_number",
+      "family_id": "kpi",
+      "display_name": "KPI",
+      "variant": "trend",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "pop_kpi",
+      "family_id": "kpi",
+      "display_name": "KPI",
+      "variant": "period comparison",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "comparison_kpi",
+      "family_id": "kpi",
+      "display_name": "KPI",
+      "variant": "measure comparison",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "gauge_chart",
+      "family_id": "performance",
+      "display_name": "Performance Indicator",
+      "variant": "radial gauge",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "bullet",
+      "family_id": "performance",
+      "display_name": "Performance Indicator",
+      "variant": "bullet",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "marquee_kpi",
+      "family_id": "metric_display",
+      "display_name": "Metric Display",
+      "variant": "ticker",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "slideshow",
+      "family_id": "metric_display",
+      "display_name": "Metric Display",
+      "variant": "slideshow",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "summary",
+      "family_id": "metric_display",
+      "display_name": "Metric Display",
+      "variant": "summary",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "ranked_variance",
+      "family_id": "ranked_variance",
+      "display_name": "Ranked Variance",
+      "variant": "ranked variance",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "stock_status",
+      "family_id": "inventory",
+      "display_name": "Inventory Status",
+      "variant": "stock status",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "gantt_chart",
+      "family_id": "gantt",
+      "display_name": "Gantt",
+      "variant": "timeline",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "age_sex_pyramid",
+      "family_id": "population",
+      "display_name": "Population Pyramid",
+      "variant": "age / sex",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "small_multiples",
+      "family_id": "small_multiples",
+      "display_name": "Small Multiples",
+      "variant": "faceted child charts",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "compare",
+      "family_id": "time_analysis",
+      "display_name": "Time Series Analysis",
+      "variant": "period change",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "horizon",
+      "family_id": "time_analysis",
+      "display_name": "Time Series Analysis",
+      "variant": "horizon bands",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "dhis2_map",
+      "family_id": "map",
+      "display_name": "Map",
+      "variant": "organisation unit geography",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "ug_maps",
+      "family_id": "map",
+      "display_name": "Map",
+      "variant": "administrative boundary geography",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "vital_maps",
+      "family_id": "map",
+      "display_name": "Map",
+      "variant": "multilayer",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "deck_multi",
+      "family_id": "map",
+      "display_name": "Map",
+      "variant": "multilayer",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "cartodiagram",
+      "family_id": "map",
+      "display_name": "Map",
+      "variant": "chart overlay",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "country_map",
+      "family_id": "map",
+      "display_name": "Map",
+      "variant": "country boundaries",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "world_map",
+      "family_id": "map",
+      "display_name": "Map",
+      "variant": "world boundaries",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "mapbox",
+      "family_id": "map",
+      "display_name": "Map",
+      "variant": "point / cluster",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "deck_arc",
+      "family_id": "map",
+      "display_name": "Map",
+      "variant": "arc",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "deck_geojson",
+      "family_id": "map",
+      "display_name": "Map",
+      "variant": "GeoJSON",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "deck_grid",
+      "family_id": "map",
+      "display_name": "Map",
+      "variant": "grid",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "deck_hex",
+      "family_id": "map",
+      "display_name": "Map",
+      "variant": "hexagon",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "deck_heatmap",
+      "family_id": "map",
+      "display_name": "Map",
+      "variant": "density heatmap",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "deck_path",
+      "family_id": "map",
+      "display_name": "Map",
+      "variant": "path",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "deck_polygon",
+      "family_id": "map",
+      "display_name": "Map",
+      "variant": "polygon",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "deck_scatter",
+      "family_id": "map",
+      "display_name": "Map",
+      "variant": "scatter",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "deck_screengrid",
+      "family_id": "map",
+      "display_name": "Map",
+      "variant": "screen grid",
+      "status": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "legacy_key": "deck_contour",
+      "family_id": "map",
+      "display_name": "Map",
+      "variant": "contour",
+      "status": "NOT_STARTED",
+      "evidence": []
+    }
+  ],
+  "retired_aliases": [
+    "dhis2_bar",
+    "dhis2_pie"
+  ],
+  "feature_gated": [
+    "ag-grid-table",
+    "pop_kpi"
+  ]
+}

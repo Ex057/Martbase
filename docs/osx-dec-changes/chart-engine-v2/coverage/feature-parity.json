@@ -1,0 +1,368 @@
+{
+  "baseline": "1962d14b55abbaf1e22ad369b5436d83d3479d21",
+  "status": "REFERENCE_ONLY_REFRESH_WP00",
+  "note": "No implementation or test execution asserted; discover actual HEAD and individual controls.",
+  "chart_discovery": [
+    {
+      "legacy_key": "echarts_timeseries_bar",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "echarts_timeseries_line",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "echarts_timeseries_smooth",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "echarts_timeseries_step",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "echarts_area",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "echarts_timeseries",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "mixed_timeseries",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "echarts_timeseries_scatter",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "bubble_v2",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "bubble",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "waterfall",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "heatmap_v2",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "cal_heatmap",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "histogram_v2",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "box_plot",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "violin_distribution",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "para",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "radar",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "paired_ttest",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "control_chart",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "pie",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "rose",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "funnel",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "treemap_v2",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "sunburst_v2",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "partition",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "tree_chart",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "sankey_v2",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "chord",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "graph_chart",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "word_cloud",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "cohort_cascade",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "table",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "ag-grid-table",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "time_table",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "pivot_table_v2",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "time_pivot",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "handlebars",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "big_number_total",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "big_number",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "pop_kpi",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "comparison_kpi",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "gauge_chart",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "bullet",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "marquee_kpi",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "slideshow",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "summary",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "ranked_variance",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "stock_status",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "gantt_chart",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "age_sex_pyramid",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "small_multiples",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "compare",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "horizon",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "dhis2_map",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "ug_maps",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "vital_maps",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "deck_multi",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "cartodiagram",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "country_map",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "world_map",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "mapbox",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "deck_arc",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "deck_geojson",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "deck_grid",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "deck_hex",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "deck_heatmap",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "deck_path",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "deck_polygon",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "deck_scatter",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "deck_screengrid",
+      "status": "NOT_STARTED",
+      "features": []
+    },
+    {
+      "legacy_key": "deck_contour",
+      "status": "NOT_STARTED",
+      "features": []
+    }
+  ],
+  "feature_rows": []
+}

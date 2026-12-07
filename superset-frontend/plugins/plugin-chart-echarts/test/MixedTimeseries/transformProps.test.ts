@@ -170,7 +170,10 @@ test('should transform chart props for viz with showQueryIdentifiers=true', () =
   const chartProps = new ChartProps(chartPropsConfigWithIdentifiers);
   const transformed = transformProps(chartProps as EchartsMixedTimeseriesProps);
 
-  // Check that series IDs include query identifiers
+  // Series IDs retain the compound "<prefix>, <dim>" shape so saved
+  // charts keep stable identity across the OA-30 nested-grouping
+  // rename (which rewrites `name` to the metric prefix and stashes
+  // the dim under __dhis2DimLabel).
   const seriesIds = (transformed.echartOptions.series as any[]).map(
     (s: any) => s.id,
   );
@@ -181,17 +184,22 @@ test('should transform chart props for viz with showQueryIdentifiers=true', () =
   expect(seriesIds).not.toContain('sum__num, girl');
   expect(seriesIds).not.toContain('sum__num, boy');
 
-  // Check that series name include query identifiers
-  const seriesName = (transformed.echartOptions.series as any[]).map(
-    (s: any) => s.name,
-  );
-  expect(seriesName).toContain('sum__num (Query A), girl');
-  expect(seriesName).toContain('sum__num (Query A), boy');
-  expect(seriesName).toContain('sum__num (Query B), girl');
-  expect(seriesName).toContain('sum__num (Query B), boy');
-  expect(seriesName).not.toContain('sum__num, girl');
-  expect(seriesName).not.toContain('sum__num, boy');
+  // Series names collapse to the metric prefix; the dim lives on
+  // the __dhis2DimLabel sidecar so the tooltip formatter can
+  // surface it.  Together prefix + sidecar reconstruct the original
+  // compound label a saved chart would have displayed.
+  const series = transformed.echartOptions.series as any[];
+  const compoundLabels = series.map((s: any) => {
+    const dim = s.__dhis2DimLabel;
+    return dim ? `${s.name}, ${dim}` : s.name;
+  });
+  expect(compoundLabels).toContain('sum__num (Query A), girl');
+  expect(compoundLabels).toContain('sum__num (Query A), boy');
+  expect(compoundLabels).toContain('sum__num (Query B), girl');
+  expect(compoundLabels).toContain('sum__num (Query B), boy');
 
+  // Legend data continues to carry the compound labels so authors
+  // see both metric + dim in the chip list.
   expect((transformed.echartOptions.legend as any).data).toEqual([
     'sum__num (Query A), girl',
     'sum__num (Query A), boy',
