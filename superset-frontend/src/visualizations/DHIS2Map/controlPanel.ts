@@ -358,8 +358,8 @@ const config: ControlPanelConfig = {
         // Legacy ['metric'] row removed — it duplicated the ['metrics']
         // array field and caused "No Data" when the two referenced different
         // columns (the query used metrics[0]; the map render used the legacy
-        // metric). The single control below covers both cases: one metric →
-        // static shading, two or more → in-chart "Active metric" picker.
+        // metric). The Active metric control below chooses the queried and
+        // rendered value when multiple metrics are selected.
         [
           {
             name: 'metrics',
@@ -367,10 +367,43 @@ const config: ControlPanelConfig = {
               ...sharedControls.metrics,
               label: t('Metric'),
               description: t(
-                'Metric(s) rendered on the map. With a single metric the map is statically shaded; add more to let viewers switch between them via an "Active metric" selector above the map.',
+                'Select one or more metrics. Choose the displayed metric with Active metric when multiple metrics are selected.',
               ),
               multi: true,
               default: [],
+            },
+          },
+        ],
+        [
+          {
+            name: 'dhis2_active_metric',
+            config: {
+              type: 'SelectControl',
+              label: t('Active metric'),
+              description: t(
+                'Choose which selected metric to display. Changing it runs the map query again.',
+              ),
+              default: 0,
+              clearable: false,
+              visibility: ({ controls }: any) =>
+                Array.isArray(controls?.metrics?.value) &&
+                controls.metrics.value.length > 1,
+              mapStateToProps: ({ controls }: any) => {
+                const metrics = Array.isArray(controls?.metrics?.value)
+                  ? controls.metrics.value
+                  : [];
+                return {
+                  choices: metrics.map((metric: any, index: number) => [
+                    index,
+                    metric?.label ||
+                      metric?.optionName ||
+                      metric?.column?.verbose_name ||
+                      metric?.column?.column_name ||
+                      metric?.sqlExpression ||
+                      `Metric ${index + 1}`,
+                  ]),
+                };
+              },
             },
           },
         ],

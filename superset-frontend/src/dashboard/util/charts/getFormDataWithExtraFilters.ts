@@ -502,6 +502,13 @@ export default function getFormDataWithExtraFilters({
       allSliceIds,
     });
 
+  // Charts may keep chart-local query controls in custom_form_data. Carry
+  // those overrides into this chart's form data as well as native-filter
+  // overrides, so an in-chart control can request a new query without
+  // turning its value into a dashboard-wide filter.
+  const ownChartCustomFormData = dataMask[String(chart.id)]?.extraFormData
+    ?.custom_form_data as JsonObject | undefined;
+
   let extraData: JsonObject = {};
   const filterIdsAppliedOnChart = Object.entries(activeFilters)
     .filter(([, activeFilter]) => activeFilter.scope.includes(chart.id))
@@ -528,6 +535,21 @@ export default function getFormDataWithExtraFilters({
       );
       extraData.filter_data_mapping = filterDataMapping;
     }
+  }
+
+  if (ownChartCustomFormData && typeof ownChartCustomFormData === 'object') {
+    const existingExtraFormData =
+      (extraData.extra_form_data as JsonObject | undefined) || {};
+    extraData = {
+      ...extraData,
+      extra_form_data: {
+        ...existingExtraFormData,
+        custom_form_data: {
+          ...((existingExtraFormData.custom_form_data as JsonObject) || {}),
+          ...ownChartCustomFormData,
+        },
+      },
+    };
   }
 
   let layerFilterScope: { [filterId: string]: number[] } | undefined;

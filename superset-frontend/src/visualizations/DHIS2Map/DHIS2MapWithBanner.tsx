@@ -10,7 +10,7 @@
  *   http://www.apache.org/licenses/LICENSE-2.0
  */
 
-import { ReactElement, useCallback, useMemo, useState } from 'react';
+import { ReactElement, useCallback, useEffect, useState } from 'react';
 import { styled, t } from '@superset-ui/core';
 import {
   ACTIVE_METRIC_KEY,
@@ -46,7 +46,6 @@ const FloatingSelector = styled.div`
 type Props = {
   metricFallbackState?: MapFallbackState;
   availableMetricLabels?: string[];
-  availableMetricColumns?: string[];
   activeMetricIndex?: number;
   metric?: unknown;
   [key: string]: unknown;
@@ -55,35 +54,35 @@ type Props = {
 export default function DHIS2MapWithBanner(props: Props): ReactElement {
   const state = props.metricFallbackState;
   const labels = props.availableMetricLabels ?? [];
-  const columns = props.availableMetricColumns ?? [];
+  const setDataMask = props.setDataMask as
+    | ((mask: {
+        extraFormData: { custom_form_data: Record<string, number> };
+      }) => void)
+    | undefined;
   const [activeIndex, setActiveIndex] = useState<number>(
     typeof props.activeMetricIndex === 'number' ? props.activeMetricIndex : 0,
   );
 
+  useEffect(() => {
+    if (typeof props.activeMetricIndex === 'number') {
+      setActiveIndex(props.activeMetricIndex);
+    }
+  }, [props.activeMetricIndex]);
+
   const handleSelect = useCallback((index: number) => {
     setActiveIndex(index);
-    // Mirror the selection into the shared explore form-data bridge so any
-    // downstream code that reads the active-metric key (buildQuery, export,
-    // save) picks up the author's choice on the next pass.
-    if (typeof window !== 'undefined' && (window as any).__exploreFormData) {
-      (window as any).__exploreFormData[ACTIVE_METRIC_KEY] = index;
-    }
-  }, []);
-
-  // Resolve the result-column name for the current selection. All metrics
-  // are already SELECTed in the query so this is a pure client-side swap.
-  // Falls back to whatever transformProps computed if we somehow lack the
-  // parallel column array.
-  const activeMetricColumn = useMemo(() => {
-    if (columns.length === 0) return props.metric;
-    const safeIndex = Math.min(Math.max(activeIndex, 0), columns.length - 1);
-    return columns[safeIndex] ?? props.metric;
-  }, [columns, activeIndex, props.metric]);
+    // In dashboards the data mask carries a chart-local query override. In
+    // Explore, the Active metric control in the Data panel owns query state.
+    setDataMask?.({
+      extraFormData: {
+        custom_form_data: { [ACTIVE_METRIC_KEY]: index },
+      },
+    });
+  }, [setDataMask]);
 
   const {
     metricFallbackState: _ignored,
     availableMetricLabels: _ignoredLabels,
-    availableMetricColumns: _ignoredColumns,
     activeMetricIndex: _ignoredIndex,
     metric: _ignoredMetric,
     ...rest
@@ -97,19 +96,15 @@ export default function DHIS2MapWithBanner(props: Props): ReactElement {
         </ValidationBanner>
       )}
       <MapArea>
-        {/* Keying on the active metric forces a full re-mount when the
-            viewer switches metrics. Memoised selectors inside DHIS2Map
-            (aggregated value maps, legend buckets, feature colour fn)
-            otherwise keep stale closures over the previous metric column.
-            A remount costs one extra render but guarantees the choropleth
-            repaints without a round-trip to the backend. */
+        {/* The re-run query returns the chosen metric; key the map by its
+            result column so memoised value and legend selectors refresh. */}
             /* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
         <DHIS2Map
-          key={String(activeMetricColumn ?? 'default')}
+          key={String(props.metric ?? 'default')}
           {...(rest as any)}
-          metric={activeMetricColumn as any}
+          metric={props.metric as any}
         />
-        {labels.length >= 2 && (
+        {labels.length >= 2 && setDataMask && (
           <FloatingSelector>
             <MetricSelector
               labels={labels}

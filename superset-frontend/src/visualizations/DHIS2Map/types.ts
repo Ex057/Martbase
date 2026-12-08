@@ -228,7 +228,6 @@ export interface DHIS2MapProps {
     message: string;
   };
   availableMetricLabels?: string[];
-  availableMetricColumns?: string[];
   activeMetricIndex?: number;
 }
 

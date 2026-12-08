@@ -81,6 +81,21 @@ export default function buildQuery(formData: QueryFormData) {
       const existingFilters = Array.isArray(baseQueryObject.filters)
         ? baseQueryObject.filters
         : [];
+      // Filter null/empty buckets in either categorical role. In particular,
+      // a breakdown dimension can contain a blank group even when the X axis
+      // is set to metric names.
+      const categoryColumns = [
+        ...(isXAxisSet(formData)
+          ? ensureIsArray(getXAxisColumn(formData))
+          : []),
+        ...ensureIsArray(effectiveFormData.groupby),
+      ];
+      const emptyCategoryFilters = [...new Set(categoryColumns)].flatMap(
+        col => [
+          { col, op: 'IS NOT NULL', val: '' },
+          { col, op: '!=', val: '' },
+        ],
+      );
 
       const queryObject = {
         ...baseQueryObject,
@@ -91,7 +106,7 @@ export default function buildQuery(formData: QueryFormData) {
           ...ensureIsArray(effectiveFormData.groupby),
         ],
         series_columns: effectiveFormData.groupby,
-        filters: [...existingFilters, ...dhis2Filters],
+        filters: [...existingFilters, ...dhis2Filters, ...emptyCategoryFilters],
         ...(isXAxisSet(formData) ? {} : { is_timeseries: true }),
       };
 

@@ -70,10 +70,10 @@ export default function buildQuery(formData: QueryFormData) {
   const formDataAny = formData as any;
   // G16 + flexibility — honour the active-metric selection when multiple
   // metrics are supplied. The author's full selection is preserved on
-  // formData.metrics; we build the map off whichever one is currently
-  // active, so authors can switch via the MetricSelector without
-  // re-saving. Legacy single-metric payloads keep working (activeMetric
-  // falls back to the lone formData.metric).
+  // formData.metrics; the Active metric control (Explore) or chart-local
+  // selector (dashboard) identifies which metric this query should return.
+  // Legacy single-metric payloads keep working (activeMetric falls back to
+  // the lone formData.metric).
   const resolvedActiveMetric = (activeMetric(formData) ??
     formDataAny.metric) as any;
   const {

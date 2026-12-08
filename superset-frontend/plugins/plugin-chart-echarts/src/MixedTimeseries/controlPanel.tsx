@@ -84,7 +84,13 @@ function createQuerySection(
       [
         {
           name: `groupby${controlSuffix}`,
-          config: sharedControls.groupby,
+          config: {
+            ...sharedControls.groupby,
+            label: t('Break down by (series)'),
+            description: t(
+              'Choose the dimension that splits this query into separate series and legend entries.',
+            ),
+          },
         },
       ],
       [

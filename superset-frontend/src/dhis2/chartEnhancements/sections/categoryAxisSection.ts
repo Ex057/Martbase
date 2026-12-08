@@ -180,14 +180,14 @@ export function buildCategoryAxisSection(): any {
             type: 'SelectControl',
             label: t('Category axis'),
             description: t(
-              'What forms the X-axis categories. "Dimension" uses the column picker below. "Metric names" turns the selected metrics into the X-axis (one tick per metric). "Auto" uses the Dimension when set; otherwise falls back to metric names when 2+ metrics are selected.',
+              'What forms the X-axis categories. "Category dimension" uses the column picker below. "Metric names" turns the selected metrics into the X-axis (one tick per metric). "Auto" uses the Category dimension when set; otherwise falls back to metric names when 2+ metrics are selected.',
             ),
             renderTrigger: true,
             clearable: false,
             default: CATEGORY_MODE_AUTO,
             choices: [
               [CATEGORY_MODE_AUTO, t('Auto (dimension if set, else metric names)')],
-              [CATEGORY_MODE_DIMENSION, t('Dimension (pick a column below)')],
+              [CATEGORY_MODE_DIMENSION, t('Category dimension (pick a column below)')],
               [CATEGORY_MODE_METRIC_NAMES, t('Metric names')],
             ],
           },
@@ -197,7 +197,7 @@ export function buildCategoryAxisSection(): any {
         {
           name: 'x_axis',
           override: {
-            label: t('Dimension'),
+            label: t('Category dimension'),
             description: t(
               'The column whose values become the X-axis ticks when Category axis is "Dimension" or "Auto".',
             ),

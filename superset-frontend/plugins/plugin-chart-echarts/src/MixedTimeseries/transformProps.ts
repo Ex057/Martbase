@@ -339,7 +339,7 @@ export default function transformProps(
   const xAxisDataType = dataTypes?.[xAxisLabel] ?? dataTypes?.[xAxisOrig];
   const xAxisType = getAxisType(stack, xAxisForceCategorical, xAxisDataType);
 
-  const [rawSeriesA, sortedTotalValuesA] = extractSeries(rebasedDataA, {
+  const [rawSeriesAUnfiltered, sortedTotalValuesA] = extractSeries(rebasedDataA, {
     fillNeighborValue: stack ? 0 : undefined,
     xAxis: xAxisLabel,
     sortSeriesType,
@@ -349,6 +349,20 @@ export default function transformProps(
     xAxisType,
     colnames: (queriesData[0] as TimeseriesChartDataResponseResult).colnames,
   });
+  const isXAxisOrPeriodSeries = (entry: SeriesOption) => {
+    const name = String(entry.name ?? '').trim().toLocaleLowerCase();
+    if (!name) return false;
+    return (
+      name === String(xAxisLabel ?? '').trim().toLocaleLowerCase() ||
+      name === String(xAxisOrig ?? '').trim().toLocaleLowerCase() ||
+      Array.from(dhis2PeriodColumns).some(
+        column => column.trim().toLocaleLowerCase() === name,
+      )
+    );
+  };
+  const rawSeriesA = rawSeriesAUnfiltered.filter(
+    entry => !isXAxisOrPeriodSeries(entry),
+  );
   const rebasedDataB = rebaseForecastDatum(data2, verboseMap);
   const {
     totalStackedValues: totalStackedValuesB,
@@ -358,7 +372,7 @@ export default function transformProps(
     percentageThreshold,
     xAxisCol: xAxisLabel,
   });
-  const [rawSeriesB, sortedTotalValuesB] = extractSeries(rebasedDataB, {
+  const [rawSeriesBUnfiltered, sortedTotalValuesB] = extractSeries(rebasedDataB, {
     fillNeighborValue: stackB ? 0 : undefined,
     xAxis: xAxisLabel,
     sortSeriesType: sortSeriesTypeB,
@@ -368,6 +382,9 @@ export default function transformProps(
     xAxisType,
     colnames: (queriesData[1] as TimeseriesChartDataResponseResult).colnames,
   });
+  const rawSeriesB = rawSeriesBUnfiltered.filter(
+    entry => !isXAxisOrPeriodSeries(entry),
+  );
   const series: SeriesOption[] = [];
   const formatter = contributionMode
     ? getNumberFormatter(',.0%')

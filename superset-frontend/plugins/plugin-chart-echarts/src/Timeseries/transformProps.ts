@@ -355,6 +355,9 @@ export default function transformProps(
       xAxisType,
       colnames: queryData.colnames,
     });
+  const normalizedDHIS2PeriodColumns = new Set(
+    Array.from(dhis2PeriodColumns, column => column.trim().toLocaleLowerCase()),
+  );
   // Drop DHIS2 period columns that leaked in as phantom series. The
   // x-axis column survives extractSeries' own filter when it was
   // substituted to its verbose_name while the query result rows are
@@ -366,8 +369,13 @@ export default function transformProps(
   const rawSeries = rawSeriesUnfiltered.filter(entry => {
     const name = String(entry.name ?? '');
     if (!name) return true;
-    if (name === xAxisLabel || name === xAxisOrig) return false;
-    if (dhis2PeriodColumns.has(name)) return false;
+    const normalizedName = name.trim().toLocaleLowerCase();
+    if (
+      normalizedName === String(xAxisLabel ?? '').trim().toLocaleLowerCase() ||
+      normalizedName === String(xAxisOrig ?? '').trim().toLocaleLowerCase()
+    )
+      return false;
+    if (normalizedDHIS2PeriodColumns.has(normalizedName)) return false;
     return true;
   });
   const showValueIndexes = extractShowValueIndexes(rawSeries, {
@@ -650,16 +658,18 @@ export default function transformProps(
     isHorizontal,
   );
 
-  const legendData = rawSeries
+  // Build legend entries from the transformed series actually handed to
+  // ECharts. Metric names can be rewritten while transforming a series; using
+  // the pre-transform rows here can leave a plotted metric (and its legend
+  // toggle) out of sync with the chart.
+  const legendData = series
     .filter(
       entry =>
-        extractForecastSeriesContext(entry.name || '').type ===
+        extractForecastSeriesContext(String(entry.name || '')).type ===
         ForecastSeriesEnum.Observation,
     )
-    .map(
-      entry =>
-        displaySeriesNames.get(String(entry.name || '')) || entry.name || '',
-    )
+    .map(entry => String(entry.name || ''))
+    .filter(Boolean)
     .concat(extractAnnotationLabels(annotationLayers));
 
   let xAxis: any = {

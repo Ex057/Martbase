@@ -95,8 +95,8 @@ export function usesVariableAxis(formData: unknown): boolean {
   //   '__metric_names__'      → always fire (Excel rename of On)
   //   <a specific column>     → never fire; that column is the
   //                              series split
-  //   '__auto__' or absent    → fall through to the tri-state /
-  //                              auto heuristic below.
+  //   '__auto__' or absent    → fall through to explicit dimensions,
+  //                              tri-state, and auto heuristic below.
   //
   // Reason __auto__ falls through rather than overriding: Superset
   // fills control defaults into form_data on every explore load,
@@ -104,9 +104,9 @@ export function usesVariableAxis(formData: unknown): boolean {
   // still arrives with ``__auto__``.  If __auto__ silently killed
   // the legacy tri-state fallback, charts saved with tri-state=on
   // would stop rendering in variable-axis mode even though their
-  // on-disk payload didn't change — a silent regression.  Instead,
-  // __auto__ preserves the exact pre-PR semantics (tri-state wins
-  // if set, otherwise 2+ metrics && no x_axis heuristic).  Authors
+  // on-disk payload didn't change — a silent regression. Preserve
+  // the tri-state fallback when no explicit category dimension is
+  // selected. Authors
   // who want to escape variable-axis mode pick "Metric names" or
   // a specific column explicitly.
   // Superset's ChartProps.convertKeysToCamelCase renames custom

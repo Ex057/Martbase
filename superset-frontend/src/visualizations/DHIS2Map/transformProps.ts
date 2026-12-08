@@ -22,12 +22,10 @@ import {
   activeMetric,
   activeMetricIndex,
   allMetricLabels,
-  allMetrics,
   readMapFallbackState,
 } from 'src/dhis2/chartCapability';
-// Note: `resolveDHIS2MetricLabel` and `findMetricColumn` are already
-// imported below for the primary metric-column resolution path; the
-// availableMetricColumns builder reuses them per metric.
+// Note: `resolveDHIS2MetricLabel` and `findMetricColumn` are used below
+// to resolve the active metric's result column.
 import { colorValueToCss } from 'src/utils/colorValue';
 import {
   adhocFilterSegments,
@@ -1555,28 +1553,10 @@ export default function transformProps(chartProps: ChartProps): DHIS2MapProps {
       ) || 30,
     // G16 / G28 — fallback state surfaced to the banner wrapper.
     metricFallbackState: readMapFallbackState(formData),
-    // Flexibility — authors can preselect multiple metrics; the wrapper
-    // renders a MetricSelector when more than one is provided. We resolve
-    // each metric to its result-column name up front so the banner can
-    // swap which column the map shades without re-running the query — the
-    // query already SELECTs every metric in `metrics[]`. Both arrays
-    // follow the same order as `metrics[]`.
+    // Flexibility — dashboards can switch among selected metrics. The
+    // selector changes the active metric in chart-local form data and the
+    // next query returns the selected metric for rendering.
     availableMetricLabels: allMetricLabels(formData),
-    availableMetricColumns: allMetrics(formData).map(m => {
-      const candidates = [
-        resolveDHIS2MetricLabel(m as any),
-        typeof m === 'string' ? m : (m as any)?.label,
-        typeof m === 'string' ? undefined : (m as any)?.column?.verbose_name,
-        typeof m === 'string' ? undefined : (m as any)?.sqlExpression,
-      ]
-        .map(v => String(v || '').trim())
-        .filter(Boolean);
-      for (const c of candidates) {
-        const found = findMetricColumn(c, allColumns);
-        if (found) return found;
-      }
-      return metricColumn; // last-resort fall back to the primary
-    }),
     activeMetricIndex: activeMetricIndex(formData),
   };
 }

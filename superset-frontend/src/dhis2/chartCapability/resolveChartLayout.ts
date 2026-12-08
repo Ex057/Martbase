@@ -195,10 +195,9 @@ export function resolveChartLayout(
     // Auto (explicit or default).  Precedence per §6.1:
     //   1. Explicit series pick (column / no_split) — do NOT promote
     //      the category to metric_names; keep author's series choice.
-    //   2. Legacy tri-state (dhis2_use_variable_axis) — on/off win
-    //      over the x_axis heuristic to preserve pre-CE-002 saved
-    //      chart render.
-    //   3. x_axis / dhis2_categories picked — category = dimension.
+    //   2. x_axis / dhis2_categories picked — category = dimension.
+    //   3. Legacy tri-state (dhis2_use_variable_axis) applies only
+    //      when no category dimension has been selected.
     //   4. Author explicitly disabled auto-trigger.
     //   5. 2+ metrics + nothing else — infer metric_names.
     //   6. Fall back to 'auto' (plugin decides).
@@ -224,17 +223,19 @@ export function resolveChartLayout(
         categorySource = 'auto';
         categoryFields = [];
       }
-    } else if (legacy === 'on' || legacy === true) {
-      // Legacy explicit "always fire" wins over the x_axis heuristic
-      // — saved charts with tri-state=on + x_axis must keep
-      // rendering as variable-axis.  hydrateExplore migrates these
-      // to category_mode=metric_names for the UI; this branch
-      // handles the pre-migration buildQuery path.
-      categorySource = 'metric_names';
-      categoryFields = [];
     } else if (xAxisField || dhis2Categories.length) {
+      // An explicitly selected category dimension is the user's current
+      // layout choice. Older saved charts can still carry the legacy
+      // variable-axis flag, but it must not replace a selected OU/dataset
+      // dimension with a synthetic metric-name category.
       categorySource = 'dimension';
       categoryFields = xAxisField ? [xAxisField] : dhis2Categories;
+    } else if (legacy === 'on' || legacy === true) {
+      // Legacy explicit "always fire" applies only when no category
+      // dimension was selected. Authors can explicitly choose metric
+      // names through category_mode when they want that layout.
+      categorySource = 'metric_names';
+      categoryFields = [];
     } else if (legacy === 'off' || legacy === false) {
       categorySource = 'auto';
       categoryFields = [];

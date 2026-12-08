@@ -19,6 +19,7 @@
 import { ensureIsArray, JsonArray, t } from '@superset-ui/core';
 import {
   ControlPanelConfig,
+  ControlPanelSectionConfig,
   ControlPanelsContainerProps,
   ControlSetRow,
   ControlStateMapping,
@@ -56,6 +57,27 @@ import { StackControlsValue } from '../../../constants';
 
 const { logAxis, minorSplitLine, truncateYAxis, yAxisBounds, orientation } =
   DEFAULT_FORM_DATA;
+
+const timeSeriesQuerySection: ControlPanelSectionConfig = {
+  ...sections.echartsTimeSeriesQueryWithXAxisSort,
+  controlSetRows:
+    sections.echartsTimeSeriesQueryWithXAxisSort.controlSetRows.map(row =>
+      row.length === 1 && row[0] === 'groupby'
+        ? [
+            {
+              name: 'groupby',
+              config: {
+                ...sharedControls.groupby,
+                label: t('Break down by (series)'),
+                description: t(
+                  'Choose the dimension that splits the selected metrics into separate series and legend entries.',
+                ),
+              },
+            },
+          ]
+        : row,
+    ),
+};
 
 function createAxisTitleControl(axis: 'x' | 'y'): ControlSetRow[] {
   const isXAxis = axis === 'x';
@@ -285,7 +307,7 @@ function createAxisControl(axis: 'x' | 'y'): ControlSetRow[] {
 
 const config: ControlPanelConfig = {
   controlPanelSections: [
-    sections.echartsTimeSeriesQueryWithXAxisSort,
+    timeSeriesQuerySection,
     sections.advancedAnalyticsControls,
     sections.annotationsAndLayersControls,
     sections.forecastIntervalControls,

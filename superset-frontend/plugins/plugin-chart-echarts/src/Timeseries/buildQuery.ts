@@ -130,6 +130,18 @@ export default function buildQuery(formData: QueryFormData) {
     // adhoc_filters and group via Dimensions, both of which are
     // dimension-agnostic.
     const dhis2Filters = dhis2ColumnFilterClauses(formData);
+    // Do not surface the aggregate bucket for a missing category value. This
+    // applies to both the X axis and a breakdown dimension (series/legend).
+    const categoryColumns = [
+      ...(isXAxisSet(effectiveFormData)
+        ? ensureIsArray(getXAxisColumn(effectiveFormData))
+        : []),
+      ...ensureIsArray(effectiveFormData.groupby),
+    ];
+    const emptyCategoryFilters = [...new Set(categoryColumns)].flatMap(col => [
+      { col, op: 'IS NOT NULL', val: '' },
+      { col, op: '!=', val: '' },
+    ]);
     void dhis2MonthlyPeriodsClause;
     void dhis2RegionSeriesClause;
 
@@ -143,7 +155,7 @@ export default function buildQuery(formData: QueryFormData) {
         // todo: move `normalizeOrderBy to extractQueryFields`
         orderby: normalizeOrderBy(baseQueryObject).orderby,
         time_offsets,
-        filters: [...existingFilters, ...dhis2Filters],
+        filters: [...existingFilters, ...dhis2Filters, ...emptyCategoryFilters],
         /* Note that:
           1. The resample, rolling, cum, timeCompare operators should be after pivot.
           2. the flatOperator makes multiIndex Dataframe into flat Dataframe
