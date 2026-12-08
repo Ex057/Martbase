@@ -79,6 +79,53 @@ const cachedFormdataByChart: Record<
   }
 > = {};
 
+/**
+ * Exclude chart-local custom form data belonging to other charts. A change to
+ * one chart's in-chart controls should not invalidate every chart's cached
+ * form data or make their query form data appear to have changed.
+ */
+function getChartRelevantDataMask(
+  dataMask: DataMaskStateWithId,
+  chartId: number,
+): DataMaskStateWithId {
+  const chartKey = String(chartId);
+  return Object.entries(dataMask).reduce<DataMaskStateWithId>(
+    (relevantMask, [maskKey, mask]) => {
+      if (maskKey === chartKey) {
+        relevantMask[maskKey] = mask;
+        return relevantMask;
+      }
+
+      const extraFormData = mask?.extraFormData as
+        | Record<string, unknown>
+        | undefined;
+      if (!extraFormData || !('custom_form_data' in extraFormData)) {
+        relevantMask[maskKey] = mask;
+        return relevantMask;
+      }
+
+      const relevantExtraFormData = Object.fromEntries(
+        Object.entries(extraFormData).filter(
+          ([key]) => key !== 'custom_form_data',
+        ),
+      );
+      const hasChartState =
+        Object.keys(mask?.filterState || {}).length > 0 ||
+        Object.keys(mask?.ownState || {}).length > 0;
+      if (!Object.keys(relevantExtraFormData).length && !hasChartState) {
+        return relevantMask;
+      }
+
+      relevantMask[maskKey] = {
+        ...mask,
+        extraFormData: relevantExtraFormData,
+      };
+      return relevantMask;
+    },
+    {},
+  );
+}
+
 export interface GetFormDataWithExtraFiltersArguments {
   chartConfiguration: ChartConfiguration;
   chartCustomizationItems?: ChartCustomizationItem[];
@@ -460,12 +507,15 @@ export default function getFormDataWithExtraFilters({
   activeFilters: passedActiveFilters,
 }: GetFormDataWithExtraFiltersArguments) {
   const cachedFormData = cachedFormdataByChart[sliceId];
+  const chartRelevantDataMask = getChartRelevantDataMask(dataMask, sliceId);
   // Explicit chart styling wins. The dashboard scheme is only a fallback for
   // charts that do not have an individual color scheme saved.
   const appliedColorScheme = ownColorScheme || colorScheme;
-  const dataMaskEqual = areObjectsEqual(cachedFormData?.dataMask, dataMask, {
-    ignoreUndefined: true,
-  });
+  const dataMaskEqual = areObjectsEqual(
+    cachedFormData?.dataMask,
+    chartRelevantDataMask,
+    { ignoreUndefined: true },
+  );
   if (
     cachedFiltersByChart[sliceId] === filters &&
     areObjectsEqual(cachedFormData?.own_color_scheme, ownColorScheme) &&
@@ -628,7 +678,7 @@ export default function getFormDataWithExtraFilters({
   cachedFiltersByChart[sliceId] = filters;
   cachedFormdataByChart[sliceId] = {
     ...formData,
-    dataMask,
+    dataMask: chartRelevantDataMask,
     extraControls,
     ...(chartCustomization && { chart_customization: chartCustomization }),
   };

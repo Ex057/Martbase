@@ -179,6 +179,8 @@ export interface DHIS2MapProps {
   manualBreaks?: number[];
   manualColors?: string[];
   stagedLegendDefinition?: DHIS2LegendDefinition;
+  stagedLegendColumn?: string;
+  stagedLegendMetric?: string;
   legendReverseColors?: boolean;
   legendNoDataColor?: { r: number; g: number; b: number; a: number };
   tooltipColumns: string[];

@@ -16,9 +16,9 @@ import { styled, t } from '@superset-ui/core';
 /**
  * Compact active-metric selector for intentional single-metric charts
  * (Map, Big Number, Gauge…). Renders as a native select dropdown so it
- * fits inside the chart canvas — specifically in the map's bottom-right
- * corner where the Leaflet attribution brand used to sit. When fewer
- * than two metrics are supplied the component returns null so
+ * fits inside the chart canvas. Dashboard maps place it beside the map
+ * controls; other map contexts use their native Active metric control.
+ * When fewer than two metrics are supplied the component returns null so
  * single-metric charts stay visually unchanged.
  */
 

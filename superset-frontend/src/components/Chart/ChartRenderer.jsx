@@ -129,6 +129,17 @@ class ChartRenderer extends Component {
       onLegendStateChanged: this.handleLegendStateChanged,
       setDataMask: dataMask => {
         this.props.actions?.updateDataMask(this.props.chartId, dataMask);
+        // Chart-local query controls store overrides in custom_form_data.
+        // Updating their data mask must schedule a query for this chart;
+        // doing so here keeps the refresh scoped to the owning chart.
+        if (
+          Object.prototype.hasOwnProperty.call(
+            dataMask?.extraFormData || {},
+            'custom_form_data',
+          )
+        ) {
+          this.props.actions?.triggerQuery(true, this.props.chartId);
+        }
       },
       onLegendScroll: this.handleLegendScroll,
     };

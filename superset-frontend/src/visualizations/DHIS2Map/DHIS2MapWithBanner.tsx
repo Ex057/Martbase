@@ -33,20 +33,21 @@ const MapArea = styled.div`
   position: relative;
 `;
 
-// Floating selector sits where Leaflet's attribution brand used to render
-// (bottom-right). zIndex 1000 keeps it above the tile/vector panes but
-// below pop-ups and modal overlays (Leaflet uses 1100+).
+// Keep the chart-local metric selector near the map controls, clear of the
+// map legend and quick filters. Leaflet controls occupy the first 40px.
 const FloatingSelector = styled.div`
   position: absolute;
-  bottom: 8px;
-  right: 8px;
+  top: 12px;
+  left: 64px;
   z-index: 1000;
+  max-width: calc(100% - 76px);
 `;
 
 type Props = {
   metricFallbackState?: MapFallbackState;
   availableMetricLabels?: string[];
   activeMetricIndex?: number;
+  dashboardId?: number;
   metric?: unknown;
   [key: string]: unknown;
 };
@@ -98,21 +99,24 @@ export default function DHIS2MapWithBanner(props: Props): ReactElement {
       <MapArea>
         {/* The re-run query returns the chosen metric; key the map by its
             result column so memoised value and legend selectors refresh. */}
-            /* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
         <DHIS2Map
           key={String(props.metric ?? 'default')}
           {...(rest as any)}
           metric={props.metric as any}
         />
-        {labels.length >= 2 && setDataMask && (
-          <FloatingSelector>
-            <MetricSelector
-              labels={labels}
-              activeIndex={activeIndex}
-              onSelect={handleSelect}
-            />
-          </FloatingSelector>
-        )}
+        {labels.length >= 2 &&
+          typeof props.dashboardId === 'number' &&
+          props.dashboardId > 0 &&
+          setDataMask && (
+            <FloatingSelector>
+              <MetricSelector
+                labels={labels}
+                activeIndex={activeIndex}
+                onSelect={handleSelect}
+              />
+            </FloatingSelector>
+          )}
       </MapArea>
     </Wrapper>
   );

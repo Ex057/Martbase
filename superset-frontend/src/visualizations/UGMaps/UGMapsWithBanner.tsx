@@ -88,8 +88,8 @@ export default function UGMapsWithBanner(props: Props): ReactElement {
         </ValidationBanner>
       )}
       <MapArea>
-        {/* See DHIS2MapWithBanner for the key-based remount rationale. */
-            /* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+        {/* See DHIS2MapWithBanner for the key-based remount rationale. */}
+        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
         <DHIS2Map
           key={String(activeMetricColumn ?? 'default')}
           {...(rest as any)}

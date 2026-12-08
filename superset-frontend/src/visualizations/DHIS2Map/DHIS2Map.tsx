@@ -110,10 +110,7 @@ import {
   loadDHIS2GeoFeatures,
   DHIS2GeoJSONFeature,
 } from 'src/utils/dhis2GeoFeatureLoader';
-import {
-  syncDHIS2LegendSchemesForDatabase,
-  readCachedLegendSets,
-} from 'src/utils/dhis2LegendColorSchemes';
+import { syncDHIS2LegendSchemesForDatabase } from 'src/utils/dhis2LegendColorSchemes';
 import { colorValueToCss } from 'src/utils/colorValue';
 import {
   AggregationMethod,
@@ -1385,6 +1382,8 @@ function DHIS2Map({
   manualBreaks,
   manualColors,
   stagedLegendDefinition,
+  stagedLegendColumn,
+  stagedLegendMetric,
   legendReverseColors = false,
   legendNoDataColor = { r: 204, g: 204, b: 204, a: 1 },
   compassVisible = false,
@@ -1435,23 +1434,23 @@ function DHIS2Map({
         : [],
     [sourceInstanceIdsInputKey],
   );
-  // Live legend definition fetched directly from the API when the chart is
-  // rendered in a dashboard (where the control-panel never runs and localStorage
-  // may be empty).  Used as a fallback when stagedLegendDefinition is undefined.
-  const [liveLegendDefinition, setLiveLegendDefinition] = useState<
-    DHIS2LegendDefinition | undefined
+  // Live metric legend read from datasource metadata for dashboard views,
+  // where the control panel does not resolve the active metric's legend.
+  const [liveLegendState, setLiveLegendState] = useState<
+    | { metric: string; definition: DHIS2LegendDefinition }
+    | undefined
   >(undefined);
 
   useEffect(() => {
+    // Do not keep the previous metric's inline legend while the new metric's
+    // metadata is being resolved (or when that metric has no inline legend).
+    setLiveLegendState(undefined);
     if (!databaseId) return;
     let cancelled = false;
 
     syncDHIS2LegendSchemesForDatabase(databaseId, { chartId, dashboardId })
       .then(() => {
         if (cancelled) return;
-        const cachedSets = readCachedLegendSets(databaseId);
-        if (!cachedSets.length) return;
-
         // Prefer the metric column's inline dhis2_legend definition
         const metricCol = datasourceColumns.find(c => {
           const colName = String(c.column_name || '').trim();
@@ -1476,7 +1475,10 @@ function DHIS2Map({
           Array.isArray(inlineDef.items) &&
           inlineDef.items.length > 0
         ) {
-          setLiveLegendDefinition(inlineDef as DHIS2LegendDefinition);
+          setLiveLegendState({
+            metric,
+            definition: inlineDef as DHIS2LegendDefinition,
+          });
         }
       })
       .catch(() => {});
@@ -1487,11 +1489,19 @@ function DHIS2Map({
   }, [databaseId, metric, datasourceColumns, chartId, dashboardId]);
 
   const effectiveStagedLegendDefinition = useMemo(() => {
-    // Use staged DHIS2 legend ranges by default, but leave explicit manual
-    // algorithm choice in control of the chart author.
-    // liveLegendDefinition is a fallback populated via useEffect for dashboard
-    // views where the control-panel never pre-populates localStorage.
-    const resolved = stagedLegendDefinition ?? liveLegendDefinition;
+    // Keep explicitly chosen legend sets or columns fixed. In selected-metric
+    // mode, only use a staged definition resolved for this active metric.
+    const liveLegendDefinition =
+      liveLegendState?.metric === metric
+        ? liveLegendState.definition
+        : undefined;
+    const selectedMetricLegend =
+      !stagedLegendColumn || stagedLegendColumn === '__metric__';
+    const metricStagedLegendDefinition =
+      stagedLegendMetric === metric ? stagedLegendDefinition : undefined;
+    const resolved = selectedMetricLegend
+      ? liveLegendDefinition ?? metricStagedLegendDefinition
+      : stagedLegendDefinition ?? liveLegendDefinition;
     if (!resolved?.items?.length) {
       return undefined;
     }
@@ -1499,7 +1509,14 @@ function DHIS2Map({
       return undefined;
     }
     return resolved as DHIS2LegendDefinition;
-  }, [legendType, stagedLegendDefinition, liveLegendDefinition]);
+  }, [
+    legendType,
+    metric,
+    stagedLegendColumn,
+    stagedLegendDefinition,
+    stagedLegendMetric,
+    liveLegendState,
+  ]);
 
   const inferredPrimaryBoundaryLevel = useMemo(
     () =>

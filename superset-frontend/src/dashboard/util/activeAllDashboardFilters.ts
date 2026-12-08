@@ -96,6 +96,36 @@ export const getAllActiveFilters = ({
   }
 
   Object.values(dataMask).forEach(({ id: filterId, extraFormData = {} }) => {
+    const filterIdString = String(filterId);
+    const isChartDataMask =
+      filterIdString !== '' &&
+      Number.isFinite(Number(filterIdString)) &&
+      String(Number(filterIdString)) === filterIdString;
+    const hasChartLocalCustomFormData = Object.prototype.hasOwnProperty.call(
+      extraFormData,
+      'custom_form_data',
+    );
+    const scopedExtraFormData = Object.fromEntries(
+      Object.entries(extraFormData).filter(
+        ([key]) => key !== 'custom_form_data',
+      ),
+    );
+    const hasCrossFilterClauses =
+      Array.isArray(scopedExtraFormData.filters) &&
+      scopedExtraFormData.filters.length > 0;
+
+    // Numeric data-mask IDs belong to charts. A chart-local custom form-data
+    // override (such as the DHIS2 map's selected metric) is not a cross-filter
+    // and must not inherit the default all-charts scope. Keep numeric masks
+    // that contain actual filter clauses, which are genuine cross-filters.
+    if (
+      isChartDataMask &&
+      hasChartLocalCustomFormData &&
+      !hasCrossFilterClauses
+    ) {
+      return;
+    }
+
     let scope =
       nativeFilters?.[filterId]?.chartsInScope ??
       chartConfiguration?.[parseInt(filterId, 10)]?.crossFilters
@@ -148,7 +178,7 @@ export const getAllActiveFilters = ({
     activeFilters[filterId] = {
       scope,
       targets: targets || [],
-      values: extraFormData,
+      values: scopedExtraFormData,
       filterType,
       ...(layerScope && { layerScope }),
     };

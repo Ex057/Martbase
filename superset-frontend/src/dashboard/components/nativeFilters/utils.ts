@@ -156,9 +156,18 @@ export function getExtraFormData(
 ): ExtraFormData {
   let extraFormData: ExtraFormData = {};
   filterIdsAppliedOnChart.forEach(key => {
+    const filterExtraFormData = dataMask[key]?.extraFormData ?? {};
+    // Chart-local query overrides (for example a visualization's selected
+    // metric) must not travel with scoped native/cross-filter data to other
+    // charts. The owning chart applies its custom form data separately.
+    const scopedExtraFormData = Object.fromEntries(
+      Object.entries(filterExtraFormData).filter(
+        ([formDataKey]) => formDataKey !== 'custom_form_data',
+      ),
+    ) as ExtraFormData;
     extraFormData = mergeExtraFormData(
       extraFormData,
-      dataMask[key]?.extraFormData ?? {},
+      scopedExtraFormData,
     );
   });
   return extraFormData;

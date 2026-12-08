@@ -1485,6 +1485,8 @@ export default function transformProps(chartProps: ChartProps): DHIS2MapProps {
     manualBreaks: parsedManualBreaks,
     manualColors: parsedManualColors,
     stagedLegendDefinition,
+    stagedLegendColumn: staged_legend_column,
+    stagedLegendMetric: metricColumn,
     legendReverseColors: legend_reverse_colors ?? false,
     legendNoDataColor: legend_no_data_color || { r: 204, g: 204, b: 204, a: 1 },
     compassVisible: compass_visible === true,
