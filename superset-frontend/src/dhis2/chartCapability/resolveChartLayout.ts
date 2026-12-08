@@ -41,9 +41,8 @@
  * sentinels can never leak into SQL, pivot keys or legend entries.
  */
 
-import type { QueryFormData, QueryFormMetric } from '@superset-ui/core';
+import type { QueryFormMetric } from '@superset-ui/core';
 import {
-  CATEGORY_MODE_AUTO,
   CATEGORY_MODE_DIMENSION,
   CATEGORY_MODE_KEY,
   CATEGORY_MODE_METRIC_NAMES,
@@ -203,7 +202,7 @@ export function resolveChartLayout(
     //   4. Author explicitly disabled auto-trigger.
     //   5. 2+ metrics + nothing else — infer metric_names.
     //   6. Fall back to 'auto' (plugin decides).
-    const legacy = dualRead<string>(
+    const legacy = dualRead<unknown>(
       fd,
       USE_VARIABLE_AXIS_KEY,
       'dhis2UseVariableAxis',

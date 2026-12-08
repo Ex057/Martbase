@@ -8,15 +8,24 @@
     // Directory Overrides: Parent config paths are relative to frontend root,
     // but packages need paths relative to their own directory
     "outDir": "lib",
-    "rootDir": "src",
+    "rootDir": "../..",
     "declarationDir": "lib"
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "types/**/*"],
+  "include": [
+    "src/**/*",
+    "types/**/*",
+    "../../src/dhis2/chartCapability/**/*",
+    "../../src/dhis2/chartEnhancements/**/*"
+  ],
   "exclude": [
     "src/**/*.js",
     "src/**/*.jsx",
     "src/**/*.test.*",
-    "src/**/*.stories.*"
+    "src/**/*.stories.*",
+    "../../src/dhis2/chartCapability/**/*.test.*",
+    "../../src/dhis2/chartCapability/**/*.stories.*",
+    "../../src/dhis2/chartEnhancements/**/*.test.*",
+    "../../src/dhis2/chartEnhancements/**/*.stories.*"
   ],
   "references": [
     { "path": "../../packages/superset-core" },

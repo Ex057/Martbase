@@ -43,8 +43,6 @@
 
 import { kindOfSeries } from '../derivedSeries';
 
-type Row = Record<string, unknown>;
-
 /** OA-15 / FX-034 — any derived series (trend overlay, Prophet band,
  *  rolling, contribution, etc.) sits out of the ranking input. */
 const isDerived = (s: any): boolean => kindOfSeries(s) !== null;

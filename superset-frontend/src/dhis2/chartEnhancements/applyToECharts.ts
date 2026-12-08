@@ -34,7 +34,6 @@ import {
   readEnhancedOptions,
   readAllReferenceLines,
   readDataLabels,
-  readReferenceLines,
   readResponsiveLegend,
   readRegressionLineColor,
   readRegressionLineStyle,

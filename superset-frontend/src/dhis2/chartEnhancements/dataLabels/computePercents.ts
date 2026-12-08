@@ -38,8 +38,6 @@
  * `datum[0]` (value on xAxis); vertical uses `datum[1]`.
  */
 
-type Row = Record<string, unknown>;
-
 function finite(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v);
 }
