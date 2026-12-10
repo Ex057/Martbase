@@ -154,7 +154,6 @@ export default function transformProps(
   const trendFmt = getNumberFormatter(fd.trendValueFormat || '+,.1%');
   const colorScale = CategoricalColorNamespace.getScale(fd.colorScheme);
   const metricColors = fd.metricColors || fd.metric_colors || {};
-  const colorMode = fd.colorMode || fd.color_mode;
 
   /* Global options */
   const globalNullText = fd.nullValueText ?? '–';
@@ -247,10 +246,12 @@ export default function transformProps(
       }
 
       /* Color resolution */
-      const accentColor =
-        colorMode === 'metric' && metricColors[metricLabel]
-          ? metricColors[metricLabel]
-          : colorScale(metricLabel);
+      // Summary cards use their explicit per-metric swatches whenever a
+      // mapping exists. The shared color-mode selector defaults to
+      // `default` on older saved charts, even when metric_colors was saved;
+      // gating this map on that selector made dashboard colors differ from
+      // the values shown in Customize → Colour per metric.
+      const accentColor = metricColors[metricLabel] || colorScale(metricLabel);
       let statusColor: string | null = null;
       if (valueColorMode === 'threshold') {
         statusColor = resolveStatusColor(
