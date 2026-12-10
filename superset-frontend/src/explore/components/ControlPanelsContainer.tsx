@@ -52,7 +52,6 @@ import {
   ExpandedControlItem,
   isCustomControlItem,
   isTemporalColumn,
-  sections,
 } from '@superset-ui/chart-controls';
 import { useSelector } from 'react-redux';
 import { kebabCase, isEqual } from 'lodash';
@@ -194,25 +193,15 @@ const Styles = styled.div`
   }
 `;
 
-const isTimeSection = (section: ControlPanelSectionConfig): boolean =>
-  !!section.label && sections.legacyTimeseriesTime.label === section.label;
-
-const hasTimeColumn = (datasource: Dataset): boolean =>
-  datasource?.columns?.some(c => c.is_dttm);
-
 const sectionsToExpand = (
   sections: ControlPanelSectionConfig[],
-  datasource: Dataset,
 ): string[] =>
-  // avoid expanding time section if datasource doesn't include time column
-  sections.reduce(
-    (acc, section) =>
-      (section.expanded || !section.label) &&
-      (!isTimeSection(section) || hasTimeColumn(datasource))
-        ? [...acc, String(section.label)]
-        : acc,
-    [] as string[],
-  );
+  // Unlabeled sections contain the datasource and chart type controls.
+  // Keep those visible while starting labeled configuration sections
+  // collapsed for easier navigation.
+  sections
+    .filter(section => !section.label)
+    .map(section => String(section.label));
 
 function getState(
   vizType: string,
@@ -418,18 +407,11 @@ function getState(
     t('Color schemes'),
   );
 
-  const expandedQuerySections: string[] = sectionsToExpand(
-    querySections,
-    datasource,
-  );
+  const expandedQuerySections: string[] = sectionsToExpand(querySections);
   const expandedCustomizeSections: string[] = sectionsToExpand(
     mergedCustomizeSections,
-    datasource,
   );
-  const expandedMatrixifySections: string[] = sectionsToExpand(
-    matrixifySections,
-    datasource,
-  );
+  const expandedMatrixifySections: string[] = sectionsToExpand(matrixifySections);
 
   return {
     expandedQuerySections,

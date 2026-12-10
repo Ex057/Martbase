@@ -83,9 +83,24 @@ export function getOptionsByType(
   const outliers = buildOutliersSection(flags, vocab);
   const pivotAxis = buildPivotAxisSection(flags);
   const thresholds = buildThresholdsSection(vizType, flags, vocab);
+  // Pivot Table's native adhoc_filters control is removed from its
+  // Query section by stripAdhocFiltersFromSections. Re-home that same
+  // control in a dedicated Data-tab Filters section, as the Table
+  // chart does, so pivot charts retain the standard filter workflow.
+  const pivotFilters = flags.isPivotTable
+    ? {
+        // Keep the canonical label expected by the global filter-row
+        // deduper, which preserves the section named "Filters".
+        label: 'Filters',
+        expanded: true,
+        tabOverride: 'data',
+        controlSetRows: [['adhoc_filters']],
+      }
+    : null;
 
   for (const s of [
     pivotAxis,
+    pivotFilters,
     data,
     axes,
     legend,
