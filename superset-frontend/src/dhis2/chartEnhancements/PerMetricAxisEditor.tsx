@@ -82,6 +82,11 @@ const AddButton = styled.button`
     border-color: ${({ theme }) => theme.colorPrimary};
     color: ${({ theme }) => theme.colorPrimary};
   }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
 `;
 
 function coerceEntries(raw: unknown): PerSeriesAxisEntry[] {
@@ -120,9 +125,13 @@ export default function PerMetricAxisEditor({
   );
 
   const add = useCallback(() => {
+    const nextMetric = availableMetrics.find(
+      metric => !items.some(entry => entry.metricKey === metric),
+    );
+    if (!nextMetric) return;
     onChange([
       ...items,
-      { metricKey: availableMetrics[0] ?? '', axis: 'primary' },
+      { metricKey: nextMetric, axis: 'primary' },
     ]);
   }, [items, onChange, availableMetrics]);
 
@@ -162,7 +171,15 @@ export default function PerMetricAxisEditor({
           </IconButton>
         </Row>
       ))}
-      <AddButton type="button" onClick={add}>
+      <AddButton
+        type="button"
+        onClick={add}
+        disabled={
+          !availableMetrics.some(
+            metric => !items.some(item => item.metricKey === metric),
+          )
+        }
+      >
         {items.length === 0
           ? t('+ Add first axis assignment')
           : t('+ Add axis assignment')}

@@ -40,6 +40,7 @@ import ControlHeader from 'src/explore/components/ControlHeader';
 export type MetricColorMap = Record<string, string>;
 
 export interface MetricColorControlProps {
+  actions?: { setControlValue?: (name: string, value: any) => void };
   onChange?: (value: MetricColorMap) => void;
   value?: MetricColorMap;
   /** Injected via mapStateToProps — the current metrics control value. */
@@ -148,6 +149,7 @@ function colorToHex(color: ColorValue): string {
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export default function MetricColorControl({
+  actions,
   onChange,
   value = {},
   metrics = [],
@@ -217,13 +219,18 @@ export default function MetricColorControl({
   const handleColorChange = useCallback(
     (label: string, color: ColorValue) => {
       const hex = colorToHex(color);
+      // Choosing a fixed swatch should activate the mode that applies it.
+      // Keep data-range mode intact because its value-based colors take priority.
+      if (colorMode !== 'breakpoints') {
+        actions?.setControlValue?.('color_mode', 'metric');
+      }
       // Store the choice; the useEffect above decides whether to apply it.
       if (!breakpointsActive) {
         CategoricalColorNamespace.getNamespace().setColor(label, hex);
       }
       onChange?.({ ...value, [label]: hex });
     },
-    [onChange, value, breakpointsActive],
+    [actions, colorMode, onChange, value, breakpointsActive],
   );
 
   const handleClearOne = useCallback(

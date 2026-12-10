@@ -39,26 +39,6 @@ export function buildSeriesSection(
     [ENHANCED_FORM_KEYS.perMetricFormatters],
   ];
 
-  if (flags.isDualAxis) {
-    rows.push([
-      {
-        name: ENHANCED_FORM_KEYS.perSeriesAxis,
-        config: {
-          type: 'PerMetricAxisEditor',
-          label: t('Per-%s axis assignment', vocab.seriesSingular.toLowerCase()),
-          renderTrigger: true,
-          default: [],
-          description: t(
-            'Pick which metrics render against the secondary (right) axis.  Unlisted metrics stay on the primary axis.',
-          ),
-          mapStateToProps: (state: any) => ({
-            availableMetrics: metricLabelsFromState(state),
-          }),
-        },
-      },
-    ]);
-  }
-
   if (flags.isMultiType) {
     rows.push([
       {

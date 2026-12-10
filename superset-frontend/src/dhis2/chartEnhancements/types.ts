@@ -158,6 +158,8 @@ export const ENHANCED_FORM_KEYS = {
   // Axis configuration (primary = y1, secondary = y2 on dual-axis charts)
   rangeAxisMin: 'dhis2_fx_range_axis_min',
   rangeAxisMax: 'dhis2_fx_range_axis_max',
+  rangeAxisSecondaryMin: 'dhis2_fx_range_axis_secondary_min',
+  rangeAxisSecondaryMax: 'dhis2_fx_range_axis_secondary_max',
   rangeAxisSteps: 'dhis2_fx_range_axis_steps',
   rangeAxisDecimals: 'dhis2_fx_range_axis_decimals',
   rangeAxisTitle: 'dhis2_fx_range_axis_title',

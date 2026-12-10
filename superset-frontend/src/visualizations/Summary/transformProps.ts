@@ -153,6 +153,8 @@ export default function transformProps(
   const globalFmt = getNumberFormatter(fd.globalNumberFormat || 'SMART_NUMBER');
   const trendFmt = getNumberFormatter(fd.trendValueFormat || '+,.1%');
   const colorScale = CategoricalColorNamespace.getScale(fd.colorScheme);
+  const metricColors = fd.metricColors || fd.metric_colors || {};
+  const colorMode = fd.colorMode || fd.color_mode;
 
   /* Global options */
   const globalNullText = fd.nullValueText ?? '–';
@@ -245,7 +247,10 @@ export default function transformProps(
       }
 
       /* Color resolution */
-      const accentColor = colorScale(metricLabel);
+      const accentColor =
+        colorMode === 'metric' && metricColors[metricLabel]
+          ? metricColors[metricLabel]
+          : colorScale(metricLabel);
       let statusColor: string | null = null;
       if (valueColorMode === 'threshold') {
         statusColor = resolveStatusColor(

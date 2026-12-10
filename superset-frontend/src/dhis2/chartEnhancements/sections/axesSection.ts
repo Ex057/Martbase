@@ -23,6 +23,7 @@ import {
 } from 'src/dhis2/chartCapability';
 import { ENHANCED_FORM_KEYS } from '../types';
 import { getVocabularyFromFlags, type VizVocabulary } from '../vocabulary';
+import { metricLabelsFromState } from '../controls';
 
 const AXES_SECTION_MARKER = '__dhis2_axes_section__';
 
@@ -143,8 +144,51 @@ export function buildAxesSection(
           renderTrigger: true,
           default: false,
           description: t(
-            'When enabled, individual series can be assigned to the second axis under the Series tab.',
+            'Enable the second value axis, then assign metrics to either axis below.',
           ),
+        },
+      },
+    ]);
+    rows.push([
+      {
+        name: ENHANCED_FORM_KEYS.perSeriesAxis,
+        config: {
+          type: 'PerMetricAxisEditor',
+          label: t('Per-metric axis assignment'),
+          renderTrigger: true,
+          default: [],
+          description: t(
+            'Choose whether each metric uses the primary (left) or secondary (right) value axis.',
+          ),
+          mapStateToProps: (state: any) => ({
+            availableMetrics: metricLabelsFromState(state),
+          }),
+        },
+      },
+    ]);
+    rows.push([
+      {
+        name: ENHANCED_FORM_KEYS.rangeAxisSecondaryMin,
+        config: {
+          type: 'TextControl',
+          isFloat: true,
+          label: t('Secondary range axis min'),
+          renderTrigger: true,
+          default: null,
+          visibility: ({ controls }: { controls: any }) =>
+            Boolean(controls?.[ENHANCED_FORM_KEYS.rangeAxisSecondary]?.value),
+        },
+      },
+      {
+        name: ENHANCED_FORM_KEYS.rangeAxisSecondaryMax,
+        config: {
+          type: 'TextControl',
+          isFloat: true,
+          label: t('Secondary range axis max'),
+          renderTrigger: true,
+          default: null,
+          visibility: ({ controls }: { controls: any }) =>
+            Boolean(controls?.[ENHANCED_FORM_KEYS.rangeAxisSecondary]?.value),
         },
       },
     ]);

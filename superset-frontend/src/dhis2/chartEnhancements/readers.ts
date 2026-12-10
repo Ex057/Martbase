@@ -620,6 +620,8 @@ export function readDataLabels(formData: FormData): DataLabelsMode {
 export type RangeAxisOverrides = {
   min?: number;
   max?: number;
+  secondaryMin?: number;
+  secondaryMax?: number;
   steps?: number;
   decimals?: number;
   title?: string;
@@ -657,6 +659,12 @@ export function readRangeAxisOverrides(
   return {
     min: finiteNumber(f[ENHANCED_FORM_KEYS.rangeAxisMin]),
     max: finiteNumber(f[ENHANCED_FORM_KEYS.rangeAxisMax]),
+    secondaryMin: finiteNumber(
+      f[ENHANCED_FORM_KEYS.rangeAxisSecondaryMin],
+    ),
+    secondaryMax: finiteNumber(
+      f[ENHANCED_FORM_KEYS.rangeAxisSecondaryMax],
+    ),
     steps: positiveInteger(f[ENHANCED_FORM_KEYS.rangeAxisSteps]),
     decimals: positiveInteger(f[ENHANCED_FORM_KEYS.rangeAxisDecimals]),
     title: nonEmptyString(f[ENHANCED_FORM_KEYS.rangeAxisTitle]),

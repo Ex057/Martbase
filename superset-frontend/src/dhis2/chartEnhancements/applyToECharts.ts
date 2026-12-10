@@ -228,20 +228,34 @@ function applyDataLabels(option: ChartOption, formData: any): void {
   option.series = series.map((entry: any) => {
     if (!entry || typeof entry !== 'object') return entry;
     const isCartesian = entry.type === 'bar' || entry.type === 'line';
+    // Mixed Timeseries has independent Show Values controls for Query A
+    // and Query B. Keep their per-series visibility when applying the
+    // shared label formatter; otherwise this global option turns labels
+    // on/off for both queries and overrides those controls.
+    const preserveSeriesVisibility =
+      formData?.viz_type === 'mixed_timeseries' &&
+      typeof entry.label?.show === 'boolean';
+    const showLabelPatch = preserveSeriesVisibility ? {} : { show: true };
     let labelPatch: Record<string, unknown>;
     if (mode === 'off') {
-      labelPatch = { show: false };
+      labelPatch = preserveSeriesVisibility ? {} : { show: false };
     } else if (mode === 'value') {
-      labelPatch = { show: true };
+      labelPatch = preserveSeriesVisibility ? {} : { show: true };
     } else if (!isCartesian) {
       // Pie / treemap / radar etc. — ECharts' built-in {d} is the
       // correct percent for slice-of-total and radar axis share.
       labelPatch =
         mode === 'percent'
-          ? { show: true, formatter: '{d}%' }
-          : { show: true, formatter: '{c} ({d}%)' };
+          ? { ...showLabelPatch, formatter: '{d}%' }
+          : {
+              ...showLabelPatch,
+              formatter: '{c} ({d}%)',
+            };
     } else {
-      labelPatch = { show: true, formatter: cartesianFormatter };
+      labelPatch = {
+        ...showLabelPatch,
+        formatter: cartesianFormatter,
+      };
     }
     return { ...entry, label: { ...(entry.label || {}), ...labelPatch } };
   });

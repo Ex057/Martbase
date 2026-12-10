@@ -16,6 +16,11 @@
  * specific language governing permissions and limitations
  * under the License.
  */
+import {
+  periodSelectLabel,
+  relativeTokenOf,
+  relativeTokenLabel,
+} from '@superset-ui/core';
 import { OptionControlLabel } from 'src/explore/components/controls/OptionControls';
 import { DndItemType } from 'src/explore/components/DndItemType';
 import AdhocFilterPopoverTrigger from 'src/explore/components/controls/FilterControl/AdhocFilterPopoverTrigger';
@@ -40,6 +45,43 @@ export interface AdhocFilterOptionProps {
   siblingAdhocFilters?: AdhocFilter[];
 }
 
+function periodAwareFilterLabel(
+  filter: AdhocFilter,
+  options: OptionSortType[],
+): string | undefined {
+  const column = options.find(option => option.column_name === filter.subject);
+  let extra: any = (column as any)?.extra;
+  if (typeof extra === 'string') {
+    try {
+      extra = JSON.parse(extra);
+    } catch {
+      extra = undefined;
+    }
+  }
+  const values = Array.isArray(filter.comparator)
+    ? filter.comparator
+    : [filter.comparator];
+  const isPeriodColumn =
+    extra?.dhis2_is_period === true || extra?.dhis2IsPeriod === true;
+  const hasRelativePeriod = values.some(
+    (value: unknown) =>
+      typeof value === 'string' && Boolean(relativeTokenOf(value)),
+  );
+  if (!isPeriodColumn && !hasRelativePeriod) return undefined;
+
+  let label = filter.getDefaultLabel();
+  values.forEach((value: unknown) => {
+    if (value === null || value === undefined) return;
+    const rawValue = String(value);
+    const relativeToken = relativeTokenOf(rawValue);
+    const readableValue = relativeToken
+      ? relativeTokenLabel(relativeToken)
+      : periodSelectLabel(rawValue);
+    if (readableValue) label = label.replaceAll(rawValue, readableValue);
+  });
+  return label;
+}
+
 export default function AdhocFilterOption({
   adhocFilter,
   options,
@@ -55,6 +97,7 @@ export default function AdhocFilterOption({
   siblingAdhocFilters,
 }: AdhocFilterOptionProps) {
   const { actualTimeRange, title } = useGetTimeRangeLabel(adhocFilter);
+  const readableFilterLabel = periodAwareFilterLabel(adhocFilter, options);
 
   return (
     <AdhocFilterPopoverTrigger
@@ -68,8 +111,12 @@ export default function AdhocFilterOption({
       siblingAdhocFilters={siblingAdhocFilters}
     >
       <OptionControlLabel
-        label={actualTimeRange ?? adhocFilter.getDefaultLabel()}
-        tooltipTitle={title ?? adhocFilter.getTooltipTitle()}
+        label={
+          actualTimeRange ?? readableFilterLabel ?? adhocFilter.getDefaultLabel()
+        }
+        tooltipTitle={
+          title ?? readableFilterLabel ?? adhocFilter.getTooltipTitle()
+        }
         onRemove={onRemoveFilter}
         onMoveLabel={onMoveLabel}
         onDropLabel={onDropLabel}

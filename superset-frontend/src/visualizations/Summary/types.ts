@@ -156,6 +156,10 @@ export interface SummaryChartFormData extends QueryFormData {
 
   /* Color */
   colorScheme?: string;
+  metricColors?: Record<string, string>;
+  metric_colors?: Record<string, string>;
+  colorMode?: string;
+  color_mode?: string;
 
   /* Pagination (when groupby active) */
   groupsPerPage?: number;

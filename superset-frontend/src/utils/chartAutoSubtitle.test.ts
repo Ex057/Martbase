@@ -113,6 +113,37 @@ describe('adhocFilterSegments', () => {
     ).toBe('Region: Bukedi, Busoga');
   });
 
+  test('formats relative and fixed period values in native filters', () => {
+    const periodOptions = { periodColumns: ['period'] };
+    const relative = adhocFilterSegments(
+      [
+        {
+          expressionType: 'SIMPLE',
+          subject: 'period',
+          operator: 'IN',
+          comparator: ['REL::LAST_QUARTER'],
+        },
+      ],
+      columnLabel,
+      periodOptions,
+    )[0];
+    expect(renderFilterSegment(relative)).toBe('Last quarter');
+
+    const fixed = adhocFilterSegments(
+      [
+        {
+          expressionType: 'SIMPLE',
+          subject: 'period',
+          operator: 'IN',
+          comparator: ['202601'],
+        },
+      ],
+      columnLabel,
+      periodOptions,
+    )[0];
+    expect(renderFilterSegment(fixed)).toBe('January 2026');
+  });
+
   test('comparisons read as an expression', () => {
     expect(
       seg({
@@ -278,6 +309,24 @@ describe('buildFilterSubtitle', () => {
         COLUMNS,
       ),
     ).toBe('Region: Bukedi');
+  });
+
+  test('formats relative periods from native adhoc filters', () => {
+    expect(
+      buildFilterSubtitle(
+        {
+          adhoc_filters: [
+            {
+              expressionType: 'SIMPLE',
+              subject: 'period',
+              operator: 'IN',
+              comparator: ['REL::LAST_QUARTER'],
+            },
+          ],
+        },
+        COLUMNS,
+      ),
+    ).toBe('Last quarter');
   });
 
   test('no filters yields an empty subtitle', () => {

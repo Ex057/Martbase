@@ -245,7 +245,24 @@ const OPERATOR_PHRASES: Record<string, string> = {
 export function adhocFilterSegments(
   adhocFilters: any[],
   columnLabel: (columnName: string) => string,
+  {
+    periodColumns = [],
+    timeColumn,
+  }: {
+    periodColumns?: string[];
+    timeColumn?: string;
+  } = {},
 ): SubtitleFilter[] {
+  const periodColumnNames = new Set(periodColumns);
+  const isPeriodFilter = (column: string, values: string[]) => {
+    if (periodColumnNames.has(column)) return true;
+    if (typeof timeColumn === 'string' && column === timeColumn) return true;
+    if (periodColumnNames.size) return false;
+    return values.every(
+      value => isRelativeValue(value) || looksLikeDHIS2Period(value),
+    );
+  };
+
   return (adhocFilters || [])
     .filter(filter => filter && !filter.isExtra)
     .map((filter): SubtitleFilter | null => {
@@ -268,22 +285,36 @@ export function adhocFilterSegments(
         .filter(value => value !== undefined && value !== null && value !== '')
         .map(String);
       if (!values.length) return null;
+      const isPeriod = isPeriodFilter(String(subject), values);
+      const periodDetails = isPeriod
+        ? { isPeriod: true, relativeLabel: filter.relativeLabel }
+        : {};
 
-      if (operator === 'IN') return { label, values };
+      if (operator === 'IN') return { label, values, ...periodDetails };
       if (operator === 'NOT IN') {
+        const summary = isPeriod
+          ? describePeriodValues(values, filter.relativeLabel)
+          : summarizeValues(values);
         return {
           label,
           values,
-          text: `${label} ${t('not in')}: ${summarizeValues(values)}`,
+          text: `${label} ${t('not in')}: ${summary}`,
         };
       }
       if (operator === 'TEMPORAL_RANGE') {
         return { label, values, text: `${label}: ${values.join(', ')}` };
       }
-      if (operator === '==') return { label, values };
+      if (operator === '==') return { label, values, ...periodDetails };
 
       const phrase = OPERATOR_PHRASES[operator] || operator;
-      return { label, values, text: `${label} ${phrase} ${values.join(', ')}` };
+      const formattedValues = isPeriod
+        ? describePeriodValues(values, filter.relativeLabel)
+        : values.join(', ');
+      return {
+        label,
+        values,
+        text: `${label} ${phrase} ${formattedValues}`,
+      };
     })
     .filter((segment): segment is SubtitleFilter => segment !== null);
 }
@@ -425,6 +456,7 @@ export function buildFilterSubtitle(
     'dhis2ColumnFilters',
     'dhis2_column_filters',
   );
+  const periodColumns = datasourcePeriodColumns(columns);
 
   // Build prefix: extra prefix + optional metric names
   const prefix = [...extraPrefix];
@@ -438,10 +470,13 @@ export function buildFilterSubtitle(
     filters: [
       ...dhis2FilterSegments(Array.isArray(dhis2) ? dhis2 : [], {
         columnLabel,
-        periodColumns: datasourcePeriodColumns(columns),
+        periodColumns,
         timeColumn: typeof timeColumn === 'string' ? timeColumn : undefined,
       }),
-      ...adhocFilterSegments(Array.isArray(adhoc) ? adhoc : [], columnLabel),
+      ...adhocFilterSegments(Array.isArray(adhoc) ? adhoc : [], columnLabel, {
+        periodColumns,
+        timeColumn: typeof timeColumn === 'string' ? timeColumn : undefined,
+      }),
     ],
   });
 }
