@@ -510,6 +510,9 @@ const SliceHeader = forwardRef<HTMLDivElement, SliceHeaderProps>(
     const exploreParams = new URLSearchParams({
       [URL_PARAMS.sliceId.name]: String(slice.slice_id),
     });
+    if (dashboardId) {
+      exploreParams.set(URL_PARAMS.dashboardId.name, String(dashboardId));
+    }
     if (dashboardPageId) {
       exploreParams.set(URL_PARAMS.dashboardPageId.name, dashboardPageId);
     }
