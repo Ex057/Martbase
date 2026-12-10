@@ -257,6 +257,9 @@ export function adhocFilterSegments(
   const isPeriodFilter = (column: string, values: string[]) => {
     if (periodColumnNames.has(column)) return true;
     if (typeof timeColumn === 'string' && column === timeColumn) return true;
+    // A relative token is unambiguous period metadata even when the
+    // datasource declares other period columns but not this specific one.
+    if (values.some(isRelativeValue)) return true;
     if (periodColumnNames.size) return false;
     return values.every(
       value => isRelativeValue(value) || looksLikeDHIS2Period(value),
@@ -343,6 +346,9 @@ export function dhis2FilterSegments(
   const isPeriodFilter = (filter: { column?: string; values?: string[] }) => {
     if (periodColumnNames.has(String(filter.column))) return true;
     if (typeof timeColumn === 'string' && filter.column === timeColumn) {
+      return true;
+    }
+    if ((filter.values || []).some(value => isRelativeValue(String(value)))) {
       return true;
     }
     if (periodColumnNames.size) return false;

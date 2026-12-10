@@ -144,6 +144,30 @@ describe('adhocFilterSegments', () => {
     expect(renderFilterSegment(fixed)).toBe('January 2026');
   });
 
+  test('recognizes relative tokens when datasource period metadata lists another column', () => {
+    const subtitle = buildFilterSubtitle(
+      {
+        adhoc_filters: [
+          {
+            expressionType: 'SIMPLE',
+            subject: 'period',
+            operator: 'IN',
+            comparator: ['REL::LAST_QUARTER'],
+          },
+        ],
+      },
+      [
+        ...COLUMNS,
+        {
+          column_name: 'other_period',
+          extra: JSON.stringify({ dhis2_is_period: true }),
+        },
+      ],
+    );
+
+    expect(subtitle).toBe('Last quarter');
+  });
+
   test('comparisons read as an expression', () => {
     expect(
       seg({
