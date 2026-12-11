@@ -581,7 +581,7 @@ const proPublicPageStyles = theme => css`
   [class*="ChartHeaderStyles"] {
     padding: 4px 12px !important;
     margin-bottom: 0 !important;
-    border-bottom: 1px solid var(--pro-border, ${theme.colorBorderSecondary}) !important;
+    border-bottom: none !important;
     border-top: none !important;
     border-left: 3px solid var(--pro-\1) !important;
     background: var(--pro-\1) !important;

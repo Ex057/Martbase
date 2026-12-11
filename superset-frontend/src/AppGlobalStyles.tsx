@@ -283,7 +283,7 @@ export function AppGlobalStyles() {
         .slice-header,
         [data-test="slice-header"] {
           padding: var(--pro-density-header-v, 6px) var(--pro-density-header-h, 10px) !important;
-          border-bottom: 2px solid var(--pro-blue, ${theme.colorPrimary}) !important;
+          border-bottom: none !important;
           background: linear-gradient(
             180deg,
             ${theme.colorBgContainer} 0%,

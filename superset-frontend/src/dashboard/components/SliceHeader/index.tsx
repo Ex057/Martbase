@@ -83,7 +83,7 @@ const ChartHeaderStyles = styled.div`
     align-items: center;
     min-height: 32px;
     padding: 6px var(--pro-density-header-h, 10px);
-    border-bottom: 2px solid var(--pro-blue, ${theme.colorPrimary});
+    border-bottom: none;
     background: linear-gradient(
       180deg,
       ${theme.colorBgContainer} 0%,

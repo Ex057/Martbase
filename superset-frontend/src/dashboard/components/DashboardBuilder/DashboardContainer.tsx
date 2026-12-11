@@ -23,6 +23,7 @@ import {
   memo,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -263,7 +264,10 @@ const DashboardContainer: FC<DashboardContainerProps> = ({ topLevelTabs }) => {
     shouldForceFreshSharedLabelsColors,
   ]);
 
-  useEffect(() => {
+  // Install the dashboard color map before chart fetch effects run and before
+  // the first paint. Otherwise public viewers can briefly see scheme-default
+  // colors, then see the saved dashboard colors replace them after hydration.
+  useLayoutEffect(() => {
     const labelsColorMap = getLabelsColorMap();
     labelsColorMap.source = LabelsColorMapSource.Dashboard;
 
