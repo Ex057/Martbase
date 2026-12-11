@@ -262,7 +262,19 @@ export const hydrateDashboard =
     // Dashboard-level label_colors still win for overlapping labels.
     const aggregatedChartLabelColors = {};
     charts.forEach(slice => {
-      const sliceLabelColors = slice?.form_data?.label_colors;
+      const sliceFormData = slice?.form_data || {};
+      const sliceLabelColors = {
+        ...(sliceFormData.label_colors || {}),
+        // Per-metric swatches are saved separately from label_colors. Bring
+        // them into the dashboard-wide map so public viewers, who start with
+        // a fresh color namespace, render the same series colors as Explore
+        // and authenticated dashboard sessions. Data-range colors take
+        // precedence over fixed metric swatches.
+        ...(sliceFormData.color_mode === 'breakpoints' ||
+        sliceFormData.colorMode === 'breakpoints'
+          ? {}
+          : sliceFormData.metric_colors || sliceFormData.metricColors || {}),
+      };
       if (sliceLabelColors && typeof sliceLabelColors === 'object') {
         Object.entries(sliceLabelColors).forEach(([label, color]) => {
           if (
